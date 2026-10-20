@@ -37,16 +37,24 @@ trait Requirements {
 				'option' => 'p_videowhisper_videochat_manage'
 			),
 
-			'wsURLWebRTC_configure' => array
-			(
-				'type' =>'option_configured',
-				'option' => 'wsURLWebRTC',
-				'title' => 'Configure WebRTC relay for HTML5 WebRTC',
-				'warning' =>'A WebRTC relay address was not configured, yet.',
-				'info' => 'HTML5 interface for WebRTC broadcast / playback (mobile support).',
-				'fix' => 'Deploy solution on <a href="https://webrtchost.com/hosting-plans/#Complete-Hosting" target="_blank">Complete Turnkey Streaming Hosting from WebRTChost.com</A> (recommended) for full capabilities or add only WebRTC relay streaming service using <A href="https://webrtchost.com/hosting-plans/#Streaming-Only" target="_blank">remote streaming service with RTMP/WebRTC/HLS/DASH</A> (FFMPEG required on web host). For more details see <a href="https://videowhisper.com/?p=Requirements" target="_vwrequirements">requirements</a>.',
-				'url' => $adminSettings .'server',
+			'vwsSocket' => array(
+				'type'    => 'option_configured',
+				'option'  => 'vwsSocket',
+				'title'   => 'Configure P2P WebRTC using VideoWhisper WebRTC',
+				'warning' => 'P2P was not configured, yet. ',
+				'info'    => 'P2P in HTML5 Videochat, using VideoWhisper WebRTC',
+				'fix'     => 'Get a FREE or paid account from <a href="https://webrtchost.com/hosting-plans/#WebRTC-Only" target="_blank">WebRTC Host: P2P</a> and configure VideoWhisper WebRTC Adress & Token in settings, or install your own <a href="https://github.com/videowhisper/videowhisper-webrtc">VideoWhisper WebRTC</a> and own STUN/TURN servers. Or skip if you use Wowza SE.',
+				'url'     => $adminSettings . 'server',
 
+			),
+			'wsURLWebRTC_configure' => array(
+				'type'    => 'option_configured',
+				'option'  => 'wsURLWebRTC',
+				'title'   => 'Configure WebRTC relay using Wowza SE',
+				'warning' => 'A WebRTC relay address was not configured, yet.',
+				'info'    => 'HTML5 Videochat',
+				'fix'     => 'Deploy solution on <a href="https://webrtchost.com/hosting-plans/#Complete-Hosting" target="_blank">Complete Turnkey Streaming Hosting from WebRTChost.com</A> (recommended) for full capabilities or add only WebRTC relay streaming service using <A href="https://webrtchost.com/hosting-plans/#Streaming-Only" target="_blank">remote streaming service with RTMP/WebRTC/HLS/DASH</A>. For more details see <a href="https://videowhisper.com/?p=Requirements" target="_vwrequirements">requirements</a>. Skip if you use P2P with VideoWhisper WebRTC. Only 1 WebRTC server type is required.',
+				'url'     => $adminSettings . 'server',
 			),
 
 		'resources' => array
@@ -80,14 +88,16 @@ trait Requirements {
 
 		);
 	}
-	static function requirements_plugins_loaded()
-	{
-		$remind = get_option( __CLASS__ . '_requirementsRemind');
-
-		if ($remind < time() && $_GET['tab']!='setup')
+		static function requirements_plugins_loaded()
 		{
-			add_action( 'admin_notices', array( __CLASS__, 'requirements_admin_notices'));
-			add_action( 'wp_ajax_vws_notice', array( __CLASS__, 'vws_notice') );
+			$remind = get_option( __CLASS__ . '_requirementsRemind');
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only admin tab routing check; no state is changed.
+			$tab    = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+
+			if ($remind < time() && 'setup' !== $tab)
+			{
+				add_action( 'admin_notices', array( __CLASS__, 'requirements_admin_notices'));
+				add_action( 'wp_ajax_vws_notice', array( __CLASS__, 'vws_notice') );
 		}
 	}
 
@@ -120,7 +130,7 @@ trait Requirements {
 		return $merged;
 	}
 
-	function requirements_admin_notices()
+	static function requirements_admin_notices()
 	{
 
 		$adminPage = 'admin.php?page=videocalls&tab=';
@@ -129,12 +139,13 @@ trait Requirements {
 
 		if (!$requirement) return; //nothing to show
 
-		$ajaxurl = get_admin_url() . 'admin-ajax.php';
-?>
+			$ajaxurl = get_admin_url() . 'admin-ajax.php';
+			$nonce   = wp_create_nonce( 'vw_2w_notice' );
+	?>
     <div id="vwNotice" class="notice notice-success is-dismissible">
         <h4>VideoCalls Plugin: What to do next?</h4>Turnkey Site Setup Wizard with Requirement Checkpoints and Suggestions
 
-        <?php echo self::requirementRender($requirement['label'], 'overview', $requirement); ?>
+        <?php echo wp_kses_post( self::requirementRender($requirement['label'], 'overview', $requirement) ); ?>
         <a href="<?php echo esc_url( $adminPage ); ?>setup" >Setup Overview</a>
         | <a href="<?php echo esc_url( $adminPage ); ?>setup&skip=<?php echo esc_attr( $requirement['label'] )?>">Skip "<?php echo esc_html( $requirement['title'] )?>"</a>
 
@@ -159,13 +170,14 @@ box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 
     <script>
 
-	    function noticeAction(task, label)
-	    {
-		    		var data = {
-					'action': 'vws_notice',
-					'task': task,
-					'label': label,
-					};
+		function noticeAction(task, label)
+		    {
+			    		var data = {
+						'action': 'vws_notice',
+						'task': task,
+						'label': label,
+						'nonce': '<?php echo esc_js( $nonce ); ?>',
+						};
 
 		  jQuery.post('<?php echo esc_url($ajaxurl)?>', data, function() {});
 
@@ -176,10 +188,12 @@ box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
     <?php
 	}
 
-	function vws_notice() {
-		//update_option( 'my_dismiss_notice', true );
+		static function vws_notice() {
+			//update_option( 'my_dismiss_notice', true );
 
-		$task = sanitize_file_name( $_POST['task'] );
+			check_ajax_referer( 'vw_2w_notice', 'nonce' );
+
+			$task = isset( $_POST['task'] ) ? sanitize_file_name( wp_unslash( $_POST['task'] ) ) : '';
 
 		switch ($task)
 		{
@@ -187,10 +201,10 @@ box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 			update_option( __CLASS__ . '_requirementsRemind',  time() + 86400);
 			break;
 
-		case 'skip':
-			$label = sanitize_file_name( $_POST['label']);
-			self::requirementUpdate($label, 1, 'skip');
-			break;
+			case 'skip':
+				$label = isset( $_POST['label'] ) ? sanitize_file_name( wp_unslash( $_POST['label'] ) ) : '';
+				self::requirementUpdate($label, 1, 'skip');
+				break;
 		}
 
 		ob_clean();
@@ -221,7 +235,7 @@ box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 		if (array_key_exists($label, $status)) $metas = $status[$label];
 		else $metas = array();
 
-		if ($meta == 'status' && $metas['status'] != $value) $metas['updated'] = time(); //mark as update only if changed
+		if ($meta == 'status' && (!isset($metas['status']) || $metas['status'] != $value)) $metas['updated'] = time(); //mark as update only if changed
 		$metas[$meta] = $value;
 
 		$status[$label] = $metas;
@@ -267,22 +281,23 @@ box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 
 		//already checked and valid
 		if (!$force || !in_array($requirement['type'], array('option_configured') )) //force only for possible checks
-			if ($requirement['updated'])
+			if ($requirement['updated'] ?? false)
 				if ($requirement['status']) return $requirement['status'];
 
 				//check now if possible
-				switch ($requirement['type'])
+				switch ($requirement['type'] ?? '' )
 				{
 				case 'option_configured':
 					//not configured
 					$options = self::getOptions();
 					$optionsDefault = self::adminOptionsDefault();
 
-					$requirementOption = $requirement['option'];
+					$requirementOption = $requirement['option'] ?? 0;
 
-					$status = ($options[$requirementOption] != $optionsDefault[$requirementOption]);
+					$status = ( ( $options[$requirementOption] ?? '')  != ( $optionsDefault[$requirementOption] ?? '' ) );
 
 					self::requirementUpdate($label, $status);
+					
 					return $status;
 
 				case 'option_defined':
@@ -332,17 +347,17 @@ box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 			$adminPage = 'admin.php?page=videocalls&tab=';
 
 
-			if (self::requirementStatus($requirement, 'skip')) $htmlButton .=  ' <a class="button" href="' . $adminPage . 'setup&unskip=' . $requirement['label'] . '">UnSkip</a>';
+			if (self::requirementStatus($requirement, 'skip')) $htmlButton .=  ' <a class="button" href="' . esc_url( $adminPage . 'setup&unskip=' . rawurlencode( $requirement['label'] ) ) . '">UnSkip</a>';
 			//elseif (!$isPresent) $htmlButton .=  ' <a class="button" href="' . $adminPage . 'setup&skip=' . $requirement['label'] . '">Skip</a>';
 			
-			if (!$isPresent && $requirement['manual']) $htmlButton .=  ' <a class="button" href="' . $adminPage . 'setup&done=' . $requirement['label'] . '">Done</a>';
+			if (!$isPresent && ( $requirement['manual'] ?? false ) ) $htmlButton .=  ' <a class="button" href="' . esc_url( $adminPage . 'setup&done=' . rawurlencode( $requirement['label'] ) ) . '">Done</a>';
 			
-			if ($isPresent) $htmlButton .=  ' <a class="button" href="' . $adminPage . 'setup&check=' . $requirement['label'] . '">Check Again</a>';
+			if ($isPresent) $htmlButton .=  ' <a class="button" href="' . esc_url( $adminPage . 'setup&check=' . rawurlencode( $requirement['label'] ) ) . '">Check Again</a>';
 
-			if ($requirement['updated'])  $htmlButton .=  ' <small style="float:right"> Status: ' .($requirement['status']?'Done':'Required'). ' Updated: ' . date("F j, Y, g:i a", $requirement['updated']) . '</small>';
+			if ($requirement['updated'] ?? false)  $htmlButton .=  ' <small style="float:right"> Status: ' .($requirement['status']?'Done':'Required'). ' Updated: ' . wp_date("F j, Y, g:i a", $requirement['updated']) . '</small>';
 
-			$htmlCode .= '<div class="vwInfo"><b>' . $requirement['title'] . '</b>: ' . ($isPresent?'Checked. ':'<b>' . $requirement['warning'] . '</b> ') .  'Required for: ' . $requirement['info'] .
-				'<br>Quick Fix: ' . $requirement['fix'] . $htmlButton . '</div>';
+			$htmlCode = '<div class="vwInfo"><b>' . esc_html( $requirement['title'] ) . '</b>: ' . ($isPresent?'Checked. ':'<b>' . esc_html( $requirement['warning'] ) . '</b> ') .  'Required for: ' . esc_html( $requirement['info'] ) .
+				'<br>Quick Fix: ' . wp_kses_post( $requirement['fix'] ) . $htmlButton . '</div>';
 
 			break;
 		}

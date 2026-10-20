@@ -1,0 +1,1551 @@
+<?php
+
+namespace VideoWhisper\VideoCalls;
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+trait WebcamApp {
+	static function webcamAppSetup() {
+		add_action( 'wp_ajax_vw_2w_webcamapp_config', array( 'VWvideoChat', 'webcamAppConfigAjax' ) );
+		add_action( 'wp_ajax_nopriv_vw_2w_webcamapp_config', array( 'VWvideoChat', 'webcamAppConfigAjax' ) );
+		add_action( 'wp_ajax_vw_2w_webcamapp_login', array( 'VWvideoChat', 'webcamAppLoginAjax' ) );
+		add_action( 'wp_ajax_nopriv_vw_2w_webcamapp_login', array( 'VWvideoChat', 'webcamAppLoginAjax' ) );
+		add_action( 'wp_ajax_vw_2w_vws_remote_save', array( 'VWvideoChat', 'vw_2w_vws_remote_save' ) );
+		add_shortcode( 'videowhisper_webcam_app', array( 'VWvideoChat', 'webcamAppShortcode' ) );
+		add_filter( 'script_loader_tag', array( 'VWvideoChat', 'webcamAppModuleScript' ), 10, 3 );
+	}
+
+	static function webcamAppModuleScript( $tag, $handle, $src ) {
+		if ( 'vw-2w-webcamapp' === $handle && strpos( $tag, 'src=' ) !== false ) {
+			$tag = str_replace( '<script ', '<script type="module" ', $tag );
+		}
+
+		return $tag;
+	}
+
+	static function webcamAppFindAsset( $globPattern, $defaultFile ) {
+		$matches = glob( $globPattern );
+		if ( $matches ) {
+			usort(
+				$matches,
+				function ( $a, $b ) {
+					return filemtime( $b ) <=> filemtime( $a );
+				}
+			);
+			return basename( $matches[0] );
+		}
+
+		return $defaultFile;
+	}
+
+	static function webcamAppDefaults() {
+		return array(
+			'videoCallApp'                    => 'html5videochat',
+			'webcamAppEnabled'               => 0,
+			'webcamAppShowURL'               => 1,
+			'webcamAppStreamWidth'           => 640,
+			'webcamAppStreamHeight'          => 360,
+			'webcamAppStreamFramerate'       => 15,
+			'webcamAppStreamVideoBitrate'    => 750,
+			'webcamAppStreamAudioBitrate'    => 32,
+			'webcamAppDevelopment'           => 0,
+			'webcamAppCSS'                   => '',
+			'webcamAppWatermarkImage'        => 'watermark.png',
+			'webcamAppWatermarkUrl'          => 'https://consult.videowhisper.com',
+			'vwsAccount'                     => '',
+			'vwsRemoteURL'                   => 'https://consult.videowhisper.com',
+			'vwsContactId'                   => 0,
+			'vwsContactPin'                  => '',
+			'vwsContactEmail'                => '',
+			'vwsContactName'                 => '',
+			'vwsRemoteToken'                 => '',
+			'vwsRemoteTokenExpires'          => 0,
+			'vwsLastSyncTime'                => 0,
+			'vwsAccountToken'                => '',
+			'vwsPlanName'                    => '',
+			'vwsPlanProperties'              => '',
+			'vwsAccountCreated'              => '',
+		);
+	}
+
+	static function webcamAppLoginValidationUrl() {
+		return admin_url( 'admin-ajax.php?action=vw_2w_webcamapp_login' );
+	}
+
+
+	static function webcamAppHydrateRemoteSettings( $options ) {
+		$remote_url = rtrim( sanitize_text_field( $options['vwsRemoteURL'] ?? 'https://consult.videowhisper.com' ), '/' );
+		if ( '' === $remote_url ) {
+			$remote_url = 'https://consult.videowhisper.com';
+		}
+		$account_token = sanitize_text_field( $options['vwsAccountToken'] ?? '' );
+
+		if ( ! $remote_url || ! $account_token ) {
+			return $options;
+		}
+
+		$payload = array(
+			'token' => $account_token,
+			'client_plugin' => 'webcam-2way-videochat',
+			'client_site_url' => home_url(),
+			'client_site' => sanitize_text_field( (string) wp_parse_url( home_url(), PHP_URL_HOST ) ),
+		);
+
+		$contact_id = intval( $options['vwsContactId'] ?? 0 );
+		$remote_token = sanitize_text_field( $options['vwsRemoteToken'] ?? '' );
+		if ( $contact_id && $remote_token ) {
+			$payload['contact_id'] = $contact_id;
+			$payload['remote_token'] = $remote_token;
+		}
+
+		$response = wp_remote_post(
+			$remote_url . '/wp-json/video-live-support/v1/remote/settings',
+			array(
+				'timeout' => 20,
+				'headers' => array( 'Content-Type' => 'application/json; charset=UTF-8' ),
+				'body' => wp_json_encode( $payload ),
+			)
+		);
+
+		if ( is_wp_error( $response ) || intval( wp_remote_retrieve_response_code( $response ) ) >= 400 ) {
+			return $options;
+		}
+
+		$body = json_decode( wp_remote_retrieve_body( $response ), true );
+		if ( ! is_array( $body ) ) {
+			return $options;
+		}
+
+		$settings = $body['settings'] ?? array();
+		if ( is_array( $settings ) ) {
+			$mapping = array(
+				'vwsSocket' => 'vwsSocket',
+				'vwsToken' => 'vwsToken',
+				'vwsAccount' => 'vwsAccount',
+				'webrtcServer' => 'webrtcServer',
+				'webrtcVideoBitrate' => 'webrtcVideoBitrate',
+				'webrtcAudioBitrate' => 'webrtcAudioBitrate',
+			);
+
+			foreach ( $mapping as $remote_key => $local_key ) {
+				if ( isset( $settings[ $remote_key ] ) && '' !== (string) $settings[ $remote_key ] ) {
+					$options[ $local_key ] = sanitize_text_field( (string) $settings[ $remote_key ] );
+				}
+			}
+
+			if ( isset( $settings['webrtcVideoBitrate'] ) ) {
+				$options['webcamAppStreamVideoBitrate'] = intval( $settings['webrtcVideoBitrate'] );
+			}
+			if ( isset( $settings['webrtcAudioBitrate'] ) ) {
+				$options['webcamAppStreamAudioBitrate'] = intval( $settings['webrtcAudioBitrate'] );
+			}
+		}
+
+		$account = $body['account'] ?? array();
+		if ( is_array( $account ) ) {
+			if ( ! empty( $account['name'] ) ) {
+				$options['vwsAccount'] = sanitize_text_field( $account['name'] );
+			}
+			if ( ! empty( $account['contact_name'] ) ) {
+				$options['vwsContactName'] = sanitize_text_field( $account['contact_name'] );
+			}
+			if ( ! empty( $account['contact_email'] ) ) {
+				$options['vwsContactEmail'] = sanitize_email( $account['contact_email'] );
+			}
+			if ( ! empty( $account['plan_name'] ) ) {
+				$options['vwsPlanName'] = sanitize_text_field( $account['plan_name'] );
+			}
+			if ( ! empty( $account['created'] ) ) {
+				$options['vwsAccountCreated'] = sanitize_text_field( $account['created'] );
+			}
+		}
+
+		if ( ! empty( $body['remote_token_expires'] ) ) {
+			$options['vwsRemoteTokenExpires'] = intval( $body['remote_token_expires'] );
+		}
+		$options['vwsLastSyncTime'] = intval( $body['sync_time'] ?? time() );
+
+		update_option( 'VWvideoChatOptions', $options );
+
+		return $options;
+	}
+
+		static function webcamAppConfigAjax() {
+			$options = self::getOptions();
+			nocache_headers();
+			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Public app config request; no privileged state is changed.
+			$selected_app = isset( $_POST['selected_app'] ) ? sanitize_text_field( wp_unslash( $_POST['selected_app'] ) ) : ( $options['videoCallApp'] ?? 'html5videochat' );
+
+		if ( empty( $options['webcamAppEnabled'] ) ) {
+			wp_send_json(
+				array(
+					'deny' => 'Webcam App is disabled in VideoCalls settings.',
+				)
+			);
+			return;
+		}
+
+		if (
+			( empty( $options['vwsSocket'] ) || empty( $options['vwsAccount'] ) )
+			&& ! empty( $options['vwsAccountToken'] )
+		) {
+			$options = self::webcamAppHydrateRemoteSettings( $options );
+		}
+
+		if ( empty( $options['vwsSocket'] ) || empty( $options['vwsAccount'] ) ) {
+			wp_send_json(
+				array(
+					'deny' => 'VideoWhisper WebRTC server address and account are required for Webcam App.',
+				)
+			);
+			return;
+		}
+
+			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Public app config routing parameters; no privileged state is changed.
+			$room = sanitize_text_field( wp_unslash( $_REQUEST['room'] ?? '' ) );
+			$view = sanitize_text_field( wp_unslash( $_REQUEST['view'] ?? '' ) );
+			$match = intval( wp_unslash( $_REQUEST['match'] ?? 0 ) );
+			// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		if ( ! $view ) {
+			$view = $match ? 'RandomChat' : ( $room ? 'CallChat' : 'RandomChat' );
+		}
+
+		$current_user = wp_get_current_user();
+		if ( $current_user && $current_user->ID ) {
+			$username = self::webcamAppResolveCurrentUsername( $current_user, $options );
+			$pin = self::webcamAppGetUserCredential( $current_user->ID );
+		} else {
+			$cookie_username = sanitize_text_field( wp_unslash( $_COOKIE['vw_2w_webcam_user'] ?? '' ) );
+			if ( ! preg_match( '/^Guest[A-Za-z0-9]{20}$/', $cookie_username ) ) {
+				$cookie_username = 'Guest' . wp_generate_password( 20, false, false );
+				setcookie( 'vw_2w_webcam_user', $cookie_username, time() + DAY_IN_SECONDS, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true );
+			}
+			$username = self::webcamAppNormalizeIdentifier( $cookie_username );
+			$pin = self::webcamAppGetGuestCredential( $username );
+		}
+
+		$genders = $options['genders'] ?? array( 'Male', 'Female', 'Other' );
+		if ( ! is_array( $genders ) || ! count( $genders ) ) {
+			$genders = array( 'Male', 'Female', 'Other' );
+		}
+
+		$countries = array_values( self::countryOptions() );
+
+		$config = array(
+			'channel' => $room ? sanitize_file_name( $room ) : '{generate}',
+			'username' => $username ? $username : '{generate}',
+			'view' => $view,
+			'enableGET' => true,
+			'configLock' => array( 'channel', 'view' ),
+			'showURL' => ! empty( $options['webcamAppShowURL'] ),
+			'videowhisperServer' => array(
+				'socket' => sanitize_text_field( $options['vwsSocket'] ?? '' ),
+				'authentication' => 'pin',
+				'account' => sanitize_text_field( $options['vwsAccount'] ?? '' ),
+				'user' => $username,
+				'pin' => $pin,
+			),
+			'stream' => array(
+				'width' => intval( $options['webcamAppStreamWidth'] ?? 640 ),
+				'height' => intval( $options['webcamAppStreamHeight'] ?? 360 ),
+				'framerate' => intval( $options['webcamAppStreamFramerate'] ?? 15 ),
+				'videoBitrate' => intval( $options['webcamAppStreamVideoBitrate'] ?? 750 ),
+				'audioBitrate' => intval( $options['webcamAppStreamAudioBitrate'] ?? 32 ),
+			),
+			'watermarkImage' => dirname( plugin_dir_url( __FILE__ ) ) . '/static/webcamapp/' . ( $options['webcamAppWatermarkImage'] ?? 'watermark.png' ),
+			'watermarkUrl' => sanitize_text_field( $options['webcamAppWatermarkUrl'] ?? 'https://consult.videowhisper.com' ),
+			'customCSS' => wp_strip_all_tags( html_entity_decode( stripslashes( $options['webcamAppCSS'] ?? '' ) ) ),
+			'development' => ! empty( $options['webcamAppDevelopment'] ),
+		);
+
+		if ( ! empty( $options['matchmaking'] ) ) {
+			$config['randomChat'] = array(
+				'includeAnyOption' => true,
+				'collapseAfterMs' => 10000,
+				'roomPrefix' => 'Call',
+				'filters' => array(
+					array(
+						'label' => 'I am',
+						'key' => 'gender',
+						'options' => implode( '|', $genders ),
+						'mirror' => 'looking_for',
+					),
+					array(
+						'label' => 'Looking for',
+						'key' => 'looking_for',
+						'options' => implode( '|', $genders ),
+					),
+					array(
+						'label' => 'From',
+						'key' => 'country',
+						'options' => implode( '|', $countries ),
+						'mirror' => 'in_country',
+					),
+					array(
+						'label' => 'In',
+						'key' => 'in_country',
+						'options' => implode( '|', $countries ),
+					),
+				),
+			);
+		}
+
+		wp_send_json( $config );
+	}
+
+	static function webcamAppLoginAjax() {
+		$options = self::getOptions();
+
+		$token = self::webcamAppRequestParam( 'token' );
+		$user = self::webcamAppRequestParam( 'user' );
+		$pin = self::webcamAppRequestParam( 'pin' );
+		$expected_token = sanitize_text_field( $options['vwsToken'] ?? '' );
+
+		if (
+			'' === $expected_token
+			|| ! hash_equals( $expected_token, $token )
+		) {
+			self::webcamAppSendLoginFailure( 'Authentication failed', 403 );
+			return;
+		}
+
+		if ( self::h5SocketLoginValid( $user, $pin ) ) {
+			wp_send_json( array( 'login' => true ) );
+			return;
+		}
+
+		if ( empty( $options['webcamAppEnabled'] ) ) {
+			wp_send_json( array( 'login' => false, 'error' => 'Webcam App is disabled', 'message' => 'Webcam App is disabled' ) );
+			return;
+		}
+
+		if ( '' === $user || '' === $pin ) {
+			self::webcamAppSendLoginFailure();
+			return;
+		}
+
+		$attempt_keys = self::webcamAppLoginAttemptKeys( $user );
+		foreach ( $attempt_keys as $attempt_key ) {
+			if ( get_transient( self::webcamAppLoginLockKey( $attempt_key ) ) ) {
+				self::webcamAppSendLoginFailure();
+				return;
+			}
+		}
+
+		$login_valid = self::webcamAppValidateUserCredential( $user, $pin );
+
+		if ( $login_valid ) {
+			foreach ( array( $attempt_keys['user'], $attempt_keys['pair'] ) as $attempt_key ) {
+				delete_transient( self::webcamAppLoginFailureKey( $attempt_key ) );
+				delete_transient( self::webcamAppLoginLockKey( $attempt_key ) );
+			}
+		} else {
+			foreach ( $attempt_keys as $attempt_key ) {
+				self::webcamAppRecordLoginFailure( $attempt_key );
+			}
+		}
+
+		wp_send_json(
+			array(
+				'login' => $login_valid,
+				'message' => $login_valid ? 'Login accepted' : 'Authentication failed',
+				'error' => $login_valid ? '' : 'Authentication failed',
+			)
+		);
+	}
+
+	static function webcamAppSendLoginFailure( $message = 'Authentication failed', $status_code = 200 ) {
+		wp_send_json(
+			array(
+				'login'   => false,
+				'message' => $message,
+				'error'   => $message,
+			),
+			$status_code
+		);
+	}
+
+	static function webcamAppLoginAttemptKeys( $username ) {
+		$remote_address = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+		$normalized_username = self::webcamAppNormalizeIdentifier( $username );
+
+		return array(
+			'user' => hash( 'sha256', 'user|' . $normalized_username ),
+			'ip'   => hash( 'sha256', 'ip|' . $remote_address ),
+			'pair' => hash( 'sha256', 'pair|' . $normalized_username . '|' . $remote_address ),
+		);
+	}
+
+	static function webcamAppLoginLockKey( $attempt_key ) {
+		return 'vw_2w_webcamapp_login_lock_' . $attempt_key;
+	}
+
+	static function webcamAppLoginFailureKey( $attempt_key ) {
+		return 'vw_2w_webcamapp_login_failures_' . $attempt_key;
+	}
+
+	static function webcamAppRecordLoginFailure( $attempt_key ) {
+		$failure_key = self::webcamAppLoginFailureKey( $attempt_key );
+		$failures = absint( get_transient( $failure_key ) ) + 1;
+		set_transient( $failure_key, $failures, 15 * MINUTE_IN_SECONDS );
+
+		if ( $failures >= 5 ) {
+			delete_transient( $failure_key );
+			set_transient( self::webcamAppLoginLockKey( $attempt_key ), 1, 15 * MINUTE_IN_SECONDS );
+		}
+	}
+
+		static function webcamAppRequestParam( $key, $default = '' ) {
+			// phpcs:disable WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended -- Shared frontend/webhook request helper; callers validate app-level session, PIN, or bearer context.
+			if ( isset( $_POST[ $key ] ) ) {
+				return sanitize_text_field( wp_unslash( $_POST[ $key ] ) );
+			}
+
+		if ( isset( $_GET[ $key ] ) ) {
+			return sanitize_text_field( wp_unslash( $_GET[ $key ] ) );
+		}
+
+		if ( isset( $_REQUEST[ $key ] ) ) {
+			return sanitize_text_field( wp_unslash( $_REQUEST[ $key ] ) );
+		}
+
+		$payload = self::webcamAppRequestJson();
+		if ( is_array( $payload ) && array_key_exists( $key, $payload ) ) {
+			return sanitize_text_field( (string) $payload[ $key ] );
+		}
+
+			// phpcs:enable WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended
+			return $default;
+		}
+
+	static function webcamAppRequestJson() {
+		static $payload = null;
+		static $parsed = false;
+
+		if ( $parsed ) {
+			return $payload;
+		}
+
+		$parsed = true;
+		$raw = file_get_contents( 'php://input' );
+		if ( ! is_string( $raw ) || '' === trim( $raw ) ) {
+			$payload = array();
+			return $payload;
+		}
+
+		$decoded = json_decode( wp_unslash( $raw ), true );
+		$payload = is_array( $decoded ) ? $decoded : array();
+
+		return $payload;
+	}
+
+	static function webcamAppGetUserCredential( $user_id ) {
+		$credentials = self::webcamAppGetActiveCredentials( get_user_meta( $user_id, 'vw_2w_webcamapp_credentials', true ) );
+		$credential = wp_generate_password( 32, false, false );
+		$credentials[ hash( 'sha256', $credential ) ] = time() + ( 30 * MINUTE_IN_SECONDS );
+
+		while ( count( $credentials ) > 5 ) {
+			asort( $credentials, SORT_NUMERIC );
+			array_shift( $credentials );
+		}
+
+		update_user_meta( $user_id, 'vw_2w_webcamapp_credentials', $credentials );
+		// Legacy five-digit PINs are never accepted after this release.
+		delete_user_meta( $user_id, 'vw_2w_webcamapp_pin' );
+
+		return $credential;
+	}
+
+	static function webcamAppGetGuestCredential( $username ) {
+		$transient_key = 'vw_2w_webcamapp_guest_credentials_' . hash( 'sha256', $username );
+		$credentials = self::webcamAppGetActiveCredentials( get_transient( $transient_key ) );
+		$credential = wp_generate_password( 32, false, false );
+		$credentials[ hash( 'sha256', $credential ) ] = time() + ( 30 * MINUTE_IN_SECONDS );
+
+		while ( count( $credentials ) > 5 ) {
+			asort( $credentials, SORT_NUMERIC );
+			array_shift( $credentials );
+		}
+
+		set_transient( $transient_key, $credentials, 30 * MINUTE_IN_SECONDS );
+
+		return $credential;
+	}
+
+	static function webcamAppGetActiveCredentials( $credentials ) {
+		if ( ! is_array( $credentials ) ) {
+			return array();
+		}
+
+		$now = time();
+		foreach ( $credentials as $credential_hash => $expires ) {
+			if ( ! is_string( $credential_hash ) || ! ctype_xdigit( $credential_hash ) || strlen( $credential_hash ) !== 64 || intval( $expires ) <= $now ) {
+				unset( $credentials[ $credential_hash ] );
+			}
+		}
+
+		return $credentials;
+	}
+
+	static function webcamAppNormalizeIdentifier( $value ) {
+		return sanitize_file_name( (string) $value );
+	}
+
+	static function webcamAppResolveCurrentUsername( $user, $options = null ) {
+		if ( ! $user || empty( $user->ID ) ) {
+			return '';
+		}
+
+		if ( ! $options ) {
+			$options = self::getOptions();
+		}
+
+		$user_field = sanitize_key( $options['userName'] ?? 'user_nicename' );
+		if ( ! in_array( $user_field, array( 'display_name', 'user_login', 'user_nicename' ), true ) ) {
+			$user_field = 'user_nicename';
+		}
+
+		$candidates = array(
+			$user->$user_field ?? '',
+			$user->user_nicename ?? '',
+			$user->user_login ?? '',
+			$user->display_name ?? '',
+		);
+
+		foreach ( $candidates as $candidate ) {
+			$normalized = self::webcamAppNormalizeIdentifier( $candidate );
+			if ( '' !== $normalized ) {
+				return $normalized;
+			}
+		}
+
+		return '';
+	}
+
+	static function webcamAppFindUserByIdentifier( $username ) {
+		$normalized_username = self::webcamAppNormalizeIdentifier( $username );
+		if ( '' === $normalized_username ) {
+			return false;
+		}
+
+		$user = get_user_by( 'login', $normalized_username );
+		if ( $user ) {
+			return $user;
+		}
+
+		$user = get_user_by( 'slug', $normalized_username );
+		if ( $user ) {
+			return $user;
+		}
+
+			$candidates = get_users(
+				array(
+					'number'         => 10,
+					'search'         => $username,
+					'search_columns' => array( 'user_login', 'user_nicename', 'display_name' ),
+				)
+			);
+
+			foreach ( (array) $candidates as $candidate ) {
+				$candidate_values = array(
+					self::webcamAppNormalizeIdentifier( $candidate->user_login ?? '' ),
+					self::webcamAppNormalizeIdentifier( $candidate->user_nicename ?? '' ),
+				self::webcamAppNormalizeIdentifier( $candidate->display_name ?? '' ),
+			);
+
+			if ( in_array( $normalized_username, $candidate_values, true ) ) {
+				return $candidate;
+			}
+		}
+
+		return false;
+	}
+
+	static function webcamAppValidateUserCredential( $username, $credential ) {
+		$credential_hash = hash( 'sha256', (string) $credential );
+		$user = self::webcamAppFindUserByIdentifier( $username );
+		if ( $user ) {
+			$credentials = self::webcamAppGetActiveCredentials( get_user_meta( $user->ID, 'vw_2w_webcamapp_credentials', true ) );
+			foreach ( $credentials as $stored_hash => $expires ) {
+				if ( hash_equals( $stored_hash, $credential_hash ) ) {
+					return true;
+				}
+			}
+			return false;
+		}
+
+		if ( ! preg_match( '/^Guest[A-Za-z0-9]{20}$/', (string) $username ) ) {
+			return false;
+		}
+
+		$credentials = self::webcamAppGetActiveCredentials( get_transient( 'vw_2w_webcamapp_guest_credentials_' . hash( 'sha256', $username ) ) );
+		foreach ( $credentials as $stored_hash => $expires ) {
+			if ( hash_equals( $stored_hash, $credential_hash ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	static function renderRemoteConnectWizard() {
+		$options = self::getOptions();
+        self::streamingSecuritySettings( 'connection' );
+		$vws_connected = ! empty( $options['vwsAccountToken'] ) && ! empty( $options['vwsContactId'] );
+		$vws_remote_url = rtrim( trim( $options['vwsRemoteURL'] ?? 'https://consult.videowhisper.com' ), '/' );
+		if ( '' === $vws_remote_url ) {
+			$vws_remote_url = 'https://consult.videowhisper.com';
+		}
+		$client_return_url = admin_url( 'admin.php?page=videocalls&tab=videowhisper' );
+		$vws_plan_properties = $options['vwsPlanProperties'] ?? '';
+		$vws_plan_items = $vws_plan_properties ? json_decode( $vws_plan_properties, true ) : null;
+		$vws_token_expires = intval( $options['vwsRemoteTokenExpires'] ?? 0 );
+		$vws_token_expired = $vws_token_expires > 0 && time() > $vws_token_expires;
+		?>
+<h4>VideoWhisper Account Services</h4>
+<p>Connect to <a href="https://consult.videowhisper.com" target="_blank">VideoWhisper</a> to register for a free streaming account, import server settings, and sync the linked account details from this page.</p>
+
+<?php if ( $vws_connected ) : ?>
+<div id="vws-account-info" style="margin: 15px 0; padding: 16px 20px; border-left: 4px solid #00a32a; background: #f0f6f0; border-radius: 0 4px 4px 0;">
+	<h4 style="margin: 0 0 12px 0; color: #1d2327;">Connected Account</h4>
+	<table class="widefat fixed" style="max-width: 600px; background: transparent; border: none;">
+		<tbody>
+			<tr><th style="width: 140px; padding: 6px 10px; border-bottom: 1px solid #c3c4c7;">Account Name</th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><code><?php echo esc_html( $options['vwsAccount'] ?? '—' ); ?></code></td></tr>
+			<tr><th style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;">Account Token</th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><code><?php echo esc_html( substr( $options['vwsAccountToken'] ?? '', 0, 20 ) . '...' ); ?></code></td></tr>
+			<?php if ( ! empty( $options['vwsContactName'] ) || ! empty( $options['vwsContactEmail'] ) ) : ?>
+			<tr><th style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;">Contact</th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><?php echo esc_html( trim( ( $options['vwsContactName'] ?? '' ) . ( ! empty( $options['vwsContactName'] ) && ! empty( $options['vwsContactEmail'] ) ? ' — ' : '' ) . ( $options['vwsContactEmail'] ?? '' ) ) ); ?></td></tr>
+			<?php endif; ?>
+			<?php if ( ! empty( $options['vwsPlanName'] ) ) : ?>
+			<tr><th style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;">Plan</th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><strong><?php echo esc_html( $options['vwsPlanName'] ); ?></strong></td></tr>
+			<?php endif; ?>
+			<?php if ( is_array( $vws_plan_items ) && ! empty( $vws_plan_items ) ) : ?>
+			<tr><th style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;">Plan Properties</th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><?php
+				$plan_bits = array();
+				foreach ( $vws_plan_items as $plan_key => $plan_value ) {
+					$plan_bits[] = '<strong>' . esc_html( $plan_key ) . ':</strong> ' . esc_html( $plan_value );
+				}
+					echo wp_kses( implode( ' | ', $plan_bits ), array( 'strong' => array() ) );
+			?></td></tr>
+			<?php endif; ?>
+			<?php if ( ! empty( $options['vwsAccountCreated'] ) ) : ?>
+			<tr><th style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;">Created</th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><?php echo esc_html( $options['vwsAccountCreated'] ); ?></td></tr>
+			<?php endif; ?>
+			<?php if ( ! empty( $options['vwsLastSyncTime'] ) ) : ?>
+			<tr><th style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;">Last Sync</th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><?php echo esc_html( date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), intval( $options['vwsLastSyncTime'] ) + ( get_option( 'gmt_offset', 0 ) * HOUR_IN_SECONDS ) ) ); ?></td></tr>
+			<?php endif; ?>
+			<?php if ( $vws_token_expires > 0 ) : ?>
+			<tr><th style="padding: 6px 10px;">Session Expires</th><td style="padding: 6px 10px;"><?php
+				echo esc_html( date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $vws_token_expires + ( get_option( 'gmt_offset', 0 ) * HOUR_IN_SECONDS ) ) );
+				if ( $vws_token_expired ) {
+					echo ' <span style="color:#b32d2e;font-weight:bold;">- Expired</span>';
+				}
+			?></td></tr>
+			<?php elseif ( ! empty( $options['vwsRemoteToken'] ) ) : ?>
+			<tr><th style="padding: 6px 10px;">Session Expires</th><td style="padding: 6px 10px;">Never</td></tr>
+			<?php endif; ?>
+		</tbody>
+	</table>
+		<p id="vws-account-actions" class="description"><?php esc_html_e( 'Update Settings pushes this plugin’s callback URLs to the connected account without importing local server settings. Sync Account retrieves/imports the latest account, server and plan settings, then pushes this plugin’s callbacks. Both actions intentionally replace another plugin/site’s callback selection for this account; other apps sharing it may need reconfiguration when reused.', 'webcam-2way-videochat' ); ?></p>
+<div style="margin-top: 12px;">
+			<button type="button" class="button button-primary" id="vws-sync-btn">Sync Account</button>
+			<button type="button" class="button" id="vws-update-settings-btn" style="margin-left: 8px;">Update Settings</button>
+			<button type="button" class="button" id="vws-disconnect-btn" style="margin-left: 8px;">Disconnect</button>
+		</div>
+	
+<div id="vws-sync-result" style="margin-top: 10px;"></div>
+</div>
+<?php else : ?>
+<div style="margin: 15px 0; padding: 12px 16px; border-left: 4px solid #dba617; background: #fff8e5;">
+	<strong>Not connected.</strong> Register or login below to connect your VideoWhisper account.
+</div>
+<?php endif; ?>
+
+<div id="vws-wizard" style="max-width: 700px; margin-top: 16px;">
+	<h4 id="vws-wizard-title"><?php echo $vws_connected ? 'Reconnect or Change Account' : 'Connect to VideoWhisper'; ?></h4>
+	<div id="vws-step-connect">
+		<button type="button" class="button button-primary" id="vws-connect-btn">Connect</button>
+		<span class="description" style="margin-left: 8px;">Show the registration and login form provided by the Remote Connect service.</span>
+		<div id="vws-connect-result" style="margin-top: 8px;"></div>
+	</div>
+
+	<div id="vws-wizard-steps" style="display:none;">
+		<div style="margin-bottom: 12px;">
+			<label><input type="radio" name="vws_mode" value="register" checked> New Contact (Register)</label>&nbsp;&nbsp;
+			<label><input type="radio" name="vws_mode" value="login"> Existing Contact (Login)</label>
+		</div>
+
+		<div id="vws-step-register">
+			<h5>Step 1: Register</h5>
+			<table class="form-table">
+				<tr><th>Name</th><td><input type="text" id="vws-name" size="40" value="<?php echo esc_attr( wp_get_current_user()->display_name ); ?>"/></td></tr>
+				<tr><th>Email</th><td><input type="email" id="vws-email" size="40" value="<?php echo esc_attr( wp_get_current_user()->user_email ); ?>"/><br><small>A confirmation code will be sent to this email address — it is required to complete registration.</small></td></tr>
+			</table>
+			<div id="vws-form-fields"></div>
+			<div id="vws-form-terms" style="margin: 8px 0;"></div>
+			<button type="button" class="button button-primary" id="vws-register-btn">Register</button>
+			<div id="vws-register-result" style="margin-top: 8px;"></div>
+		</div>
+
+		<div id="vws-step-login" style="display:none;">
+			<h5>Step 1: Login</h5>
+			<p>Enter your email and request a login PIN. If you already have a PIN, enter it directly and click <strong>Login</strong>.</p>
+			<table class="form-table">
+				<tr><th>Email</th><td><input type="email" id="vws-login-email" size="40" value="<?php echo esc_attr( wp_get_current_user()->user_email ); ?>"/></td></tr>
+				<tr><th>PIN</th><td>
+					<input type="text" id="vws-login-pin" size="10" maxlength="6" style="font-size:16px; letter-spacing:3px;" placeholder="______"/>
+					<button type="button" class="button" id="vws-login-sendpin-btn" style="margin-left: 8px;">Send PIN</button>
+				</td></tr>
+			</table>
+			<button type="button" class="button button-primary" id="vws-login-btn">Login</button>
+			<div id="vws-login-result" style="margin-top: 8px;"></div>
+		</div>
+
+		<div id="vws-step-confirm" style="display:none;">
+			<h5>Step 2: Confirm Email</h5>
+			<p>A confirmation PIN has been sent to your email. Check your inbox (and spam folder).</p>
+			<p><small>Can't find it? Also check other categories like <em>Updates</em> in your email client. Confirmation emails can sometimes take a while to arrive, especially when using email forwarders.</small></p>
+			<table class="form-table">
+				<tr><th>Confirmation PIN</th><td><input type="text" id="vws-pin" size="10" maxlength="6" style="font-size:16px; letter-spacing:3px;"/></td></tr>
+			</table>
+			<button type="button" class="button button-primary" id="vws-confirm-btn">Confirm</button>
+			<div id="vws-confirm-result" style="margin-top: 8px;"></div>
+		</div>
+
+		<div id="vws-step-accounts" style="display:none;">
+			<h5>Step 3: Select Account</h5>
+			<div id="vws-accounts-list"></div>
+			<div id="vws-accounts-result" style="margin-top: 8px;"></div>
+		</div>
+
+		<div id="vws-step-done" style="display:none;">
+			<div style="padding: 16px; background: #f0f6f0; border-left: 4px solid #00a32a; margin: 10px 0;">
+				<strong>Connected successfully.</strong>
+				<p>Streaming settings have been imported and the linked account details have been updated on VideoWhisper.</p>
+			</div>
+		</div>
+	</div>
+</div>
+
+<details style="max-width:700px; margin-top:18px;">
+	<summary style="cursor:pointer; font-weight:600;">Advanced Settings: Custom Connect CRM</summary>
+	<h4>Remote Connect URL</h4>
+	<input name="vwsRemoteURL" type="text" id="vwsRemoteURL" size="80" maxlength="256" value="<?php echo esc_attr( $vws_remote_url ); ?>"/>
+	<br>The VideoWhisper CRM site that provides free accounts and streaming services. Change this only when deploying a separate CRM and streaming server to share accounts.
+	<?php submit_button( __( 'Save Changes', 'webcam-2way-videochat' ) ); ?>
+</details>
+
+<script>
+(function($) {
+	var remoteURL = <?php echo wp_json_encode( $vws_remote_url ); ?>;
+	var defaultRemoteURL = 'https://consult.videowhisper.com';
+	var apiBase = remoteURL + '/wp-json/video-live-support/v1/remote/';
+	var ajaxURL = <?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>;
+	var nonce = <?php echo wp_json_encode( wp_create_nonce( 'vws_remote_connect' ) ); ?>;
+	var loginURL = <?php echo wp_json_encode( self::webcamAppLoginValidationUrl() ); ?>;
+	var siteUrl = <?php echo wp_json_encode( home_url() ); ?>;
+	var clientReturnUrl = <?php echo wp_json_encode( $client_return_url ); ?>;
+	var confirmationParam = new URLSearchParams(window.location.search).get('confirmation') || '';
+	var state = { contact_id: 0, pin: '', token: '', remote_token: '', remote_token_expires: 0 };
+	var formFields = [];
+	var enforceReferrerMatch = false;
+
+	function getClientSiteDomain() {
+		return (siteUrl || '').replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/.*$/, '').toLowerCase();
+	}
+
+	function withRemoteContext(payload) {
+		payload = payload || {};
+		payload.client_plugin = 'webcam-2way-videochat';
+		payload.client_site_url = siteUrl;
+		payload.client_site = getClientSiteDomain();
+		return payload;
+	}
+
+	function remotePost(endpoint, payload) {
+		return $.ajax({
+			url: apiBase + endpoint,
+			method: 'POST',
+			data: JSON.stringify(withRemoteContext(payload || {})),
+			contentType: 'application/json; charset=UTF-8',
+			dataType: 'json'
+		});
+	}
+
+	function escHtml(s) { return $('<span>').text(s || '').html(); }
+	function escAttr(s) { return (s || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+	function normalizeAccountName(value) {
+		return (value || '').toString().replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/.*$/, '').toLowerCase();
+	}
+
+	function loadConfig() {
+		var btn = $('#vws-connect-btn');
+		btn.prop('disabled', true).text('Connecting...');
+		$('#vws-connect-result').html('');
+		remoteURL = ($('#vwsRemoteURL').val() || defaultRemoteURL).replace(/\/+$/, '') || defaultRemoteURL;
+		$('#vwsRemoteURL').val(remoteURL);
+		apiBase = remoteURL + '/wp-json/video-live-support/v1/remote/';
+
+		$.get(apiBase + 'config').done(function(data) {
+			if (data.error) {
+				$('#vws-connect-result').html('<div style="padding:12px 16px; border-left:4px solid #b32d2e; background:#fef0f0; margin-top:8px;"><strong>Remote Connect API is not available</strong> at <code>' + escHtml(remoteURL) + '</code>.</div>');
+				btn.prop('disabled', false).text('Connect');
+				return;
+			}
+			enforceReferrerMatch = !!data.enforce_referrer_match;
+			formFields = [];
+			if (data.form && data.fields) {
+				var html = '<table class="form-table">';
+				data.fields.forEach(function(f) {
+					formFields.push(f.name);
+					html += '<tr><th>' + escHtml(f.name) + '</th><td>';
+					if ((f.type === 'select' || f.type === 'multiselect') && f.options) {
+						var isMulti = (f.type === 'multiselect');
+						var useCheckboxes = isMulti && f.options.length <= 15;
+						if (useCheckboxes) {
+							html += '<div id="vws-field-' + escAttr(f.name) + '" class="vws-checkbox-group">';
+							f.options.forEach(function(o) {
+								html += '<label style="display:inline-block; margin:0 14px 6px 0;"><input type="checkbox" value="' + escAttr(o) + '"> ' + escHtml(o) + '</label>';
+							});
+							html += '</div>';
+						} else {
+							html += '<select id="vws-field-' + escAttr(f.name) + '"' + (isMulti ? ' multiple size="' + Math.min(f.options.length, 6) + '"' : '') + '>';
+							if (!isMulti) html += '<option value="">-</option>';
+							f.options.forEach(function(o) { html += '<option value="' + escAttr(o) + '">' + escHtml(o) + '</option>'; });
+							html += '</select>';
+							if (isMulti) html += '<br><small>Hold Ctrl/Cmd to select multiple.</small>';
+						}
+					} else if (f.type === 'textarea') {
+						html += '<textarea id="vws-field-' + escAttr(f.name) + '" rows="3" cols="40"></textarea>';
+					} else if (f.type === 'toggle') {
+						html += '<input type="checkbox" id="vws-field-' + escAttr(f.name) + '" value="1">';
+					} else {
+						var val = f.name === 'Website' ? siteUrl : '';
+						html += '<input type="text" id="vws-field-' + escAttr(f.name) + '" size="40" value="' + escAttr(val) + '"' + (f.name === 'Website' && enforceReferrerMatch ? ' readonly' : '') + '>';
+					}
+					if (f.instructions) html += '<br><small>' + escHtml(f.instructions) + '</small>';
+					html += '</td></tr>';
+				});
+				html += '</table>';
+				$('#vws-form-fields').html(html);
+
+				if (data.form.terms) {
+					var termsHtml = '<label><input type="checkbox" id="vws-agree-terms"> ';
+					termsHtml += data.form.termsUrl ? 'I agree to the <a href="' + escAttr(data.form.termsUrl) + '" target="_blank">terms of service</a>' : escHtml(data.form.terms);
+					termsHtml += '</label>';
+					$('#vws-form-terms').html(termsHtml);
+				}
+			}
+			$('#vws-step-connect').hide();
+			$('#vws-wizard-steps').show();
+		}).fail(function(xhr) {
+			var detail = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : '';
+			$('#vws-connect-result').html('<div style="padding:12px 16px; border-left:4px solid #b32d2e; background:#fef0f0; margin-top:8px;"><strong>Remote Connect API is not available</strong> at <code>' + escHtml(remoteURL) + '</code>.' + (detail ? ' Server: ' + escHtml(detail) : '') + '</div>');
+			btn.prop('disabled', false).text('Connect');
+		});
+	}
+
+	$('#vws-connect-btn').on('click', loadConfig);
+
+	$('input[name=vws_mode]').on('change', function() {
+		if ($(this).val() === 'login') {
+			$('#vws-step-register').hide();
+			$('#vws-step-login').show();
+		} else {
+			$('#vws-step-register').show();
+			$('#vws-step-login').hide();
+		}
+	});
+
+	function resetWizard() {
+		$('#vws-step-confirm').hide();
+		$('#vws-step-accounts').hide();
+		$('#vws-step-done').hide();
+		$('#vws-register-result').html('');
+		$('#vws-login-result').html('');
+		$('#vws-confirm-result').html('');
+		$('#vws-accounts-result').html('');
+		$('#vws-pin').val('');
+		$('#vws-login-pin').val('');
+		$('input[name=vws_mode][value=login]').prop('checked', true).trigger('change');
+		state = { contact_id: 0, pin: '', token: '', remote_token: '', remote_token_expires: 0 };
+	}
+
+	function switchToLogin(email) {
+		resetWizard();
+		if (email) {
+			$('#vws-login-email').val(email);
+		}
+		$('#vws-login-result').html('<span style="color:#00a32a;">Enter the PIN from your email and click <strong>Login</strong>.</span>');
+	}
+
+	$('#vws-register-btn').on('click', function() {
+		var btn = $(this);
+		btn.prop('disabled', true);
+		var fields = {};
+		formFields.forEach(function(name) {
+			var el = $('#vws-field-' + name.replace(/[^a-zA-Z0-9]/g, '\\$&'));
+			if (!el.length) return;
+			if (el.hasClass('vws-checkbox-group')) {
+				var checked = [];
+				el.find('input:checked').each(function() {
+					checked.push($(this).val());
+				});
+				fields[name] = checked.join(', ');
+			} else if (el.is(':checkbox')) {
+				fields[name] = el.is(':checked') ? '1' : '0';
+			} else if (el.is('select[multiple]')) {
+				var selected = el.val();
+				fields[name] = selected ? selected.join(', ') : '';
+			} else {
+				fields[name] = el.val();
+			}
+		});
+
+		if ($('#vws-agree-terms').length && !$('#vws-agree-terms').is(':checked')) {
+			$('#vws-register-result').html('<span style="color:#b32d2e;">Please agree to the terms of service.</span>');
+			btn.prop('disabled', false);
+			return;
+		}
+
+			remotePost('register', {
+				name: $('#vws-name').val(),
+				email: $('#vws-email').val(),
+				fields: fields,
+				client_return_url: clientReturnUrl
+			}).done(function(data) {
+			if (data.error) {
+				if (data.confirmed) {
+					$('#vws-register-result').html('<span style="color:#dba617;">' + escHtml(data.error) + '</span>');
+					$('input[name=vws_mode][value=login]').prop('checked', true).trigger('change');
+					$('#vws-login-email').val($('#vws-email').val());
+				} else {
+					$('#vws-register-result').html('<span style="color:#b32d2e;">' + escHtml(data.error) + '</span>');
+				}
+			} else {
+				state.contact_id = data.contact_id;
+				$('#vws-step-confirm').show();
+				$('#vws-register-result').html('<span style="color:#00a32a;">' + escHtml(data.message) + '</span>');
+			}
+			btn.prop('disabled', false);
+		}).fail(function(xhr) {
+			var msg = xhr.responseJSON ? xhr.responseJSON.error || 'Request failed' : 'Request failed';
+			var resultHtml = '<span style="color:#b32d2e;">' + escHtml(msg) + '</span>';
+
+			if (xhr.status === 409 && msg.indexOf('already exists for domain') !== -1) {
+				var domainForReminder = siteUrl.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
+				resultHtml += '<br><button type="button" class="button" id="vws-register-reminder" style="margin-top:8px;">Request Reminder for ' + escHtml(domainForReminder) + '</button>';
+				resultHtml += '<br><small style="color:#666;">This sends a login PIN to the original email used for this domain.</small>';
+			}
+
+			$('#vws-register-result').html(resultHtml);
+
+			$('#vws-register-reminder').on('click', function() {
+				var reminderButton = $(this);
+				var domainForReminder = siteUrl.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
+				reminderButton.prop('disabled', true).text('Sending...');
+					remotePost('reminder', {
+						account_name: domainForReminder,
+						client_return_url: clientReturnUrl
+					}).done(function(reminderData) {
+					$('#vws-register-result').html('<span style="color:#00a32a;">' + escHtml(reminderData.message || 'Reminder sent.') + '</span>' +
+						'<br><small>Login with the original email to access the account for this domain.</small>' +
+						'<br><button type="button" class="button button-primary" id="vws-goto-login-from-register" style="margin-top:8px;">Login Now</button>');
+					$('#vws-goto-login-from-register').on('click', function() { switchToLogin(''); });
+				}).fail(function(reminderXhr) {
+					var reminderMsg = reminderXhr.responseJSON ? reminderXhr.responseJSON.error || 'Reminder request failed.' : 'Reminder request failed.';
+					$('#vws-register-result').html('<span style="color:#b32d2e;">' + escHtml(reminderMsg) + '</span>');
+				});
+			});
+
+			if (xhr.responseJSON && xhr.responseJSON.contact_id) {
+				state.contact_id = xhr.responseJSON.contact_id;
+				$('#vws-step-confirm').show();
+			}
+			btn.prop('disabled', false);
+		});
+	});
+
+	$('#vws-login-sendpin-btn').on('click', function() {
+		var btn = $(this);
+		var email = $('#vws-login-email').val().trim();
+		if (!email) {
+			$('#vws-login-result').html('<span style="color:#b32d2e;">Please enter your email address.</span>');
+			return;
+		}
+		btn.prop('disabled', true).text('Sending...');
+			remotePost('login', {
+				email: email,
+				client_return_url: clientReturnUrl
+			}).done(function(data) {
+			state.contact_id = data.contact_id || 0;
+			$('#vws-login-result').html('<span style="color:#00a32a;">' + escHtml(data.message || 'PIN sent! Check your email.') + '</span>');
+			btn.prop('disabled', false).text('Send PIN');
+		}).fail(function(xhr) {
+			var msg = xhr.responseJSON ? xhr.responseJSON.error || 'Request failed' : 'Request failed';
+			$('#vws-login-result').html('<span style="color:#b32d2e;">' + escHtml(msg) + '</span>');
+			btn.prop('disabled', false).text('Send PIN');
+		});
+	});
+
+	$('#vws-login-btn').on('click', function() {
+		var btn = $(this);
+		var email = $('#vws-login-email').val().trim();
+		var pin = $('#vws-login-pin').val().trim();
+		if (!email || !pin) {
+			$('#vws-login-result').html('<span style="color:#b32d2e;">Please enter your email and PIN.</span>');
+			return;
+		}
+		btn.prop('disabled', true).text('Logging in...');
+			remotePost('confirm', { email: email, pin: pin }).done(function(data) {
+			if (data.error) {
+				$('#vws-login-result').html('<span style="color:#b32d2e;">' + escHtml(data.error) + '</span>');
+				btn.prop('disabled', false).text('Login');
+				return;
+			}
+			state.contact_id = data.contact_id || 0;
+			state.pin = data.contact_pin || pin;
+			state.remote_token = data.remote_token || '';
+			state.remote_token_expires = data.remote_token_expires || 0;
+			$('#vws-step-login').hide();
+			showAccounts(data.accounts || [], data.accounts_limit || 0);
+			if (data.settings && data.accounts && data.accounts.length === 1) {
+				importSettings(data.accounts[0].token, data.settings, data.account || null);
+			}
+			btn.prop('disabled', false).text('Login');
+		}).fail(function(xhr) {
+			var msg = xhr.responseJSON ? xhr.responseJSON.error || 'PIN verification failed' : 'PIN verification failed';
+			$('#vws-login-result').html('<span style="color:#b32d2e;">' + escHtml(msg) + '</span>');
+			btn.prop('disabled', false).text('Login');
+		});
+	});
+
+	$('#vws-confirm-btn').on('click', function() {
+		var btn = $(this);
+		btn.prop('disabled', true);
+			remotePost('confirm', {
+				contact_id: state.contact_id,
+				pin: $('#vws-pin').val().trim()
+			}).done(function(data) {
+			if (data.error) {
+				$('#vws-confirm-result').html('<span style="color:#b32d2e;">' + escHtml(data.error) + '</span>');
+			} else {
+				state.pin = data.contact_pin || $('#vws-pin').val().trim();
+				state.remote_token = data.remote_token || '';
+				state.remote_token_expires = data.remote_token_expires || 0;
+				showAccounts(data.accounts || [], data.accounts_limit || 0);
+				if (data.settings && data.accounts && data.accounts.length === 1) {
+					importSettings(data.accounts[0].token, data.settings, data.account || null);
+				} else if ((!data.accounts || !data.accounts.length) && data.account_exists_domain) {
+					var reminderHtml = '<span style="color:#dba617;">An account for <strong>' + escHtml(data.account_exists_domain) + '</strong> already exists under a different contact.</span>';
+					reminderHtml += ' <button type="button" class="button" id="vws-request-reminder" style="margin-top:8px;">Request Reminder</button>';
+					reminderHtml += ' <button type="button" class="button" id="vws-connect-other-email" style="margin-top:8px;">Connect Other Email</button>';
+					$('#vws-confirm-result').html(reminderHtml);
+
+					$('#vws-connect-other-email').on('click', function() { switchToLogin(''); });
+
+					$('#vws-request-reminder').on('click', function() {
+						var reminderButton = $(this);
+						reminderButton.prop('disabled', true).text('Sending...');
+							remotePost('reminder', {
+								account_name: data.account_exists_domain,
+								client_return_url: clientReturnUrl
+							}).done(function(reminderData) {
+							$('#vws-confirm-result').html('<span style="color:#00a32a;">' + escHtml(reminderData.message || 'Reminder sent.') + '</span>' +
+								'<br><small>Login with the original email to access the account for this domain.</small>' +
+								'<br><button type="button" class="button button-primary" id="vws-goto-login-from-confirm" style="margin-top:8px;">Login Now</button>');
+							$('#vws-goto-login-from-confirm').on('click', function() { switchToLogin(''); });
+						}).fail(function(reminderXhr) {
+							var reminderMsg = reminderXhr.responseJSON ? reminderXhr.responseJSON.error || 'Reminder request failed.' : 'Reminder request failed.';
+							$('#vws-confirm-result').html('<span style="color:#b32d2e;">' + escHtml(reminderMsg) + '</span>');
+						});
+					});
+				}
+			}
+			btn.prop('disabled', false);
+		}).fail(function(xhr) {
+			var msg = xhr.responseJSON ? xhr.responseJSON.error || 'Confirmation failed' : 'Confirmation failed';
+			$('#vws-confirm-result').html('<span style="color:#b32d2e;">' + escHtml(msg) + '</span>');
+			btn.prop('disabled', false);
+		});
+	});
+
+	function showAccounts(accounts, accountsLimit) {
+		$('#vws-step-accounts').show();
+		var siteDomain = getClientSiteDomain();
+		var orderedAccounts = (accounts || []).slice().sort(function(left, right) {
+			var leftRecommended = normalizeAccountName(left.name) === siteDomain ? 1 : 0;
+			var rightRecommended = normalizeAccountName(right.name) === siteDomain ? 1 : 0;
+			if (leftRecommended !== rightRecommended) {
+				return rightRecommended - leftRecommended;
+			}
+			return normalizeAccountName(left.name).localeCompare(normalizeAccountName(right.name));
+		});
+		var html = '';
+		if (orderedAccounts.length > 0) {
+			html += '<table class="widefat fixed striped"><thead><tr><th>Account</th><th>Token</th><th>Action</th></tr></thead><tbody>';
+			orderedAccounts.forEach(function(a) {
+				var recommended = normalizeAccountName(a.name) === siteDomain;
+				html += '<tr><td>' + escHtml(a.name);
+				if (recommended) {
+					html += ' <strong style="color:#00a32a;">Recommended</strong>';
+				}
+				html += '</td><td><code>' + escHtml((a.token || '').substring(0, 20)) + '...</code></td>';
+				html += '<td><button type="button" class="button button-primary vws-select-account" data-token="' + escAttr(a.token) + '">' + (recommended ? 'Use This Account (Recommended)' : 'Use This Account') + '</button></td></tr>';
+			});
+			html += '</tbody></table>';
+		} else {
+			html += '<p style="color:#dba617;">No accounts found for this contact. Create a new account below.</p>';
+		}
+
+		var limit = parseInt(accountsLimit, 10) || 0;
+		if (limit > 0 && orderedAccounts.length >= limit) {
+			html += '<p style="color:#b32d2e; margin-top:10px;"><strong>Account limit reached</strong> (' + orderedAccounts.length + '/' + limit + ').</p>';
+		} else {
+			html += '<div id="vws-new-account-section" style="margin-top:12px;">';
+			html += '<button type="button" class="button" id="vws-show-new-account">Create New Account</button>';
+			html += '<div id="vws-new-account-form" style="display:none; margin-top:10px; padding:12px; background:#f6f7f7; border:1px solid #c3c4c7; border-radius:4px;">';
+			html += '<h5 style="margin:0 0 8px;">Create New Account</h5>';
+			html += '<label>Website / Domain: <input type="text" id="vws-new-account-website" size="40" value="' + escAttr(siteUrl) + '"' + (enforceReferrerMatch ? ' readonly' : '') + '></label>';
+			html += '<br><button type="button" class="button button-primary" id="vws-create-account-btn" style="margin-top:8px;">Create Account</button>';
+			html += ' <button type="button" class="button" id="vws-cancel-new-account" style="margin-top:8px;">Cancel</button>';
+			html += '<div id="vws-new-account-result" style="margin-top:8px;"></div></div></div>';
+		}
+
+		$('#vws-accounts-list').html(html);
+
+		if (orderedAccounts.length === 0) {
+			$('#vws-show-new-account').hide();
+			$('#vws-new-account-form').show();
+		}
+
+			$('.vws-select-account').on('click', function() {
+				var token = $(this).data('token');
+				$(this).prop('disabled', true).text('Loading...');
+				remotePost('settings', { token: token }).done(function(data) {
+				if (data.settings) {
+					importSettings(token, data.settings, data.account || null);
+				}
+			}).fail(function() {
+				$('#vws-accounts-result').html('<span style="color:#b32d2e;">Failed to retrieve settings.</span>');
+			});
+		});
+
+		$('#vws-show-new-account').on('click', function() {
+			$(this).hide();
+			$('#vws-new-account-form').show();
+		});
+
+		$('#vws-cancel-new-account').on('click', function() {
+			$('#vws-new-account-form').hide();
+			$('#vws-show-new-account').show();
+		});
+
+		$('#vws-create-account-btn').on('click', function() {
+			var btn = $(this);
+			var website = $('#vws-new-account-website').val().trim();
+			if (!website) {
+				$('#vws-new-account-result').html('<span style="color:#b32d2e;">Please enter a website / domain.</span>');
+				return;
+			}
+			btn.prop('disabled', true).text('Creating...');
+			var payload = { contact_id: state.contact_id, website: website };
+			if (state.remote_token) payload.remote_token = state.remote_token;
+			else payload.pin = state.pin;
+				remotePost('account_new', payload).done(function(data) {
+					if (data.error) {
+						$('#vws-new-account-result').html('<span style="color:#b32d2e;">' + escHtml(data.error) + '</span>');
+						btn.prop('disabled', false).text('Create Account');
+					} else {
+						$('#vws-new-account-result').html('<span style="color:#00a32a;">' + escHtml(data.message || 'Account created!') + '</span>');
+						if (data.account && data.account.token && data.settings) {
+							importSettings(data.account.token, data.settings, data.account);
+						} else if (data.account && data.account.token) {
+							remotePost('settings', { token: data.account.token }).done(function(settingsData) {
+								if (settingsData.settings) {
+									importSettings(data.account.token, settingsData.settings, settingsData.account || data.account);
+								} else {
+									showAccounts(data.accounts || [], data.accounts_limit || accountsLimit);
+								}
+							}).fail(function() {
+								showAccounts(data.accounts || [], data.accounts_limit || accountsLimit);
+							});
+						} else {
+							showAccounts(data.accounts || [], data.accounts_limit || accountsLimit);
+						}
+					}
+				}).fail(function(xhr) {
+				var msg = xhr.responseJSON ? xhr.responseJSON.error || 'Account creation failed' : 'Account creation failed';
+				var errHtml = '<span style="color:#b32d2e;">' + escHtml(msg) + '</span>';
+				if (xhr.responseJSON && xhr.responseJSON.account_exists_domain) {
+					errHtml += '<br><button type="button" class="button" id="vws-acct-request-reminder" style="margin-top:8px;">Request Reminder for ' + escHtml(xhr.responseJSON.account_exists_domain) + '</button>';
+					errHtml += ' <button type="button" class="button" id="vws-acct-connect-other" style="margin-top:8px;">Connect Other Email</button>';
+				}
+				$('#vws-new-account-result').html(errHtml);
+				$('#vws-acct-request-reminder').on('click', function() {
+					var reminderButton = $(this);
+					reminderButton.prop('disabled', true).text('Sending...');
+					remotePost('reminder', {
+						account_name: xhr.responseJSON.account_exists_domain,
+						client_return_url: clientReturnUrl
+					}).done(function(reminderData) {
+						$('#vws-new-account-result').html('<span style="color:#00a32a;">' + escHtml(reminderData.message || 'Reminder sent.') + '</span><br><small>Login with the original email to access the account for this domain.</small>');
+					}).fail(function(reminderXhr) {
+						var reminderMsg = reminderXhr.responseJSON ? reminderXhr.responseJSON.error || 'Reminder request failed.' : 'Reminder request failed.';
+						$('#vws-new-account-result').html('<span style="color:#b32d2e;">' + escHtml(reminderMsg) + '</span>');
+					});
+				});
+				$('#vws-acct-connect-other').on('click', function() { switchToLogin(''); });
+				btn.prop('disabled', false).text('Create Account');
+			});
+		});
+	}
+
+	function importSettings(token, settings, account) {
+		state.token = token;
+		var saveData = {
+			action: 'vw_2w_vws_remote_save',
+			_wpnonce: nonce,
+			token: token,
+			contact_id: state.contact_id,
+			contact_pin: state.pin,
+			remote_token: state.remote_token || '',
+			remote_token_expires: state.remote_token_expires || 0,
+			remote_url: remoteURL,
+			settings: JSON.stringify(settings),
+			selected_app: $('#videoCallApp').val() || 'webcamapp',
+			login_url: loginURL
+		};
+		if (account) saveData.account_info = JSON.stringify(account);
+		$.post(ajaxURL, saveData).done(function(resp) {
+			var doneHtml = '<div style="padding: 16px; background: #f0f6f0; border-left: 4px solid #00a32a; margin: 10px 0;"><strong>Connected successfully.</strong><p>Streaming settings have been imported and the linked account details have been updated on VideoWhisper.</p></div>';
+			if (resp && resp.success && resp.data && resp.data.push_warning) {
+				$('#vws-accounts-result').html('<span style="color:#dba617;">' + escHtml(resp.data.push_warning) + '</span>');
+				doneHtml = '<div style="padding: 16px; background: #fff8e5; border-left: 4px solid #dba617; margin: 10px 0;"><strong>Connected with warning.</strong><p>' + escHtml(resp.data.push_warning) + '</p><p>Use Sync Account after correcting the CRM allow-list or endpoint settings.</p></div>';
+			}
+			$('#vws-step-done').html(doneHtml).show();
+			$('#vws-step-accounts').hide();
+			$('#vws-step-confirm').hide();
+		}).fail(function() {
+			$('#vws-accounts-result').html('<span style="color:#b32d2e;">Failed to save settings locally.</span>');
+		});
+	}
+
+	$('#vws-disconnect-btn').on('click', function() {
+		if (!confirm('Disconnect from VideoWhisper? Server settings will be kept but connection state will be cleared.')) return;
+		$.post(ajaxURL, { action: 'vw_2w_vws_remote_save', _wpnonce: nonce, disconnect: 1 }).done(function() {
+			location.reload();
+		});
+	});
+
+	if (confirmationParam) {
+		$('#vws-pin').val(confirmationParam);
+		loadConfig();
+	}
+})(jQuery);
+</script>
+		<?php
+	}
+
+	static function vw_2w_vws_remote_save() {
+        if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) { wp_send_json_error( 'POST required.', 405 ); }
+		check_ajax_referer( 'vws_remote_connect', '_wpnonce' );
+
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json_error( 'Permission denied.', 403 );
+		}
+
+		$options = self::getOptions();
+
+		if ( ! empty( $_POST['disconnect'] ) ) {
+			$options['vwsContactId'] = 0;
+			$options['vwsContactPin'] = '';
+			$options['vwsRemoteToken'] = '';
+			$options['vwsRemoteTokenExpires'] = 0;
+			$options['vwsLastSyncTime'] = 0;
+			$options['vwsAccountToken'] = '';
+			$options['vwsContactName'] = '';
+			$options['vwsContactEmail'] = '';
+			$options['vwsPlanName'] = '';
+			$options['vwsPlanProperties'] = '';
+			$options['vwsAccountCreated'] = '';
+			update_option( 'VWvideoChatOptions', $options );
+			wp_send_json_success( array( 'message' => 'Disconnected.' ) );
+		}
+
+		if ( isset( $_POST['contact_id'] ) ) {
+			$options['vwsContactId'] = intval( $_POST['contact_id'] );
+		}
+		if ( isset( $_POST['remote_url'] ) ) {
+			$options['vwsRemoteURL'] = esc_url_raw( wp_unslash( $_POST['remote_url'] ) );
+			if ( '' === $options['vwsRemoteURL'] ) {
+				$options['vwsRemoteURL'] = 'https://consult.videowhisper.com';
+			}
+		}
+		if ( isset( $_POST['contact_pin'] ) ) {
+			$options['vwsContactPin'] = sanitize_text_field( wp_unslash( $_POST['contact_pin'] ) );
+		}
+		if ( isset( $_POST['token'] ) ) {
+			$options['vwsAccountToken'] = sanitize_text_field( wp_unslash( $_POST['token'] ) );
+		}
+		if ( isset( $_POST['remote_token'] ) && '' !== $_POST['remote_token'] ) {
+			$options['vwsRemoteToken'] = sanitize_text_field( wp_unslash( $_POST['remote_token'] ) );
+		}
+		if ( isset( $_POST['remote_token_expires'] ) ) {
+			$options['vwsRemoteTokenExpires'] = intval( $_POST['remote_token_expires'] );
+		}
+		if ( isset( $_POST['sync_time'] ) && intval( $_POST['sync_time'] ) > 0 ) {
+			$options['vwsLastSyncTime'] = intval( $_POST['sync_time'] );
+		}
+
+			$selected_app  = isset( $_POST['selected_app'] ) ? sanitize_text_field( wp_unslash( $_POST['selected_app'] ) ) : ( $options['videoCallApp'] ?? 'webcamapp' );
+			$imported_keys = array();
+            $retrieved_keys = array();
+
+			if ( ! empty( $_POST['settings'] ) ) {
+				$settings = json_decode( sanitize_textarea_field( wp_unslash( $_POST['settings'] ) ), true );
+				if ( is_array( $settings ) ) {
+                    $retrieved_keys = array_values( array_filter( array_keys( $settings ), static function ( $key ) { return is_string( $key ) && preg_match( '/^[A-Za-z][A-Za-z0-9_]{0,63}$/', $key ); } ) );
+				$mapping = array(
+					'vwsSocket' => 'vwsSocket',
+					'vwsToken' => 'vwsToken',
+					'vwsAccount' => 'vwsAccount',
+					'webrtcServer' => 'webrtcServer',
+					'webrtcVideoBitrate' => 'webrtcVideoBitrate',
+					'webrtcAudioBitrate' => 'webrtcAudioBitrate',
+				);
+
+					foreach ( $mapping as $remote_key => $local_key ) {
+						if ( isset( $settings[ $remote_key ] ) ) {
+							$options[ $local_key ] = sanitize_text_field( $settings[ $remote_key ] );
+							$imported_keys[] = $remote_key;
+						}
+					}
+
+					if ( isset( $settings['webrtcVideoBitrate'] ) ) {
+						$options['webcamAppStreamVideoBitrate'] = intval( $settings['webrtcVideoBitrate'] );
+				}
+				if ( isset( $settings['webrtcAudioBitrate'] ) ) {
+					$options['webcamAppStreamAudioBitrate'] = intval( $settings['webrtcAudioBitrate'] );
+				}
+
+				$optional_keys = array( 'maxVideoBitrate', 'maxAudioBitrate', 'maxWidth', 'maxHeight', 'maxFramerate', 'totalConnections', 'totalBitrate' );
+					foreach ( $optional_keys as $optional_key ) {
+						if ( isset( $settings[ $optional_key ] ) ) {
+							$options[ $optional_key ] = sanitize_text_field( $settings[ $optional_key ] );
+							$imported_keys[] = $optional_key;
+						}
+					}
+
+				if ( ! empty( $settings['webrtcServer'] ) ) {
+					$options['serverType'] = sanitize_text_field( $settings['webrtcServer'] );
+					$options['webrtcServer'] = sanitize_text_field( $settings['webrtcServer'] );
+				}
+
+					if ( isset( $settings['planName'] ) ) {
+						$options['vwsPlanName'] = sanitize_text_field( $settings['planName'] );
+						$imported_keys[] = 'planName';
+					}
+					if ( isset( $settings['planProperties'] ) ) {
+						$options['vwsPlanProperties'] = sanitize_text_field( $settings['planProperties'] );
+						$imported_keys[] = 'planProperties';
+					}
+				}
+			}
+
+		if ( $selected_app ) {
+			$options['videoCallApp'] = $selected_app;
+		}
+
+		if ( 'webcamapp' === $selected_app ) {
+			$options['serverType'] = 'videowhisper';
+			$options['webrtcServer'] = 'videowhisper';
+			$options['webcamAppEnabled'] = 1;
+		} elseif ( 'wowza' === ( $options['serverType'] ?? '' ) ) {
+			$options['videoCallApp'] = 'html5videochat';
+		} elseif ( empty( $options['webrtcServer'] ) && ! empty( $options['serverType'] ) ) {
+			$options['webrtcServer'] = $options['serverType'];
+		}
+
+		if ( ! empty( $_POST['account_info'] ) ) {
+			$account = json_decode( sanitize_textarea_field( wp_unslash( $_POST['account_info'] ) ), true );
+			if ( is_array( $account ) ) {
+				if ( ! empty( $account['name'] ) ) {
+					$options['vwsAccount'] = sanitize_text_field( $account['name'] );
+				}
+				if ( ! empty( $account['contact_name'] ) ) {
+					$options['vwsContactName'] = sanitize_text_field( $account['contact_name'] );
+				}
+				if ( ! empty( $account['contact_email'] ) ) {
+					$options['vwsContactEmail'] = sanitize_email( $account['contact_email'] );
+				}
+				if ( ! empty( $account['plan_name'] ) ) {
+					$options['vwsPlanName'] = sanitize_text_field( $account['plan_name'] );
+				}
+				if ( ! empty( $account['created'] ) ) {
+					$options['vwsAccountCreated'] = sanitize_text_field( $account['created'] );
+				}
+			}
+		}
+
+
+        update_option( 'VWvideoChatOptions', $options );
+        $sync = self::streamingSecuritySync( true, true );
+        $response = array(
+            'message' => 'Settings saved.',
+            'imported_keys' => array_values( array_unique( $imported_keys ) ), 'retrieved_keys' => $retrieved_keys,
+            'pushed_properties' => $sync['pushed'] ?? array(),
+            'needs_action' => self::streamingSecurityNeedsAction( $sync ),
+            'callback_message' => self::streamingSecurityMessage( $sync ),
+        );
+        if ( self::streamingSecurityNeedsAction( $sync ) ) {
+            $response['push_warning'] = self::streamingSecurityMessage( $sync );
+        }
+		wp_send_json_success( $response );
+	}
+
+	static function webcamAppRender( $args = array() ) {
+		$options = self::getOptions();
+
+		if ( empty( $options['webcamAppEnabled'] ) ) {
+			return '<div class="ui segment red">Webcam App is disabled in VideoCalls settings.</div>';
+		}
+
+		$args = shortcode_atts(
+			array(
+				'room' => '',
+				'view' => '',
+				'match' => 0,
+			),
+			$args
+		);
+
+		$room = sanitize_text_field( $args['room'] );
+		$view = sanitize_text_field( $args['view'] );
+		$match = intval( $args['match'] );
+
+		$config_url = add_query_arg(
+			array(
+				'action' => 'vw_2w_webcamapp_config',
+				'room' => $room,
+				'view' => $view,
+				'match' => $match,
+			),
+			admin_url( 'admin-ajax.php' )
+		);
+
+		$plugin_url = dirname( plugin_dir_url( __FILE__ ) );
+		$plugin_path = dirname( plugin_dir_path( __FILE__ ) );
+
+		$css_file = self::webcamAppFindAsset( $plugin_path . '/static/webcamapp/index-*.css', 'webcamapp.css' );
+		$js_file = self::webcamAppFindAsset( $plugin_path . '/static/webcamapp/index-*.js', 'webcamapp.js' );
+
+		$css_version = file_exists( $plugin_path . '/static/webcamapp/' . $css_file ) ? (string) filemtime( $plugin_path . '/static/webcamapp/' . $css_file ) : '1.0.0';
+		$js_version  = file_exists( $plugin_path . '/static/webcamapp/' . $js_file ) ? (string) filemtime( $plugin_path . '/static/webcamapp/' . $js_file ) : '1.0.0';
+
+		wp_enqueue_style( 'vw-2w-webcamapp', $plugin_url . '/static/webcamapp/' . $css_file, array(), $css_version );
+		wp_enqueue_script( 'vw-2w-webcamapp', $plugin_url . '/static/webcamapp/' . $js_file, array(), $js_version, true );
+		wp_add_inline_script(
+			'vw-2w-webcamapp',
+			'window.videowhisperConfig = { configUrl: ' . wp_json_encode( $config_url ) . ' }; document.cookie = "webcamapp=DoNotCache";',
+			'before'
+		);
+
+		$custom_css = wp_strip_all_tags( html_entity_decode( stripslashes( $options['webcamAppCSS'] ?? '' ) ) );
+		$is_embedded_random = ! empty( $match ) || 'RandomChat' === $view;
+		$root_style = '#root{position:relative;display:block;width:100%;background:#000;z-index:102 !important;overflow:hidden;';
+
+		if ( $is_embedded_random ) {
+			$root_style .= 'height:min(78vh,46rem);max-height:calc(100vh - 2rem);min-height:min(32rem,calc(100vh - 2rem));margin:0 auto 1.5rem;';
+		} else {
+			$root_style .= 'min-height:100vh;';
+		}
+
+		$root_style .= '}';
+		$body_style = $is_embedded_random ? 'body.webcamapp-active{overflow-y:auto !important;}' : 'body.webcamapp-active{overflow:hidden !important;}';
+		$body_script = '<script>document.body.classList.add("webcamapp-active");</script>';
+
+		return '<div id="root"></div><style>' . $root_style . $body_style . $custom_css . '</style>' . $body_script;
+	}
+
+	static function webcamAppShortcode( $atts ) {
+		return self::webcamAppRender( $atts );
+	}
+
+	static function webcamAppOptions( $active_tab ) {
+        self::streamingSecuritySettings( 'login' );
+		if ( 'webcamapp' !== $active_tab ) {
+			return;
+		}
+
+			$options = self::getOptions();
+			$plan_props = ! empty( $options['vwsPlanProperties'] ) ? json_decode( $options['vwsPlanProperties'], true ) : array();
+			$has_plan_limits = is_array( $plan_props ) && ! empty( $options['vwsAccountToken'] );
+			$stream_limits = array(
+				'width' => $has_plan_limits && ! empty( $plan_props['width'] ) ? intval( $plan_props['width'] ) : 1920,
+				'height' => $has_plan_limits && ! empty( $plan_props['height'] ) ? intval( $plan_props['height'] ) : 1080,
+				'framerate' => $has_plan_limits && ! empty( $plan_props['framerate'] ) ? intval( $plan_props['framerate'] ) : 60,
+				'bitrate' => $has_plan_limits && ! empty( $plan_props['bitrate'] ) ? intval( $plan_props['bitrate'] ) : 4000,
+				'audioBitrate' => $has_plan_limits && ! empty( $plan_props['audioBitrate'] ) ? intval( $plan_props['audioBitrate'] ) : 320,
+			);
+			?>
+<h3>Webcam App</h3>
+<p>Use the Webcam Streaming WebRTC app for private 2-way calls and random matching powered by the VideoWhisper WebRTC server.</p>
+
+<h4>Enable Webcam App</h4>
+<select name="webcamAppEnabled" id="webcamAppEnabled">
+	<option value="1" <?php selected( $options['webcamAppEnabled'] ?? 0, 1 ); ?>>Enabled</option>
+	<option value="0" <?php selected( $options['webcamAppEnabled'] ?? 0, 0 ); ?>>Disabled</option>
+</select>
+
+<h4>Show Invite URL Buttons</h4>
+<select name="webcamAppShowURL" id="webcamAppShowURL">
+	<option value="1" <?php selected( $options['webcamAppShowURL'] ?? 1, 1 ); ?>>Yes</option>
+	<option value="0" <?php selected( $options['webcamAppShowURL'] ?? 1, 0 ); ?>>No</option>
+</select>
+
+	<h4>Stream Width</h4>
+	<input type="number" name="webcamAppStreamWidth" value="<?php echo esc_attr( $options['webcamAppStreamWidth'] ?? 640 ); ?>" min="320" max="<?php echo esc_attr( $stream_limits['width'] ); ?>" />
+	<br>Default: 640. <?php echo $has_plan_limits ? 'Connected plan maximum: ' . esc_html( $stream_limits['width'] ) . '.' : 'Connect a VideoWhisper account to show plan maximums.'; ?>
+
+	<h4>Stream Height</h4>
+	<input type="number" name="webcamAppStreamHeight" value="<?php echo esc_attr( $options['webcamAppStreamHeight'] ?? 360 ); ?>" min="240" max="<?php echo esc_attr( $stream_limits['height'] ); ?>" />
+	<br>Default: 360. <?php echo $has_plan_limits ? 'Connected plan maximum: ' . esc_html( $stream_limits['height'] ) . '.' : 'Connect a VideoWhisper account to show plan maximums.'; ?>
+
+	<h4>Frame Rate</h4>
+	<input type="number" name="webcamAppStreamFramerate" value="<?php echo esc_attr( $options['webcamAppStreamFramerate'] ?? 15 ); ?>" min="10" max="<?php echo esc_attr( $stream_limits['framerate'] ); ?>" />
+	<br>Default: 15 fps. <?php echo $has_plan_limits ? 'Connected plan maximum: ' . esc_html( $stream_limits['framerate'] ) . ' fps.' : 'Connect a VideoWhisper account to show plan maximums.'; ?>
+
+	<h4>Video Bitrate</h4>
+	<input type="number" name="webcamAppStreamVideoBitrate" value="<?php echo esc_attr( $options['webcamAppStreamVideoBitrate'] ?? 750 ); ?>" min="100" max="<?php echo esc_attr( $stream_limits['bitrate'] ); ?>" /> kbps
+	<br>Default: 750 kbps. <?php echo $has_plan_limits ? 'Connected plan maximum: ' . esc_html( $stream_limits['bitrate'] ) . ' kbps.' : 'Connect a VideoWhisper account to show plan maximums.'; ?>
+
+	<h4>Audio Bitrate</h4>
+	<input type="number" name="webcamAppStreamAudioBitrate" value="<?php echo esc_attr( $options['webcamAppStreamAudioBitrate'] ?? 32 ); ?>" min="16" max="<?php echo esc_attr( $stream_limits['audioBitrate'] ); ?>" /> kbps
+	<br>Default: 32 kbps. <?php echo $has_plan_limits ? 'Connected plan maximum: ' . esc_html( $stream_limits['audioBitrate'] ) . ' kbps.' : 'Connect a VideoWhisper account to show plan maximums.'; ?>
+
+<h4>Watermark Image</h4>
+<input type="text" name="webcamAppWatermarkImage" size="80" maxlength="256" value="<?php echo esc_attr( $options['webcamAppWatermarkImage'] ?? 'watermark.png' ); ?>" />
+
+<h4>Watermark Link</h4>
+<input type="text" name="webcamAppWatermarkUrl" size="80" maxlength="256" value="<?php echo esc_attr( $options['webcamAppWatermarkUrl'] ?? 'https://consult.videowhisper.com' ); ?>" />
+
+<h4>Development Mode</h4>
+<select name="webcamAppDevelopment" id="webcamAppDevelopment">
+	<option value="1" <?php selected( $options['webcamAppDevelopment'] ?? 0, 1 ); ?>>Enabled</option>
+	<option value="0" <?php selected( $options['webcamAppDevelopment'] ?? 0, 0 ); ?>>Disabled</option>
+</select>
+
+<h4>Custom CSS</h4>
+<textarea name="webcamAppCSS" rows="6" cols="80" style="width:100%;max-width:720px;"><?php echo esc_textarea( $options['webcamAppCSS'] ?? '' ); ?></textarea>
+
+<h4>Config Endpoint</h4>
+<code><?php echo esc_html( admin_url( 'admin-ajax.php?action=vw_2w_webcamapp_config' ) ); ?></code>
+
+<h4>Shortcode</h4>
+<code>[videowhisper_webcam_app room="my-room" view="CallChat"]</code>
+		<?php
+	}
+}

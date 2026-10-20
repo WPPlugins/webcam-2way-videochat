@@ -3,16 +3,26 @@
 Plugin Name: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat
 Plugin URI: https://videowhisper.com/?p=WordPress-Webcam-2Way-VideoChat
 Description: <strong>2Way VideoCalls and Random Chat - HTML5 Webcam Videochat</strong> provides instant web based 1 on 1 private video call rooms using HTML5 Videochat.  <a href='https://videowhisper.com/tickets_submit.php?topic=2Way+VideoCalls+Plugin'>Contact Support</a> | <a href='admin.php?page=videocalls&tab=setup'>Setup</a>
-Version: 5.2.8
+Version: 6.1.8
+Requires at least: 6.2
+Requires PHP: 7.4
 Author: VideoWhisper.com
 Author URI: https://videowhisper.com/
 Contributors: videowhisper, VideoWhisper.com
+Text Domain: webcam-2way-videochat
+Domain Path: /languages/
+License: GPLv2
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
 */
 
 defined( 'ABSPATH' ) or exit;
 
+// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Plugin-owned realtime room/session tables require direct fresh reads/writes; all external values remain prepared.
+
 require_once plugin_dir_path( __FILE__ ) .'/inc/options.php';
 require_once plugin_dir_path( __FILE__ ) .'/inc/h5videochat.php';
+require_once plugin_dir_path( __FILE__ ) .'/inc/webcamapp.php';
+require_once plugin_dir_path( __FILE__ ) . '/inc/streaming-security.php';
 require_once plugin_dir_path( __FILE__ ) .'/inc/requirements.php';
 
 use VideoWhisper\VideoCalls;
@@ -25,10 +35,13 @@ if (!class_exists("VWvideoChat"))
 
 		use VideoWhisper\VideoCalls\Options;
 		use VideoWhisper\VideoCalls\H5Videochat;
+		use VideoWhisper\VideoCalls\WebcamApp;
+		use VideoWhisper\VideoCalls\StreamingSecurity;
 		use VideoWhisper\VideoCalls\Requirements;
 
 		public function __construct()
 		{
+            self::streamingSecurityHooks();
 		}
 
 		function VWvideoChat()
@@ -40,40 +53,71 @@ if (!class_exists("VWvideoChat"))
 		//
 
 
-		static function varSave($path, $var)
+			static function varSave($path, $var)
+			{
+				$wp_filesystem = self::filesystem();
+				$contents      = maybe_serialize( $var );
+				if ( $wp_filesystem && $wp_filesystem->put_contents( $path, $contents, FS_CHMOD_FILE ) ) {
+					return;
+				}
+
+				// phpcs:ignore WordPress.WP.AlternativeFunctions -- Fallback preserves existing local cache behavior when WP_Filesystem is unavailable.
+				file_put_contents( $path, $contents );
+			}
+
+
+			static function varLoad($path)
+			{
+				if (!file_exists($path)) return false;
+
+				$wp_filesystem = self::filesystem();
+				if ( $wp_filesystem ) {
+					$contents = $wp_filesystem->get_contents( $path );
+					if ( false !== $contents ) {
+						return maybe_unserialize( $contents );
+					}
+				}
+
+				// phpcs:ignore WordPress.WP.AlternativeFunctions -- Fallback preserves existing local cache behavior when WP_Filesystem is unavailable.
+				$contents = file_get_contents( $path );
+				if ( false === $contents ) {
+					return false;
+				}
+				return maybe_unserialize( $contents );
+			}
+
+
+			static function stringSave($path, $var)
+			{
+				$wp_filesystem = self::filesystem();
+				if ( $wp_filesystem && $wp_filesystem->put_contents( $path, $var, FS_CHMOD_FILE ) ) {
+					return;
+				}
+
+				// phpcs:ignore WordPress.WP.AlternativeFunctions -- Fallback preserves existing local cache behavior when WP_Filesystem is unavailable.
+				file_put_contents( $path, $var );
+			}
+
+
+			static function stringLoad($path)
+			{
+				if (!file_exists($path)) return false;
+
+				$wp_filesystem = self::filesystem();
+				if ( $wp_filesystem ) {
+					$contents = $wp_filesystem->get_contents( $path );
+					if ( false !== $contents ) {
+						return $contents;
+					}
+				}
+
+				// phpcs:ignore WordPress.WP.AlternativeFunctions -- Fallback preserves existing local cache behavior when WP_Filesystem is unavailable.
+				return file_get_contents( $path );
+			}
+
+
+		static function plugins_loaded()
 		{
-			file_put_contents($path, serialize($var));
-		}
-
-
-		static function varLoad($path)
-		{
-			if (!file_exists($path)) return false;
-
-			return unserialize(file_get_contents($path));
-		}
-
-
-		static function stringSave($path, $var)
-		{
-			file_put_contents($path, $var);
-		}
-
-
-		static function stringLoad($path)
-		{
-			if (!file_exists($path)) return false;
-
-			return file_get_contents($path);
-		}
-
-
-		function plugins_loaded()
-		{
-			//translations
-			load_plugin_textdomain('vw2wvc', false, dirname(plugin_basename(__FILE__)) .'/languages');
-
-
 			$plugin = plugin_basename(__FILE__);
 			add_filter("plugin_action_links_$plugin",  array('VWvideoChat', 'settings_link') );
 
@@ -81,14 +125,15 @@ if (!class_exists("VWvideoChat"))
 			//notify admin about requirements
 			if ( current_user_can( 'administrator' ) ) self::requirements_plugins_loaded();
 
-			wp_register_sidebar_widget('videoChatWidget', 'VideoWhisper Videochat', array('VWvideoChat', 'widget') );
+			//wp_register_sidebar_widget('videoChatWidget', 'VideoWhisper Videochat', array('VWvideoChat', 'widget') );
 
 			//shortcodes
 			add_shortcode('videowhisper_videochat_manage', array( 'VWvideoChat', 'videowhisper_videochat_manage'));
 			add_shortcode('videowhisper_videochat_random', array( 'VWvideoChat', 'videowhisper_videochat_random'));
-
+			add_shortcode('videowhisper_videochat_filters', array( 'VWvideoChat', 'videowhisper_videochat_filters'));
 
 			$options = self::getAdminOptions();
+			self::webcamAppSetup();
 
 			//only if flash enabled
 			if ($options['flash'])
@@ -97,13 +142,18 @@ if (!class_exists("VWvideoChat"))
 			//add_action( 'wp_ajax_nopriv_v2wvc', array('VWvideoChat','v2wvc_callback') );
 			}
 
+			//filters ajax calls
+			add_action( 'wp_ajax_vw_2w_filters', array('VWvideoChat','vw_2w_filters') );
+			add_action( 'wp_ajax_nopriv_vw_2w_filters', array('VWvideoChat','vw_2w_filters') );
+
+					
 			//web app ajax calls
 			add_action( 'wp_ajax_vw_2w_app', array('VWvideoChat','vw_2w_app') );
 			add_action( 'wp_ajax_nopriv_vw_2w_app', array('VWvideoChat','vw_2w_app') );
 
 
 			//check db
-			$vw2vc_db_version = "5.2.2";
+			$vw2vc_db_version = "5.3.2c";
 
 			global $wpdb;
 			$table_name = $wpdb->prefix . "vw_2wsessions";
@@ -129,14 +179,22 @@ if (!class_exists("VWvideoChat"))
 		  `sdate` int(11) NOT NULL,
 		  `edate` int(11) NOT NULL,
 		  `status` tinyint(4) NOT NULL,
+		  `s1_gender` varchar(16) NOT NULL,
+		  `s1_country` varchar(32) NOT NULL,
+		  `s1_gender2` varchar(16) NOT NULL,
+		  `s1_country2` varchar(32) NOT NULL,
 		  PRIMARY KEY  (`id`),
 		  KEY `status` (`status`),
 		  KEY `s1` (`s1`),
 		  KEY `s2` (`s2`),
+		  KEY `s1_gender` (`s1_gender`),
+		  KEY `s1_country` (`s1_country`),
+		  KEY `s1_gender2` (`s1_gender2`),
+		  KEY `s1_country2` (`s1_country2`),
 		  KEY `edate` (`edate`)		  
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE utf8mb4_unicode_ci COMMENT='VideoWhisper: Sessions 2015-2021@videowhisper.com' AUTO_INCREMENT=1;
 				
-				DROP TABLE IF EXISTS `$table_name`;
+		DROP TABLE IF EXISTS `$table_name`;
 		CREATE TABLE `$table_name` (
 		  `id` int(11) NOT NULL auto_increment,
 		  `session` varchar(64) NOT NULL,
@@ -247,7 +305,7 @@ if (!class_exists("VWvideoChat"))
 
 		//rewrite eula.txt
 
-		function init()
+		static function init()
 		{
 			add_rewrite_rule( 'eula.txt$', 'index.php?vw2wvc_eula=1', 'top' );
 			add_rewrite_rule( 'crossdomain.xml$', 'index.php?vw2wvc_crossdomain=1', 'top' );
@@ -256,7 +314,7 @@ if (!class_exists("VWvideoChat"))
 		}
 
 
-		function query_vars( $query_vars )
+		static function query_vars( $query_vars )
 		{
 			$query_vars[] = 'vw2wvc_eula';
 			$query_vars[] = 'vw2wvc_crossdomain';
@@ -265,7 +323,7 @@ if (!class_exists("VWvideoChat"))
 		}
 
 
-		function login_redirect( $redirect_to, $request, $user )
+		static function login_redirect( $redirect_to, $request, $user )
 		{
 
 			global $user;
@@ -298,8 +356,10 @@ if (!class_exists("VWvideoChat"))
 		}
 
 
-		function parse_request( &$wp )
+		static function parse_request( &$wp )
 		{
+			$error = '';
+
 			if ( array_key_exists( 'vw2wvc_eula', $wp->query_vars ) )
 			{
 				$options = get_option('VWvideoChatOptions');
@@ -316,13 +376,20 @@ if (!class_exists("VWvideoChat"))
 
 			if ( array_key_exists( 'vw2wvc_room', $wp->query_vars ) )
 			{
+				// The rendered app contains a per-session credential and must not be
+				// reused by a shared page cache.
+				if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+					define( 'DONOTCACHEPAGE', true );
+				}
+				nocache_headers();
+
 				$options = get_option('VWvideoChatOptions');
 
 				$r = sanitize_file_name($wp->query_vars['vw2wvc_room']);
 
 
 				//HLS if iOS detected
-				$agent = $_SERVER['HTTP_USER_AGENT'];
+					$agent = isset( $_SERVER['HTTP_USER_AGENT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) ) : '';
 				$Android = stripos($agent,"Android");
 				$iOS = ( strstr($agent,'iPhone') || strstr($agent,'iPod') || strstr($agent,'iPad'));
 
@@ -335,12 +402,13 @@ if (!class_exists("VWvideoChat"))
 			{
 				
 				//use a cookie for visitor username persistence
-				if ($_COOKIE['htmlchat_username']) $userName = sanitize_file_name($_COOKIE['htmlchat_username']);
-				else
-				{
-					$userName =  'G_' . base_convert(time()%36 * rand(0, 36*36), 10, 36);
-					setcookie('htmlchat_username', $userName);
-				}
+					$cookie_username = isset( $_COOKIE['htmlchat_username'] ) ? sanitize_file_name( wp_unslash( $_COOKIE['htmlchat_username'] ) ) : '';
+					if ( $cookie_username ) $userName = $cookie_username;
+					else
+					{
+						$userName =  'G_' . base_convert(time()%36 * wp_rand(0, 36*36), 10, 36);
+						setcookie('htmlchat_username', $userName);
+					}
 				$isVisitor = 1 ;
 	
 				$userkeys = array('Guest', 0);
@@ -363,12 +431,12 @@ if (!class_exists("VWvideoChat"))
 		$room = $r;
 			
 				global $wpdb;
-				$table_name = $wpdb->prefix . "vw_2wsessions";				
-				$table_videocalls = $wpdb->prefix . "vw_2wrooms";
-				$table_sessions = $wpdb->prefix . "vw_2w_sessions";
+					$table_name = self::db_table( "vw_2wsessions" );
+						$table_videocalls = self::db_table( "vw_2wrooms" );
+						$table_sessions = self::db_table( "vw_2w_sessions" );
 
 
-				$rm = $wpdb->get_row("SELECT * FROM `$table_videocalls` where status='1' AND name = '$room'");
+					$rm = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_videocalls` where status = %d AND name = %s", 1, $room ) );
 				
 
 					if (!$rm)
@@ -391,28 +459,27 @@ if (!class_exists("VWvideoChat"))
 			//session		
 				$isPerformer = $owner = ( $rm->owner == $userID ? 1 : 0 ) ;
 				$roomID = $postID = intval($rm->id);
+				$ztime=time();
 	
-				//clientSession
-				$clientSession = 0;
-				if ($rm->client)
-				{
-				$sqlS = "SELECT * FROM `$table_sessions` where id=". $rm->client ." AND status='0'";
-				$clientSession = $wpdb->get_row($sqlS);
-				}
+					//clean old sessions
+					$exptime=$ztime-$options['sessionExpire'];
+					$wpdb->query( $wpdb->prepare( "DELETE FROM `$table_sessions` WHERE edate < %d", $exptime ) );
+
+
+				//clientSession in this room
+					$clientSession = 0;
+					if ($rm->client)
+					{
+					$clientSession = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` where id = %d AND status = %d", $rm->client, 0 ) ); //only if client active status
+					}
 	
 
 				$ztime=time();
 
-				//clean old sessions
-				$exptime=$ztime-$options['sessionExpire'];
-				$sql="DELETE FROM `$table_sessions` WHERE edate < $exptime";
-				$wpdb->query($sql);
-
 				$ip = self::get_ip_address();
 
-				//online session
-				$sqlS = "SELECT * FROM `$table_sessions` WHERE session='$userName' AND rid='$roomID' AND status='0' AND ip = '$ip' ORDER BY edate DESC LIMIT 0,1";
-				$session = $wpdb->get_row($sqlS);
+					//online session
+						$session = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE session = %s AND rid = %d AND status = %d AND ip = %s ORDER BY edate DESC LIMIT 0,1", $userName, $roomID, 0, $ip ) );
 
 				$sessionID = 0;
 			
@@ -424,41 +491,73 @@ if (!class_exists("VWvideoChat"))
 				if (!$session)
 				{
 					
-					if ($clientSession)
+					if ($clientSession && !$owner) if ($clientSession->ip != $ip || $clientSession->uid != $userID) //if same ip && uid allow overwrite (in case called repeatedly)
 					{
-						echo 'Call Busy. A client is already present: ' . esc_html( $clientSession->username) ;
+						echo 'Call is Busy. Another client is already present: ' . esc_html( $clientSession->username) . ' Last: ' . esc_html( wp_date(DATE_RFC2822, $clientSession->edate ) ) ;
+						echo '<br>Your username: ' . esc_html($userName);
 						exit();
-					}
-					
+					}			
 						
 					$userMeta['createdBy'] = 'parse_request';
-					if ($options['debugMode']) $userMeta['notFound'] = esc_sql ($sqlS);
+						if ($options['debugMode']) $userMeta['notFound'] = 'No active session for same user, room and IP.';
 					
 
-					$userMetaS = esc_sql(serialize($userMeta));
+					$userMetaS = serialize($userMeta);
 					
 
-					$sql="INSERT INTO `$table_sessions` ( `session`, `username`, `room`, `message`, `sdate`, `edate`, `status`, `type`, `uid`, `rid`, `ip`,`broadcaster`, `meta`) VALUES ('$userName', '$userName', '$room', '', $ztime, $ztime, 0, 1, $userID, $roomID, '$ip', $owner, '$userMetaS')";
-					$wpdb->query($sql);
+					$wpdb->insert(
+						$table_sessions,
+						array(
+							'session'     => $userName,
+							'username'    => $userName,
+							'room'        => $room,
+							'message'     => '',
+							'sdate'       => $ztime,
+							'edate'       => $ztime,
+							'status'      => 0,
+							'type'        => 1,
+							'uid'         => $userID,
+							'rid'         => $roomID,
+							'ip'          => $ip,
+							'broadcaster' => $owner,
+							'meta'        => $userMetaS,
+						),
+						array( '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%s', '%d', '%s' )
+					);
 
 
 					$sessionID = $wpdb->insert_id;
+
+						$session = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE session = %s AND rid = %d AND status = %d AND ip = %s ORDER BY edate DESC LIMIT 0,1", $userName, $roomID, 0, $ip ) );
 				}
 				else 
-				{
-					$sessionID = intval($session->id);
-					
-					$userMetaS = esc_sql(serialize($userMeta));
+					{
+						$sessionID = intval($session->id);
+						
+						$userMetaS = serialize($userMeta);
 
-					$sql="UPDATE `$table_sessions` set edate=$ztime, meta='$userMetaS' where id ='$sessionID'";
-					$wpdb->query($sql);
+						$wpdb->update(
+							$table_sessions,
+							array( 'edate' => $ztime, 'meta' => $userMetaS ),
+							array( 'id' => $sessionID ),
+							array( '%d', '%s' ),
+							array( '%d' )
+						);
 
-					$session = $wpdb->get_row($sqlS);
+						$session = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE session = %s AND rid = %d AND status = %d AND ip = %s ORDER BY edate DESC LIMIT 0,1", $userName, $roomID, 0, $ip ) );
 				}
 				
 				
-				//current client
-				if (!$owner) $wpdb->query("UPDATE `$table_videocalls` set client='$sessionID' where id ='$roomID'");
+					//current client
+					if (!$owner) {
+						$wpdb->update(
+							$table_videocalls,
+							array( 'client' => $sessionID ),
+							array( 'id' => $roomID ),
+							array( '%d' ),
+							array( '%d' )
+						);
+					}
 
 				self::autoMessage("👤$userName #$userID/$sessionID entered", $session);
 
@@ -466,11 +565,34 @@ if (!class_exists("VWvideoChat"))
 //
 
 
+		if ( ( $options['videoCallApp'] ?? 'html5videochat' ) === 'webcamapp' && ! empty( $options['webcamAppEnabled'] ) ) {
+			$call_room = sanitize_file_name( $room );
+			echo '<head>';
+			wp_head();
+			echo '</head>';
+			echo '<body>';
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer returns the plugin app markup required to boot the call UI.
+				echo self::webcamAppRender(
+				array(
+					'room' => esc_attr( $call_room ),
+					'view' => 'CallChat',
+				)
+			);
+		wp_footer();
+		echo '</body>';
+		exit;
+	}
+
+	$k = 0;
+	$htmlCode = '';
+	$dataCode = '';
+	$cssCode = '';
+
 	$CSSfiles = scandir(dirname(  __FILE__ ) . '/static/css/');
 		foreach
 		($CSSfiles as $filename)
 			if (strpos($filename,'.css')&&!strpos($filename,'.css.map'))
-				wp_enqueue_style( 'vw-call-app' . ++$k, plugin_dir_url(  __FILE__ ) . '/static/css/' . $filename);
+				wp_enqueue_style( 'vw-call-app' . ++$k, plugin_dir_url(  __FILE__ ) . '/static/css/' . $filename, array(), (string) filemtime( dirname(  __FILE__ ) . '/static/css/' . $filename ) );
 
 			$countMain = 0;
 		$countRuntime = 0;
@@ -478,7 +600,7 @@ if (!class_exists("VWvideoChat"))
 		foreach ($JSfiles as $filename)
 			if ( strpos($filename,'.js') && !strpos($filename,'.js.map')) // && !strstr($filename,'runtime~')
 				{
-				wp_enqueue_script('vw-call-app'. ++$k , plugin_dir_url(  __FILE__ ) . '/static/js/' . $filename, array(), '', true);
+				wp_enqueue_script('vw-call-app'. ++$k , plugin_dir_url(  __FILE__ ) . '/static/js/' . $filename, array(), (string) filemtime( dirname(  __FILE__ ) . '/static/js/' . $filename ), true);
 
 				if (!strstr($filename, 'LICENSE.txt')) if (substr($filename,0,5) == 'main.') $countMain++;
 					if (!strstr($filename, 'LICENSE.txt')) if (substr($filename,0,7) =='runtime') $countRuntime++;
@@ -497,52 +619,43 @@ if (!class_exists("VWvideoChat"))
 
 			if ($countMain>1 || $countRuntime>1) $htmlCode .=   '<div class="ui segment red">Warning: Possible duplicate JS files in application folder! Only latest versions should be deployed.</div>';
 
-	$ajaxurl = admin_url() . 'admin-ajax.php?action=vw_2w_app';
+		$ajaxurl    = self::h5v_app_ajax_url();
+		$sessionKey = self::h5v_app_session_key( $session );
+		if ( ! $sessionKey ) {
+			echo '<div class="ui segment red">' . esc_html__( 'Unable to create a secure application session. Please reload the page.', 'webcam-2way-videochat' ) . '</div>';
+			exit;
+		}
+			
+			$app_data = array(
+				'userID'     => intval( $userID ),
+				'sessionID' => intval( $sessionID ),
+				'sessionKey'=> $sessionKey,
+				'roomID'    => intval( $roomID ),
+				'performer' => intval( $isPerformer ),
+				'serverURL' => esc_url_raw( $ajaxurl ),
+			);
+			if ($options['whitelabel']) {
+				$app_data['checkWait'] = true;
+				$app_data['whitelabel'] = self::is_true( $options['whitelabel'] );
+			}
+			$dataCode .= 'window.VideoWhisper = ' . wp_json_encode( $app_data ); // each element sanitized previously
 
-		$wlJS ='';
-		if ($options['whitelabel']) $wlJS = ', checkWait: true, whitelabel: ' . sanitize_text_field( $options['whitelabel'] );
-		$sessionKey = '';
-		
-		$dataCode .= "window.VideoWhisper = {userID: $userID, sessionID: $sessionID, sessionKey: '$sessionKey', roomID: $roomID, performer: $isPerformer, serverURL: '" . $ajaxurl . "' $wlJS}"; // each element sanitized previously
+			
+			$cssCode .= wp_strip_all_tags( html_entity_decode(stripslashes( sanitize_textarea_field( $options['appCSS'] ) )) );
 
-		
-		$cssCode .= html_entity_decode(stripslashes( sanitize_textarea_field( $options['appCSS'] ) ));
-
-echo <<<HTMLCODE
-<!--VideoWhisper.com - HTML5 Videochat web app -->
-<noscript>You need to enable JavaScript to run this app. For more details see <a href="https://paidvideochat.com/html5-videochat/">HTML5 Videochat</a> or <a href="https://videowhisper.com">contact HTML5 videochat developers</a>.</noscript>
-<div id="videowhisperAppContainer"><div id="videowhisperVideochat"></div></div>
-<script>$dataCode;
-</script>
-<style>
-
-#videowhisperAppContainer
-{
-display: block;
-min-height: 725px;
-height: inherit;
-background-color: #eee;
-position: relative;
-z-index: 102 !important;
-}
-
-#videowhisperVideochat
-{
-display: block;
-width: 100%;
-height: 100%;
-position: absolute;
-z-index: 102 !important;
-}
-
-$cssCode
-</style>
-HTMLCODE;
+		echo '<!--VideoWhisper.com - HTML5 Videochat web app -->'
+			. '<noscript>You need to enable JavaScript to run this app. For more details see <a href="https://paidvideochat.com/html5-videochat/">HTML5 Videochat</a> or <a href="https://videowhisper.com">contact HTML5 videochat developers</a>.</noscript>'
+			. '<div id="videowhisperAppContainer"><div id="videowhisperVideochat"></div></div>';
+		wp_print_inline_script_tag( $dataCode . ';' );
+		echo '<style>#videowhisperAppContainer{display:block;min-height:725px;height:inherit;background-color:#eee;position:relative;z-index:102 !important;}#videowhisperVideochat{display:block;width:100%;height:100%;position:absolute;z-index:102 !important;}' . esc_html( $cssCode ) . '</style>';
 
 
-		//room link
-			$roomURL = $_SERVER['REQUEST_SCHEME'] .'://'. $_SERVER['HTTP_HOST'] . explode('?', $_SERVER['REQUEST_URI'], 2)[0];
-			if (!$_GET['r']) echo '<div class="ui segment"><h4 class="ui header">Call URL</h4>' . esc_url( $roomURL ) .'</div>';
+			//room link
+				$request_path = isset( $_SERVER['REQUEST_URI'] ) ? strtok( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ), '?' ) : '';
+				$roomURL      = home_url( $request_path );
+				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only room parameter controls whether to display the current call URL.
+				$room_arg     = isset( $_GET['r'] ) ? sanitize_text_field( wp_unslash( $_GET['r'] ) ) : '';
+				if ( ! $room_arg ) echo '<div class="ui segment"><h4 class="ui header">Call URL</h4>' . esc_url( $roomURL ) .'</div>';
 
 
 			$state = 'block' ;
@@ -563,7 +676,7 @@ HTMLCODE;
 
 
 		//if any key matches any listing
-		function inList($keys, $data)
+		static function inList($keys, $data)
 		{
 			if (!$keys) return 0;
 			if (!trim($data)) return 0;
@@ -581,9 +694,10 @@ HTMLCODE;
 		}
 
 
-		function path2url($file, $Protocol='http://')
-		{
-			$url = $Protocol.$_SERVER['HTTP_HOST'];
+			static function path2url($file, $Protocol='http://')
+			{
+				$home_host = wp_parse_url( home_url(), PHP_URL_HOST );
+				$url = $Protocol . $home_host;
 
 
 			//on godaddy hosting uploads is in different folder like /var/www/clients/ ..
@@ -591,15 +705,16 @@ HTMLCODE;
 			if (strstr($file, $upload_dir['basedir']))
 				return  $upload_dir['baseurl'] . str_replace($upload_dir['basedir'], '', $file);
 
-			if (strstr($file, $_SERVER['DOCUMENT_ROOT']))
-				return  $url . str_replace($_SERVER['DOCUMENT_ROOT'], '', $file);
+				$document_root = isset( $_SERVER['DOCUMENT_ROOT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) ) : '';
+				if ($document_root && strstr($file, $document_root))
+					return  $url . str_replace($document_root, '', $file);
 
 			return $url . $file;
 		}
 
 
 
-		function roomLink($room)
+		static function roomLink($room)
 		{
 			$options = get_option('VWvideoChatOptions');
 
@@ -615,23 +730,184 @@ HTMLCODE;
 			}
 		}
 
-
-		static function enqueueUI()
+		static function fomanticVersion()
 		{
-			wp_enqueue_script("jquery");
+			return '2.9.4';
+		}
 
-			wp_enqueue_style( 'semantic', dirname(plugin_dir_url(  __FILE__ )) . '/js/semantic/semantic.min.css');
-			wp_enqueue_script( 'semantic', dirname(plugin_dir_url(  __FILE__ )) . '/js/semantic/semantic.min.js', array('jquery'));
+		static function fomanticComponentAssets( $components )
+		{
+			$component_map = array(
+				'button'     => array( 'css' => array( 'button' ), 'js' => array() ),
+				'card'       => array( 'css' => array( 'card' ), 'js' => array() ),
+				'container'  => array( 'css' => array( 'container' ), 'js' => array() ),
+				'divider'    => array( 'css' => array( 'divider' ), 'js' => array() ),
+				'dropdown'   => array( 'css' => array( 'dropdown', 'icon', 'input', 'label', 'menu', 'transition' ), 'js' => array( 'api', 'transition', 'dropdown' ) ),
+				'flag'       => array( 'css' => array( 'flag' ), 'js' => array() ),
+				'form'       => array( 'css' => array( 'form', 'input' ), 'js' => array() ),
+				'grid'       => array( 'css' => array( 'grid' ), 'js' => array() ),
+				'header'     => array( 'css' => array( 'header', 'icon' ), 'js' => array() ),
+				'icon'       => array( 'css' => array( 'icon' ), 'js' => array() ),
+				'input'      => array( 'css' => array( 'input' ), 'js' => array() ),
+				'label'      => array( 'css' => array( 'label' ), 'js' => array() ),
+				'list'       => array( 'css' => array( 'list' ), 'js' => array() ),
+				'menu'       => array( 'css' => array( 'menu' ), 'js' => array() ),
+				'message'    => array( 'css' => array( 'message', 'icon' ), 'js' => array() ),
+				'segment'    => array( 'css' => array( 'segment' ), 'js' => array() ),
+				'table'      => array( 'css' => array( 'table' ), 'js' => array() ),
+				'transition' => array( 'css' => array( 'transition' ), 'js' => array( 'transition' ) ),
+			);
 
-			//wp_enqueue_style( 'fomantic', 'https://cdn.jsdelivr.net/npm/fomantic-ui@2.8.7/dist/semantic.min.css');
-			//wp_enqueue_script( 'fomantic', 'https://cdn.jsdelivr.net/npm/fomantic-ui@2.8.7/dist/semantic.min.js', array('jquery'));
+			$assets = array(
+				'all' => false,
+				'css' => array( 'reset', 'site' ),
+				'js'  => array(),
+			);
+
+			foreach ( $components as $component ) {
+				if ( 'all' === $component ) {
+					$assets['all'] = true;
+					$assets['css'] = array();
+					$assets['js']  = array();
+					return $assets;
+				}
+
+				$definition = $component_map[ $component ] ?? array(
+					'css' => array( $component ),
+					'js'  => array(),
+				);
+
+				$assets['css'] = array_merge( $assets['css'], $definition['css'] );
+				$assets['js']  = array_merge( $assets['js'], $definition['js'] );
+			}
+
+			$assets['css'] = array_values( array_unique( $assets['css'] ) );
+			$assets['js']  = array_values( array_unique( $assets['js'] ) );
+
+			if ( ! empty( $assets['js'] ) ) {
+				array_unshift( $assets['js'], 'site' );
+				$assets['js'] = array_values( array_unique( $assets['js'] ) );
+			}
+
+			return $assets;
+		}
+
+
+		static function enqueueUI( $components = array( 'all' ), $args = array() )
+		{
+			$args = wp_parse_args(
+				$args,
+				array(
+					'load_css'    => true,
+					'load_script' => true,
+				)
+			);
+
+			if ( empty( $components ) ) {
+				$components = array( 'all' );
+			}
+
+			if ( ! is_array( $components ) ) {
+				$components = array( $components );
+			}
+
+			$normalized_components = array();
+			foreach ( $components as $component ) {
+				$component = sanitize_key( (string) $component );
+				if ( '' !== $component ) {
+					$normalized_components[ $component ] = true;
+				}
+			}
+
+			if ( empty( $normalized_components ) ) {
+				$normalized_components['all'] = true;
+			}
+
+			$version = self::fomanticVersion();
+			$base_url = untrailingslashit( plugin_dir_url( __FILE__ ) ) . '/js/semantic';
+
+			$assets = self::fomanticComponentAssets( array_keys( $normalized_components ) );
+			$all_style_handle = 'vw2wvc-fomantic-css-all';
+			$all_script_handle = 'vw2wvc-fomantic-js-all';
+
+			if ( $args['load_script'] ) {
+				wp_enqueue_script( 'jquery' );
+			}
+
+			if ( ! empty( $assets['all'] ) ) {
+				if ( $args['load_css'] ) {
+					wp_enqueue_style( $all_style_handle, $base_url . '/semantic.min.css', array(), $version );
+				}
+
+				if ( $args['load_script'] ) {
+					wp_enqueue_script( $all_script_handle, $base_url . '/semantic.min.js', array( 'jquery' ), $version, true );
+				}
+
+				return;
+			}
+
+			$all_style_loaded = wp_style_is( $all_style_handle, 'queue' ) || wp_style_is( $all_style_handle, 'done' );
+			$all_script_loaded = wp_script_is( $all_script_handle, 'queue' ) || wp_script_is( $all_script_handle, 'done' );
+
+			if ( $args['load_css'] && ! $all_style_loaded ) {
+				foreach ( $assets['css'] as $component ) {
+					wp_enqueue_style( 'vw2wvc-fomantic-css-' . $component, $base_url . '/components/' . $component . '.min.css', array(), $version );
+				}
+			}
+
+			if ( $args['load_script'] && ! $all_script_loaded ) {
+				$dependencies = array( 'jquery' );
+
+				foreach ( $assets['js'] as $component ) {
+					$handle = 'vw2wvc-fomantic-js-' . $component;
+					wp_enqueue_script( $handle, $base_url . '/components/' . $component . '.min.js', $dependencies, $version, true );
+					$dependencies[] = $handle;
+				}
+			}
+		}
+
+		static function currentPageURL()
+		{
+			$page_url = '';
+
+			if ( function_exists( 'get_queried_object_id' ) ) {
+				$page_id = absint( get_queried_object_id() );
+
+				if ( $page_id ) {
+					$page_url = get_permalink( $page_id );
+				}
+			}
+
+			if ( ! $page_url && ! empty( $_SERVER['REQUEST_URI'] ) ) {
+				$request_uri = sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) );
+				$request_uri = strtok( $request_uri, '?' );
+				$page_url    = home_url( user_trailingslashit( $request_uri ) );
+			}
+
+			return remove_query_arg( array( 'delete', '_wpnonce' ), $page_url );
 		}
 
 
 		static function videowhisper_videochat_manage()
 		{
 
-			self::enqueueUI();
+			self::enqueueUI(
+				array(
+					'button',
+					'card',
+					'divider',
+					'form',
+					'grid',
+					'header',
+					'icon',
+					'input',
+					'label',
+					'message',
+					'segment',
+					'table',
+				)
+			);
+			ob_start();
 ?>
 
 		<script language="JavaScript">
@@ -650,13 +926,26 @@ HTMLCODE;
 				return false;
 				}
 			}
+
+		function copyRoomLink(button, roomLink)
+			{
+			if (!navigator.clipboard) return;
+			navigator.clipboard.writeText(roomLink).then(function(){
+				button.classList.add('positive');
+				button.innerText = 'Copied';
+				window.setTimeout(function(){
+					button.classList.remove('positive');
+					button.innerText = 'Copy';
+				}, 1600);
+			});
+			}
 			</script>
 
 		<?php
 
 			global $wpdb;
 
-			$this_page    =   $_SERVER['REQUEST_URI'];
+			$this_page    = self::currentPageURL();
 
 			//can user create room?
 			$options = get_option('VWvideoChatOptions');
@@ -665,6 +954,8 @@ HTMLCODE;
 			$userName =  $options['userName']; if (!$userName) $userName='user_nicename';
 
 			$loggedin=0;
+			$msg = '';
+			$username = '';
 
 			$current_user = wp_get_current_user();
 			if ($current_user->$userName) $username=$current_user->$userName;
@@ -681,97 +972,218 @@ HTMLCODE;
 
 			case "members":
 				if ($username) $loggedin=1;
-				else $msg = __('Please login first or register an account if you do not have one!','vw2wvc');
+				else $msg = __('Please login first or register an account if you do not have one!', 'webcam-2way-videochat');
 				break;
-			case "list";
+			case "list":
 				if ($username)
 					if (VWvideoChat::inList($userkeys, $broadcastList)) $loggedin=1;
-					else $msg = __('You are not allowed to setup rooms!','vw2wvc');
-					else $msg =  __('Please login first or register an username if you do not have one!', 'vw2wvc');
+					else $msg = __('You are not allowed to setup rooms!', 'webcam-2way-videochat');
+					else $msg =  __('Please login first or register an username if you do not have one!', 'webcam-2way-videochat');
 					break;
 			}
 
 
 			if (!$loggedin)
 			{
+				echo '<div class="ui warning message">';
+				echo '<div class="header">' . esc_html__( 'Room management is restricted.', 'webcam-2way-videochat' ) . '</div>';
 				echo '<p>' . esc_html( $msg ) . '</p>';
-				echo '<p>' . __('This pages allows creating and managing video chat rooms for register members that have this feature enabled.') . '</p>';
+				echo '<p>' . esc_html__( 'This page allows creating and managing video chat rooms for registered members that have broadcasting enabled.', 'webcam-2way-videochat' ) . '</p>';
+				echo '</div>';
 			}
 
-			if ($loggedin)
-			{
-				$table_name = $wpdb->prefix . "vw_2wsessions";
-				$table_videocalls = $wpdb->prefix . "vw_2wrooms";
-				$table_sessions = $wpdb->prefix . "vw_2w_sessions";
+				if ($loggedin)
+				{
+					$table_name = esc_sql( $wpdb->prefix . "vw_2wsessions" );
+					$table_videocalls = esc_sql( $wpdb->prefix . "vw_2wrooms" );
+					$table_sessions = esc_sql( $wpdb->prefix . "vw_2w_sessions" );
+				$edit_access_id = intval( $_GET['edit_access'] ?? 0 );
 
 				//delete
-				if ($delid=intval($_GET['delete']))
-				{
-					$sql = $wpdb->prepare("DELETE FROM $table_videocalls where owner='".$current_user->ID."' AND id='%d'", array($delid));
-					$wpdb->query($sql);
-					$wpdb->flush();
-					echo "<div class='update'>Room #" .esc_html( $delid ). "  was deleted.</div>";
+					if ($delid=intval($_GET['delete'] ?? 0 ))
+					{
+						if ( isset( $_GET['_wpnonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'vw2wvc_delete_room_' . $delid ) ) {
+							$wpdb->delete(
+								$table_videocalls,
+								array(
+									'owner' => $current_user->ID,
+									'id'    => $delid,
+								),
+								array( '%d', '%d' )
+							);
+							$wpdb->flush();
+							/* translators: %d: Deleted room ID. */
+							echo '<div class="ui positive message">' . sprintf( esc_html__( 'Room #%d was deleted.', 'webcam-2way-videochat' ), intval( $delid ) ) . '</div>';
+						}
+					}
+
+				if ( isset( $_POST['vw2wvc_edit_access_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['vw2wvc_edit_access_nonce'] ) ), 'vw2wvc_edit_access' ) ) {
+					$room_id = intval( $_POST['room_id'] ?? 0 );
+					$access = sanitize_text_field( wp_unslash( $_POST['access'] ?? 'all' ) );
+
+					if ( $room_id ) {
+						$wpdb->update(
+							$table_videocalls,
+							array( 'access' => $access ? $access : 'all' ),
+							array(
+								'id' => $room_id,
+								'owner' => $current_user->ID,
+							),
+							array( '%s' ),
+							array( '%d', '%d' )
+						);
+						$wpdb->flush();
+						echo '<div class="ui positive message">' . esc_html__( 'Room access updated.', 'webcam-2way-videochat' ) . '</div>';
+						$edit_access_id = $room_id;
+					}
 				}
 
 				//! create room
-				$room = sanitize_file_name($_POST['room']);
-				if ($room) echo VWvideoChat::createRoom($room, $current_user, sanitize_text_field($_POST['access']) );
+					$room = sanitize_file_name( wp_unslash( $_POST['room'] ?? '' ) );
+					if ( $room && isset( $_POST['vw2wvc_room_nonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['vw2wvc_room_nonce'] ) ), 'vw2wvc_create_room' ) ) {
+						echo wp_kses_post( VWvideoChat::createRoom($room, $current_user, sanitize_text_field( wp_unslash( $_POST['access'] ?? 'all' ) ) ) );
+					}
 
 				//! auto room
 				if (in_array($options['autoRoom'], array('manage','always') ) ) VWvideoChat::createRoom($username, $current_user);
 
-				//clean online users
-				$ztime=time();
-				$exptime=$ztime-$options['sessionExpire'];
-				$sql="DELETE FROM `$table_name` WHERE edate < $exptime";
-				$wpdb->query($sql);
+					//clean online users
+					$ztime=time();
+					$exptime=$ztime-$options['sessionExpire'];
+						$wpdb->query( $wpdb->prepare( "DELETE FROM `$table_name` WHERE edate < %d", $exptime ) );
 
 				//! list rooms
 				$wpdb->flush();
 
-				$sql = "SELECT * FROM $table_videocalls where owner='". $current_user->ID ."'";
-				$rooms=$wpdb->get_results($sql);
+						$rooms=$wpdb->get_results( $wpdb->prepare( "SELECT * FROM `$table_videocalls` where owner = %d", $current_user->ID ) );
 
 				$roomsNo = count($rooms);
+				$roomLimit = intval( $options['maxRooms'] );
+				$activeParticipants = 0;
 
-				if ($options['maxRooms']) $roomsNo .=  '/' . $options['maxRooms'];
+				foreach ( $rooms as $listed_room ) {
+					$activeParticipants += intval(
+						$wpdb->get_var(
+							$wpdb->prepare(
+								"SELECT COUNT(*) FROM `$table_sessions` WHERE status='0' AND room=%s",
+								$listed_room->name
+							)
+						)
+					);
+				}
 
-				echo '<H3 class="ui header">' . __('My Calls', 'vw2wvc') . ' (' . esc_html( $roomsNo ) . ')</H3>';
+				echo '<div class="ui stackable grid">';
+				echo '<div class="ten wide column">';
+				echo '<div class="ui basic segment" style="padding-left:0;">';
+				echo '<h2 class="ui header"><i class="video icon"></i><div class="content">' . esc_html__( 'My Video Calls', 'webcam-2way-videochat' ) . '<div class="sub header">' . esc_html__( 'Create rooms, share links, and enter the selected call interface from one place.', 'webcam-2way-videochat' ) . '</div></div></h2>';
+				echo '</div>';
+				echo '</div>';
+				echo '<div class="six wide column">';
+				echo '<div class="ui three mini cards">';
+				echo '<div class="card"><div class="content"><div class="ui tiny header">' . esc_html__( 'Rooms', 'webcam-2way-videochat' ) . '</div><div class="description"><strong>' . esc_html( $roomsNo ) . '</strong>' . ( $roomLimit ? ' / ' . esc_html( $roomLimit ) : '' ) . '</div></div></div>';
+				echo '<div class="card"><div class="content"><div class="ui tiny header">' . esc_html__( 'Online', 'webcam-2way-videochat' ) . '</div><div class="description"><strong>' . esc_html( $activeParticipants ) . '</strong></div></div></div>';
+				echo '<div class="card"><div class="content"><div class="ui tiny header">' . esc_html__( 'Interface', 'webcam-2way-videochat' ) . '</div><div class="description"><strong>' . esc_html( ( $options['videoCallApp'] ?? 'html5videochat' ) === 'webcamapp' ? 'Webcam App' : 'HTML5 Videochat' ) . '</strong></div></div></div>';
+				echo '</div>';
+				echo '</div>';
+				echo '</div>';
+
+				echo '<div class="ui segments">';
+				echo '<div class="ui secondary segment">';
+				echo '<div class="ui stackable grid">';
+				echo '<div class="ten wide column"><h3 class="ui header" style="margin:0;">' . esc_html__( 'Existing Rooms', 'webcam-2way-videochat' ) . '</h3></div>';
+				echo '<div class="six wide right aligned column"><span class="ui basic label">' . esc_html__( 'Room links follow the URL mode selected on the Integration tab.', 'webcam-2way-videochat' ) . '</span></div>';
+				echo '</div>';
+				echo '</div>';
+				echo '<div class="ui segment">';
 				if (count($rooms))
 				{
-					echo '<table class="ui celled striped table">';
-					echo '<tr><th>' . __('Call Booth', 'vw2wvc') . '</th><th>' . __('Link to Share', 'vw2wvc') . '</th><th>' . __('Online', 'vw2wvc') . '</th><th>' . __('Access', 'vw2wvc') . '</th><th>' . __('Manage', 'vw2wvc') . '</th></tr>';
-					$root_url = plugins_url() . "/";
+					$edit_room = null;
+					foreach ( $rooms as $listed_room ) {
+						if ( intval( $listed_room->id ) === $edit_access_id ) {
+							$edit_room = $listed_room;
+							break;
+						}
+					}
+
+					echo '<table class="ui very basic celled table">';
+					echo '<thead><tr><th>' . esc_html__( 'Call Booth', 'webcam-2way-videochat' ) . '</th><th>' . esc_html__( 'Share Link', 'webcam-2way-videochat' ) . '</th><th>' . esc_html__( 'Online', 'webcam-2way-videochat' ) . '</th><th>' . esc_html__( 'Access', 'webcam-2way-videochat' ) . '</th><th class="right aligned">' . esc_html__( 'Actions', 'webcam-2way-videochat' ) . '</th></tr></thead><tbody>';
 					foreach ($rooms as $rd)
 					{
-						$rm=$wpdb->get_row("SELECT count(*) as no, group_concat(username separator ' <BR> ') as users, room as room FROM `$table_sessions` where status='0' AND room='". sanitize_text_field( $rd->name ) ."' GROUP BY room");
+							$rm=$wpdb->get_row( $wpdb->prepare( "SELECT count(*) as no, group_concat(username separator ' <BR> ') as users, room as room FROM `$table_sessions` where status = %d AND room = %s GROUP BY room", 0, $rd->name ) );
+						$delete_url = wp_nonce_url( add_query_arg( 'delete', absint( $rd->id ), $this_page ), 'vw2wvc_delete_room_' . absint( $rd->id ) );
+						$edit_access_url = add_query_arg( 'edit_access', absint( $rd->id ), $this_page );
+						$room_url = VWvideoChat::roomLink( $rd->name );
+						$online_count = intval( $rm->no ?? 0 );
+						$access_label = trim( (string) $rd->access ) ? $rd->access : 'all';
 
-						echo '<tr> <td><a href="' . VWvideoChat::roomLink(esc_attr( $rd->name )) . '"><B>' . esc_html( $rd->name ) . '</B></a> </td> <td>' ;
-						if ($options['appEnabled']) if ($options['appSchema']) echo ' <br>Web: ';
-							echo  VWvideoChat::roomLink(esc_attr( $rd->name ));
-						if ($options['appEnabled']) if ($options['appSchema']) echo ' <br>App: '.esc_html( $options['appSchema'] ).'://call?room='.urlencode(esc_html( $rd->name )).'';
-							echo  '</td> <td>' . ($rm->no>0? esc_html( $rm->users ) :'0') . '</td> <td>' . esc_html( $rd->access ) . '</td> <td><a href="' . esc_url( $this_page ) . (strstr($this_page,'?')?'&':'?') . 'delete=' . esc_attr( $rd->id ).'">' . __('Delete', 'vw2wvc') . '</a> <BR><a href="' . VWvideoChat::path2url($options['uploadsPath']) . '/' . urlencode(esc_attr( $rd->name) ) . '/">' . __('Logs', 'vw2wvc') . '</a> </td> </tr>';
+						echo '<tr>';
+						echo '<td><h4 class="ui header" style="margin:0;"><i class="desktop icon"></i><div class="content"><a href="' . esc_url( $room_url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $rd->name ) . '</a><div class="sub header">#' . esc_html( $rd->id ) . '</div></div></h4></td>';
+						echo '<td>';
+						echo '<div class="ui small action input" style="max-width:100%;"><input type="text" readonly value="' . esc_attr( $room_url ) . '" style="text-align:right;" onfocus="this.setSelectionRange(this.value.length, this.value.length);" /><button type="button" class="ui button" onclick="copyRoomLink(this, ' . esc_attr( wp_json_encode( $room_url ) ) . ')">' . esc_html__( 'Copy', 'webcam-2way-videochat' ) . '</button></div>';
+						if ($options['appEnabled'] && $options['appSchema']) {
+							echo '<div style="margin-top:8px;"><span class="ui basic label">' . esc_html( $options['appSchema'] ) . '://call?room=' . esc_html( rawurlencode( $rd->name ) ) . '</span></div>';
+						}
+						echo '</td>';
+						echo '<td><span class="ui ' . ( $online_count ? 'green' : 'grey' ) . ' basic label">' . esc_html( $online_count ) . ' ' . esc_html__( 'online', 'webcam-2way-videochat' ) . '</span>';
+						if ( $online_count > 0 && ! empty( $rm->users ) ) {
+							echo '<div style="margin-top:8px;">' . wp_kses_post( $rm->users ) . '</div>';
+						}
+						echo '</td>';
+						echo '<td><span class="ui basic label">' . esc_html( $access_label ) . '</span></td>';
+						echo '<td class="right aligned"><div class="ui mini buttons"><a class="ui primary button" href="' . esc_url( $room_url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Enter', 'webcam-2way-videochat' ) . '</a><button type="button" class="ui button" onclick="copyRoomLink(this, ' . esc_attr( wp_json_encode( $room_url ) ) . ')">' . esc_html__( 'Copy Link', 'webcam-2way-videochat' ) . '</button><a class="ui button" href="' . esc_url( $edit_access_url ) . '">' . esc_html__( 'Edit Access', 'webcam-2way-videochat' ) . '</a><a class="ui basic red button" href="' . esc_url( $delete_url ) . '">' . esc_html__( 'Delete', 'webcam-2way-videochat' ) . '</a></div></td>';
+						echo '</tr>';
 					}
-					echo "</table>";
+					echo '</tbody></table>';
+
+					if ( $edit_room ) {
+						echo '<div class="ui divider"></div>';
+						echo '<form class="ui form" method="post" action="' . esc_attr( remove_query_arg( 'edit_access', $this_page ) ) . '">';
+						/* translators: %s: Room name. */
+						echo '<h4 class="ui header">' . sprintf( esc_html__( 'Edit Access for %s', 'webcam-2way-videochat' ), esc_html( $edit_room->name ) ) . '</h4>';
+						echo '<div class="field"><label for="edit-room-access">' . esc_html__( 'Access List', 'webcam-2way-videochat' ) . '</label><input name="access" type="text" id="edit-room-access" value="' . esc_attr( trim( (string) $edit_room->access ) ? $edit_room->access : 'all' ) . '" size="64" maxlength="255" /></div>';
+						echo '<div class="ui basic label">' . esc_html__( 'Use comma separated usernames, roles, emails, or IDs to restrict access. Leave as all for an open room.', 'webcam-2way-videochat' ) . '</div>';
+						echo '<input type="hidden" name="room_id" value="' . esc_attr( intval( $edit_room->id ) ) . '" />';
+						wp_nonce_field( 'vw2wvc_edit_access', 'vw2wvc_edit_access_nonce' );
+						echo '<div style="margin-top:16px;"><button type="submit" class="ui mini primary button">' . esc_html__( 'Save Access', 'webcam-2way-videochat' ) . '</button> <a class="ui mini button" href="' . esc_url( remove_query_arg( 'edit_access', $this_page ) ) . '">' . esc_html__( 'Cancel', 'webcam-2way-videochat' ) . '</a></div>';
+						echo '</form>';
+					}
 
 				}
-				else _e('You do not currently have any rooms.','vw2wvc');
+				else {
+					echo '<div class="ui icon message"><i class="video slash icon"></i><div class="content"><div class="header">' . esc_html__( 'No rooms yet', 'webcam-2way-videochat' ) . '</div><p>' . esc_html__( 'Create your first call room below. A share link will be generated automatically.', 'webcam-2way-videochat' ) . '</p></div></div>';
+				}
+				echo '</div>';
+				echo '</div>';
 
 
-				//! create room form
-				if (!$room && (!$options['maxRooms'] || count($rooms) < $options['maxRooms']) )
-					echo '<h3 class="ui header">' . __('Setup a New Call', 'vw2wvc') . '</h3><form class="ui form" method="post" action="' . esc_attr( $this_page ) .'"  name="adminForm">
-		  ' . __('Name', 'vw2wvc') . ' <input name="room" type="text" id="room" value="' . esc_attr( $current_user->user_nicename ) . '_'.base_convert((time()-1225000000).rand(0,10),10,36).'" size="20" maxlength="64" onChange="censorName()"/>
-		  <br>' . __('Access List', 'vw2wvc') . ' <input name="access" type="text" id="access" value="all" size="64" maxlength="255""/>
-  <BR><input type="submit" class="ui button" name="button" id="button" value="' . __('Create', 'vw2wvc') . '" onclick="censorName(); adminForm.submit();"/>
-		</form>
-		';
+					//! create room form
+					if (!$room && (!$roomLimit || $roomsNo < $roomLimit) ) {
+						$new_room_name = $current_user->user_nicename . '_' . base_convert((time()-1225000000).wp_rand(0,10),10,36);
+						echo '<div class="ui segments" style="margin-top:20px;">';
+					echo '<div class="ui secondary segment"><h3 class="ui header" style="margin:0;">' . esc_html__( 'Create a New Call', 'webcam-2way-videochat' ) . '</h3></div>';
+					echo '<div class="ui segment">';
+					echo '<form class="ui form" method="post" action="' . esc_attr( $this_page ) .'" name="adminForm">';
+					echo '<div class="two stackable fields">';
+						echo '<div class="field"><label for="room">' . esc_html__( 'Room Name', 'webcam-2way-videochat' ) . '</label><input name="room" type="text" id="room" value="' . esc_attr( $new_room_name ).'" size="20" maxlength="64" onchange="censorName()"/></div>';
+					echo '<div class="field"><label for="access">' . esc_html__( 'Access List', 'webcam-2way-videochat' ) . '</label><input name="access" type="text" id="access" value="all" size="64" maxlength="255" /></div>';
+					echo '</div>';
+					echo '<div class="ui basic label">' . esc_html__( 'Use comma separated usernames, roles, emails, or IDs to restrict access. Leave as all for an open room.', 'webcam-2way-videochat' ) . '</div>';
+					wp_nonce_field( 'vw2wvc_create_room', 'vw2wvc_room_nonce' );
+					echo '<div style="margin-top:16px;"><button type="submit" class="ui primary button" name="button" id="button" onclick="return censorName();">' . esc_html__( 'Create Room', 'webcam-2way-videochat' ) . '</button></div>';
+					echo '</form>';
+					echo '</div>';
+					echo '</div>';
+				} elseif ( $roomLimit ) {
+					echo '<div class="ui info message"><p>' . esc_html__( 'The maximum number of rooms has been reached for this account.', 'webcam-2way-videochat' ) . '</p></div>';
+				}
 		
 			$state = 'block' ;
 			if (!$options['videowhisper']) $state = 'none';
-			if ($options['videowhisper']) echo '<div id="VideoWhisper" style="display: ' . esc_attr( $state ) . ';"><p>Powered by <a href="https://videowhisper.com">VideoWhisper - Turnkey Live Video Sites</a>.</p></div>';
+			if ($options['videowhisper']) echo '<div id="VideoWhisper" class="ui basic segment" style="display: ' . esc_attr( $state ) . '; padding-left:0;"><p>Powered by <a href="https://videowhisper.com">VideoWhisper - Turnkey Live Video Sites</a>.</p></div>';
 			
 			}
+
+			return ob_get_clean();
 
 		}
 
@@ -780,30 +1192,43 @@ HTMLCODE;
 
 			$room = sanitize_file_name($room);
 
-			if (!$room) return  '<div class="error">' . __('No room name. Use valid characters!', 'vw2wvc') . '</div>';
+			if (!$room) return  '<div class="error">' . esc_html__( 'No room name. Use valid characters!', 'webcam-2way-videochat' ) . '</div>';
 
 			$access = sanitize_text_field($access);
 
 			global $wpdb;
-			$table_videocalls = $wpdb->prefix . "vw_2wrooms";
+				$table_videocalls = esc_sql( $wpdb->prefix . "vw_2wrooms" );
 
-			$wpdb->flush();
-			$ztime=time();
+				$wpdb->flush();
+				$ztime=time();
 
-			$sql = $wpdb->prepare("SELECT owner FROM $table_videocalls where name='%s'", array($room));
-			$rdata = $wpdb->get_row($sql);
-			if (!$rdata)
-			{
-				$sql=$wpdb->prepare("INSERT INTO `$table_videocalls` ( `name`, `access`, `owner`, `sdate`, `edate`, `status`, `type`, `client`) VALUES ('%s', '%s','" . $user->ID . "', '$ztime', '0', 1, 1, 0)", array($room, $access));
-				$wpdb->query($sql);
-				
-				if ($wpdb->last_error !== '') return  '<div class="ui message error">' . $wpdb->last_error. '</div>';
-				
-				return '<div class="ui message update">' . sprintf(__('Room "%s" was created.', 'vw2wvc'), $room) . '</div>';
-			}
-			else
-			{
-				return '<div class="ui message error">' .sprintf( __('Room name "%s" is already in use. Please choose another name!', 'vw2wvc'),$room) . '</div>';
+				$rdata = $wpdb->get_row( $wpdb->prepare("SELECT owner FROM `$table_videocalls` where name = %s", $room) );
+				if (!$rdata)
+				{
+					$wpdb->insert(
+						$table_videocalls,
+						array(
+							'name'   => $room,
+							'access' => $access,
+							'owner'  => $user->ID,
+							'sdate'  => $ztime,
+							'edate'  => 0,
+							'status' => 1,
+							'type'   => 1,
+							'client' => 0,
+						),
+						array( '%s', '%s', '%d', '%d', '%d', '%d', '%d', '%d' )
+					);
+					
+					if ($wpdb->last_error !== '') return  '<div class="ui message error">' . esc_html( $wpdb->last_error ). '</div>';
+					
+					/* translators: %s: Room name. */
+					return '<div class="ui message update">' . sprintf(esc_html__('Room "%s" was created.', 'webcam-2way-videochat'), esc_html( $room )) . '</div>';
+				}
+				else
+				{
+					/* translators: %s: Room name. */
+					return '<div class="ui message error">' .sprintf( esc_html__( 'Room name "%s" is already in use. Please choose another name!', 'webcam-2way-videochat' ), esc_html( $room )) . '</div>';
 				$room="";
 			}
 
@@ -842,13 +1267,13 @@ HTMLCODE;
 
 			case "members":
 				if ($username) $loggedin=1;
-				else $msg=urlencode(__('Please login first or register an account if you do not have one!','vw2wvc'));
+				else $msg=urlencode(__('Please login first or register an account if you do not have one!', 'webcam-2way-videochat'));
 				break;
-			case "list";
+			case "list":
 				if ($username)
 					if (VWvideoChat::inList($userkeys, $broadcastList)) $loggedin=1;
-					else $msg=urlencode(__('You are not allowed to setup rooms!','vw2wvc'));
-					else $msg=urlencode( __('Please login first or register an username if you do not have one!', 'vw2wvc') );
+					else $msg=urlencode(__('You are not allowed to setup rooms!', 'webcam-2way-videochat'));
+					else $msg=urlencode( __('Please login first or register an username if you do not have one!', 'webcam-2way-videochat') );
 					break;
 			}
 
@@ -862,32 +1287,27 @@ HTMLCODE;
 
 }
 
-//instantiate
-if (class_exists("VWvideoChat"))
-{
-	$videoChat = new VWvideoChat();
-}
+	// Instantiate and register hooks without creating a file-scope global.
+	if ( class_exists( 'VWvideoChat' ) ) {
+		( static function () {
+			$plugin = new VWvideoChat();
 
-//Actions and Filters
-if (isset($videoChat))
-{
-	add_action( 'plugins_loaded', array(&$videoChat, 'plugins_loaded'));
+			add_action( 'plugins_loaded', array( $plugin, 'plugins_loaded' ) );
 
-	//backend menus
-	add_action( 'admin_menu', array(&$videoChat, 'admin_menu'));
-	add_action( 'admin_bar_menu', array(&$videoChat, 'admin_bar_menu'),90 );
+			// Backend menus.
+			add_action( 'admin_menu', array( $plugin, 'admin_menu' ) );
+			add_action( 'admin_bar_menu', array( $plugin, 'admin_bar_menu' ), 90 );
 
-	add_action( 'init', array(&$videoChat, 'init'));
-	add_filter( 'query_vars', array(&$videoChat, 'query_vars'));
-	add_action( 'parse_request', array(&$videoChat, 'parse_request'));
+			add_action( 'init', array( $plugin, 'init' ) );
+			add_filter( 'query_vars', array( $plugin, 'query_vars' ) );
+			add_action( 'parse_request', array( $plugin, 'parse_request' ) );
 
-	add_filter( 'login_redirect', array('VWvideoChat','login_redirect'), 10, 3 );
+			add_filter( 'login_redirect', array( 'VWvideoChat', 'login_redirect' ), 10, 3 );
 
-	add_action( 'user_register', array('VWvideoChat','user_register'), 10, 1 );
+			add_action( 'user_register', array( 'VWvideoChat', 'user_register' ), 10, 1 );
 
-	register_deactivation_hook( __FILE__, 'flush_rewrite_rules' );
-}
-
-
+			register_deactivation_hook( __FILE__, 'flush_rewrite_rules' );
+		} )();
+	}
 
 ?>

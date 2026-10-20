@@ -3,17 +3,22 @@ namespace VideoWhisper\VideoCalls;
 
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
+// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Plugin-owned online-session tables require direct fresh reads/writes; all external values remain prepared.
+
 trait Options {
 	//define and edit settings
 
 
 	//! Admin Side
 
-		function admin_bar_menu($wp_admin_bar)
+		static function admin_bar_menu($wp_admin_bar)
 		{
 			if (!is_user_logged_in()) return;
 
 			$options = get_option('VWvideoChatOptions');
+			if ( ! is_array( $options ) ) {
+				$options = self::getOptions();
+			}
 
 			if( current_user_can('editor') || current_user_can('administrator') ) {
 
@@ -29,7 +34,7 @@ trait Options {
 						$wp_admin_bar->add_node( array(
 								'id'     => 'videowhisper',
 								'title' => 'VideoWhisper',
-								'href'  => admin_url('plugin-install.php?s=videowhisper&tab=search&type=term'),
+								'href'  => admin_url('plugin-install.php?s=videowhisper&tab=search&type=author'),
 							) );
 
 						//more VideoWhisper menus
@@ -37,16 +42,17 @@ trait Options {
 						$wp_admin_bar->add_node( array(
 								'parent' => 'videowhisper',
 								'id'     => 'videowhisper-add',
-								'title' => __('Add Plugins', 'paid-membership'),
-								'href'  => admin_url('plugin-install.php?s=videowhisper&tab=search&type=term'),
+								'title' => __('Add Plugins', 'webcam-2way-videochat'),
+								'href'  => admin_url('plugin-install.php?s=videowhisper&tab=search&type=author'),
 							) );
 
-						$wp_admin_bar->add_node( array(
-								'parent' => 'videowhisper',
-								'id'     => 'videowhisper-contact',
-								'title' => __('Contact Support', 'paid-membership'),
-								'href'  => 'https://videowhisper.com/tickets_submit.php?topic=WordPress+Plugins+' . urlencode($_SERVER['HTTP_HOST']),
-							) );
+						$wp_admin_bar->add_node(
+								array(
+									'parent' => 'videowhisper',
+									'id'     => 'videowhisper-contact',
+										'title'  => __( 'Contact', 'webcam-2way-videochat' ),
+									'href'   => 'https://consult.videowhisper.com/'),
+								);
 					}
 
 
@@ -55,14 +61,14 @@ trait Options {
 				$wp_admin_bar->add_node( array(
 						'parent' => 'videowhisper',
 						'id'     => $menu_id,
-						'title' => 'VideoCalls',
+						'title' => '👥 ' . 'VideoCalls',
 						'href'  => admin_url('admin.php?page=videocalls')
 					) );
 
 						$wp_admin_bar->add_node( array(
 						'parent' => $menu_id,
 						'id'     => $menu_id . '-settings',
-						'title' => __('Settings', 'ppv-live-webcams'),
+						'title' => __('Settings', 'webcam-2way-videochat'),
 						'href'  => admin_url('admin.php?page=videocalls')
 					) );
 
@@ -70,33 +76,68 @@ trait Options {
 				$wp_admin_bar->add_node( array(
 						'parent' => $menu_id,
 						'id'     => $menu_id . '-hosting',
-						'title' => __('Streaming Hosting', 'ppv-live-webcams'),
+						'title' => __('Streaming Hosting', 'webcam-2way-videochat'),
 						'href'  => 'https://webrtchost.com/hosting-plans/'
 					) );
 
 				$wp_admin_bar->add_node( array(
 						'parent' => $menu_id,
 						'id'     => $menu_id . '-turnkey',
-						'title' => __('Turnkey Plans', 'ppv-live-webcams'),
+						'title' => __('Turnkey Plans', 'webcam-2way-videochat'),
 						'href'  => 'https://paidvideochat.com/order/'
 					) );
 			}
-
+			
 			$current_user = wp_get_current_user();
+			$my_account_menu_id    = 'vw2wvc_my_account';
+			$my_account_menu_added = false;
+			$howdy_menu_label      = trim( $options['howdyMenuLabel'] ?? 'Videochat' );
+			if ( ! $howdy_menu_label ) {
+				$howdy_menu_label = 'Videochat';
+			}
+			$add_my_account_menu = function () use ( $wp_admin_bar, $my_account_menu_id, $howdy_menu_label, &$my_account_menu_added ) {
+				if ( $my_account_menu_added ) {
+					return;
+				}
+				$wp_admin_bar->add_node(
+					array(
+						'parent' => 'my-account',
+						'id'     => $my_account_menu_id,
+						'title'  => sanitize_text_field( $howdy_menu_label ),
+						'href'   => false,
+					)
+				);
+				$my_account_menu_added = true;
+			};
 
-			if ($options['p_videowhisper_videochat_manage'])
+			if ($options['p_videowhisper_videochat_manage'] ?? false)
 				if ( $options['canBroadcast'] == 'members' || self::inList($current_user->roles, $options['broadcastList'] . ',administrator,super-admin' ) )
+				{
+					$add_my_account_menu();
 					$wp_admin_bar->add_node(array(
-							'parent' => 'my-account-with-avatar',
+							'parent' => $my_account_menu_id,
 							'id'     => 'videowhisper_videochat_manage',
-							'title' => __('Video Calls', 'ppv-live-webcams') ,
+							'title' => '👥 ' . __('Video Calls', 'webcam-2way-videochat') ,
 							'href'  =>  get_permalink($options['p_videowhisper_videochat_manage']),
 						));
+				}
+	
+			if ($options['p_videowhisper_videochat_random'] ?? false)
+			if ( $options['canBroadcast'] == 'all' || self::inList($current_user->roles, $options['watchList'] . ',administrator,super-admin' ) )
+			{
+				$add_my_account_menu();
+				$wp_admin_bar->add_node(array(
+						'parent' => $my_account_menu_id,
+						'id'     => 'videowhisper_videochat_random',
+						'title' => '🎲 ' . __('Random Videochat', 'webcam-2way-videochat') ,
+						'href'  =>  get_permalink($options['p_videowhisper_videochat_random']),
+					));
+			}
 
 		}
 
 		
-			function admin_menu() {
+			static function admin_menu() {
 
 			add_menu_page('VideoCalls', 'VideoCalls', 'manage_options', 'videocalls', array('VWvideoChat', 'adminOptions'), 'dashicons-video-alt2',83);
 
@@ -105,11 +146,11 @@ trait Options {
 			//hide add submenu
 			$options = get_option('VWvideoChatOptions');
 			global $submenu;
-			unset($submenu['edit.php?post_type=' . $options['custom_post']][10]);
+			unset($submenu['edit.php?post_type=' . ($options['custom_post'] ?? 'videocall') ][10]);
 		}
 		
-		function settings_link($links) {
-			$settings_link = '<a href="admin.php?page=videocalls">'.__("Settings").'</a>';
+		static function settings_link($links) {
+				$settings_link = '<a href="admin.php?page=videocalls">'. esc_html__( 'Settings', 'webcam-2way-videochat' ) .'</a>';
 			array_unshift($links, $settings_link);
 			return $links;
 		}
@@ -126,8 +167,8 @@ trait Options {
 		
 	//shortcode pages
 	 return array(
-			'videowhisper_videochat_manage' => __('Video Calls', 'ppv-live-webcams'),
-			'videowhisper_videochat_random' => __('Random Videochat', 'ppv-live-webcams'),
+			'videowhisper_videochat_manage' => __('Video Calls', 'webcam-2way-videochat'),
+			'videowhisper_videochat_random' => __('Random Videochat', 'webcam-2way-videochat'),
 			
 			);	
 	}
@@ -170,7 +211,7 @@ trait Options {
 		//create pages if not created or existant
 		foreach ($pages as $key => $value)
 		{
-			$pid = $options['p_'.$key];
+			$pid = $options['p_'.$key] ?? 0;
 			$page = get_post($pid);
 			if (!$page) $pid = 0;
 
@@ -254,7 +295,7 @@ trait Options {
 		
 		
 		/*
-		function updatePages()
+		static function updatePages()
 		{
 
 			global $user_ID;
@@ -274,7 +315,7 @@ trait Options {
 			update_option( "vw_2vc_page_room", $pageid);
 		}
 
-		function deletePages()
+		static function deletePages()
 		{
 			$page_id = get_option("vw_2vc_page_room");
 			if ($page_id > 0)
@@ -286,10 +327,10 @@ trait Options {
 */
 
 		//! Widget
-		function widgetContent()
+		static function widgetContent()
 		{
 			global $wpdb;
-			$table_name = $wpdb->prefix . "vw_2wsessions";
+				$table_name = esc_sql( $wpdb->prefix . "vw_2wsessions" );
 
 			$root_url = plugins_url();
 
@@ -297,18 +338,17 @@ trait Options {
 
 			//clean online sessions
 			$exptime=time() - intval($options['sessionExpire']);
-			$sql="DELETE FROM `$table_name` WHERE edate < $exptime";
-			$wpdb->query($sql);
-			$wpdb->flush();
+				$wpdb->query( $wpdb->prepare( "DELETE FROM `$table_name` WHERE edate < %d", $exptime ) );
+				$wpdb->flush();
 
-			$items =  $wpdb->get_results("SELECT count(*) as no, group_concat(username separator ', ') as users, room as room FROM `$table_name` where status='1' and type='1' GROUP BY room");
+				$items =  $wpdb->get_results( "SELECT count(*) as no, group_concat(username separator ', ') as users, room as room FROM `$table_name` where status='1' and type='1' GROUP BY room" );
 
 			echo "<ul>";
 
 			if ($items)
 				foreach ($items as $item)
 				{
-					if ($item->no<2) echo "<li><a href='" . add_query_arg( 'r', esc_attr( $item->room ) ,  plugins_url( '2wvc/', dirname(__FILE__) ) ) ."'><B>". esc_html( $item->room ) ."</B> (". esc_html( $item->users ) .") " .( $item->message ? ": " . esc_html( $item->message ) :"") ."</a></li>";
+					if ($item->no<2) echo "<li><a href='" . esc_url( add_query_arg( 'r', rawurlencode( $item->room ) ,  plugins_url( '2wvc/', dirname(__FILE__) ) ) ) ."'><B>". esc_html( $item->room ) ."</B> (". esc_html( $item->users ) .") " .( $item->message ? ": " . esc_html( $item->message ) :"") ."</a></li>";
 					else echo "<li><B>".esc_html( $item->room )."</B> (". esc_html( $item->users ) .") ".( $item->message ? ": ". esc_html( $item->message ) :"") ."</li>";
 				}
 			else echo "<li>No users online.</li>";
@@ -319,7 +359,7 @@ trait Options {
 			if ($options['videowhisper']) echo '<div id="VideoWhisper" style="display: ' . esc_attr( $state ) . ';"><p>Powered by VideoWhisper <a href="https://videowhisper.com/?p=WordPress-Webcam-2Way-VideoChat">WordPress VideoChat</a>.</p></div>';
 		}
 
-		function widget($args) {
+		static function widget($args) {
 			extract($args);
 			echo esc_html( $before_widget );
 			echo esc_html( $before_title );?>Video Chat<?php echo esc_html( $after_title );
@@ -352,6 +392,11 @@ trait Options {
 		$options = get_option('VWvideoChatOptions');
 		if (!$options) $options =  self::adminOptionsDefault();
 
+		$options_default = self::adminOptionsDefault();
+		if ( empty( $options['vwsRemoteURL'] ) ) {
+			$options['vwsRemoteURL'] = $options_default['vwsRemoteURL'];
+		}
+
 		return $options;
 	}
 
@@ -366,9 +411,24 @@ trait Options {
 			//$root_path = plugin_dir_path( __FILE__ );
 			$root_ajax = admin_url( 'admin-ajax.php?action=v2wvc&task=');
 
-			return array(
+			$defaults = array(
+
+			'debugMode' => 0,
+			'howdyMenuLabel' => 'Videochat',
+			'matchmaking' => 1,
+			'gendersList' => 'Male,Female,Other',
+			'genders' => unserialize('a:3:{i:0;s:4:"Male";i:1;s:6:"Female";i:2;s:5:"Other";}'),
+
 			'disableSetupPages' => 0,
 				
+			'interfaceClass' => '',
+			'fomanticCDN' => 0,
+
+			'serverType' => 'videowhisper',
+			'webrtcServer' => 'videowhisper',
+			'vwsSocket' => '',
+			'vwsToken' => '',
+
 			'webrtc' =>'0', //enable webrtc
 			'wsURLWebRTC' => 'wss://[wowza-server-with-ssl]:[port]/webrtc-session.json', // Wowza WebRTC WebSocket URL (wss with SSL certificate)
 			'applicationWebRTC' => '[application-name]', // Wowza Application Name (configured or WebRTC usage)
@@ -376,8 +436,8 @@ trait Options {
 			'webrtcVideoCodec' =>'VP8',
 			'webrtcAudioCodec' =>'opus',
 
-			'webrtcVideoBitrate' => 1000,
-			'webrtcAudioBitrate' => 64,
+			'webrtcVideoBitrate' => 500,
+			'webrtcAudioBitrate' => 32,
 			
 			'flash' => 0, 
 			
@@ -386,7 +446,7 @@ trait Options {
 			'appComplexity' => 1,
 			'appSiteMenu' => -1,
 
-						'appSetup' => unserialize('a:2:{s:6:"Config";a:11:{s:8:"darkMode";s:0:"";s:19:"cameraAutoBroadcast";s:1:"1";s:22:"cameraAutoBroadcastAll";s:1:"1";s:14:"cameraControls";s:1:"1";s:13:"videoAutoPlay";s:0:"";s:16:"resolutionHeight";s:3:"480";s:7:"bitrate";s:3:"750";s:19:"maxResolutionHeight";s:4:"1080";s:10:"maxBitrate";s:4:"3500";s:12:"timeInterval";s:4:"5000";s:15:"recorderMaxTime";s:3:"300";}s:4:"User";a:5:{s:7:"h5v_sfx";s:0:"";s:8:"h5v_dark";s:0:"";s:9:"h5v_audio";s:0:"";s:10:"h5v_reveal";s:0:"";s:17:"h5v_reveal_warmup";s:2:"30";}}'),
+						'appSetup' => unserialize('a:2:{s:6:"Config";a:13:{s:8:"darkMode";s:0:"";s:19:"cameraAutoBroadcast";s:1:"1";s:22:"cameraAutoBroadcastAll";s:1:"1";s:14:"cameraControls";s:1:"1";s:13:"videoAutoPlay";s:0:"";s:16:"resolutionHeight";s:3:"360";s:7:"bitrate";s:3:"500";s:12:"audioBitrate";s:2:"32";s:9:"frameRate";s:2:"15";s:19:"maxResolutionHeight";s:4:"1080";s:10:"maxBitrate";s:4:"3500";s:12:"timeInterval";s:4:"5000";s:15:"recorderMaxTime";s:3:"300";}s:4:"User";a:5:{s:7:"h5v_sfx";s:0:"";s:8:"h5v_dark";s:0:"";s:9:"h5v_audio";s:0:"";s:10:"h5v_reveal";s:0:"";s:17:"h5v_reveal_warmup";s:2:"30";}}'),
 			'appSetupConfig' => '
 ; This configures HTML5 Videochat application and other apps that use same API.
 
@@ -396,8 +456,10 @@ cameraAutoBroadcast = true	; true/false : start broadcast automatically for owne
 cameraAutoBroadcastAll = true	; true/false : start broadcast automatically for all
 cameraControls = true 			; true/false : broadcast control panel
 videoAutoPlay = false 			; true/false : try to play video without broadcaster notification
-resolutionHeight = 480			; streaming resolution, maximum 480p in free mode
-bitrate = 750					; streaming bitrate in kbps, maximum 750kbps in free mode
+resolutionHeight = 360			; streaming resolution height, maximum 360p in free mode
+bitrate = 500					; streaming bitrate in kbps, maximum 750kbps in free mode
+audioBitrate = 32				; streaming audio bitrate in kbps, maximum 32kbps in free mode
+frameRate = 15					; streaming frames per second, maximum 15fps in free mode
 maxResolutionHeight = 1080 		; maximum selectable resolution height, maximum 480p in free mode
 maxBitrate = 3500				; maximum selectable streaming bitrate in kbps, maximum 750kbps in free mode, also limited by hosting
 timeInterval = 5000				; chat and interaction update in milliseconds, if no action taken by user, min 2000ms
@@ -445,7 +507,7 @@ margin: 0px !important;
 			',
 
 				'userName' => 'display_name',
-				'rtmp_server' => 'rtmp://localhost/videowhisper',
+					'rtmp_server' => 'rtmp://your-rtmp-server.example/videowhisper',
 				'rtmp_amf' => 'AMF3',
 
 				'canBroadcast' => 'members',
@@ -591,42 +653,67 @@ Service takes no responsibility and assumes no liability for any Content posted,
 </cross-domain-policy>'
 			);
 
+			$defaults = array_merge( $defaults, self::webcamAppDefaults() );
+
+			return $defaults;
+
 		}
 
 
-		function adminOptions()
+		static function adminOptions()
 		{
 
 			$options = self::getAdminOptions();
 
 
-			if (isset($_POST)) if (!empty($_POST))
-			{
-
-				$nonce = $_REQUEST['_wpnonce'];
-				if ( ! wp_verify_nonce( $nonce, 'vwsec' ) )
+				if (isset($_POST)) if (!empty($_POST))
 				{
-					echo 'Invalid nonce!';
+
+					$nonce = isset( $_REQUEST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) ) : '';
+					if ( ! wp_verify_nonce( $nonce, 'vwsec' ) )
+					{
+						echo 'Invalid nonce!';
 					exit;
 				}
 
-				foreach ($options as $key => $value)
-					if (isset($_POST[$key])) $options[$key] = sanitize_textarea_field( $_POST[$key] );
+					foreach ($options as $key => $value)
+						if (isset($_POST[$key])) $options[$key] = sanitize_textarea_field( wp_unslash( $_POST[$key] ) );
 
 					//config parsing
 					
-					if (isset($_POST['appSetupConfig']))
-						$options['appSetup'] = parse_ini_string(sanitize_textarea_field($_POST['appSetupConfig']), true);
-						
+						if (isset($_POST['appSetupConfig']))
+							$options['appSetup'] = parse_ini_string(sanitize_textarea_field( wp_unslash( $_POST['appSetupConfig'] ) ), true);
+
+					if (isset($_POST['gendersList']))
+					{
+						$genders = explode(',', $options['gendersList']);
+						foreach ($genders as $key=>$gender) $genders[$key] = trim($gender);
+						$options['genders'] = $genders;
+					}
+
+					$selected_app = $options['videoCallApp'] ?? 'html5videochat';
+					$selected_server = $options['serverType'] ?? 'videowhisper';
+
+					if ( 'wowza' === $selected_server ) {
+						$options['videoCallApp'] = 'html5videochat';
+						$options['webcamAppEnabled'] = 0;
+					} elseif ( 'webcamapp' === $selected_app ) {
+						$options['serverType'] = 'videowhisper';
+						$options['webcamAppEnabled'] = 1;
+					}
+
+					$options['webrtcServer'] = $options['serverType'] ?? 'videowhisper';
+
 				update_option('VWvideoChatOptions', $options);
 			}
 
 
 
 			$optionsDefault = self::adminOptionsDefault();
+			$videoCallApp = $options['videoCallApp'] ?? 'html5videochat';
 
 
-			$active_tab = isset( $_GET[ 'tab' ] ) ? sanitize_text_field( $_GET[ 'tab' ] )  : 'support';
+				$active_tab = isset( $_GET[ 'tab' ] ) ? sanitize_text_field( wp_unslash( $_GET[ 'tab' ] ) )  : 'server';
 
 ?>
 <div class="wrap">
@@ -636,55 +723,210 @@ Service takes no responsibility and assumes no liability for any Content posted,
 
 <h2 class="nav-tab-wrapper">
 
-	<a href="admin.php?page=videocalls&tab=support" class="nav-tab <?php echo $active_tab=='support'?'nav-tab-active':'';?>">Support</a>
-	
-    <a href="admin.php?page=videocalls&tab=setup" class="nav-tab <?php echo $active_tab=='setup'?'nav-tab-active':'';?>">Setup</a>	
-	
 	 <a href="admin.php?page=videocalls&tab=server" class="nav-tab <?php echo $active_tab=='server'?'nav-tab-active':'';?>">Server</a>
-    <a href="admin.php?page=videocalls&tab=import" class="nav-tab <?php echo $active_tab=='import'?'nav-tab-active':'';?>">Import</a>
+	 <?php if ( $videoCallApp === 'webcamapp' ) : ?>
+	 <a href="admin.php?page=videocalls&tab=webcamapp" class="nav-tab <?php echo $active_tab=='webcamapp'?'nav-tab-active':'';?>">Webcam App</a>
+	 <?php else : ?>
+	 <a href="admin.php?page=videocalls&tab=app" class="nav-tab <?php echo $active_tab=='app'?'nav-tab-active':'';?>">HTML5 Videochat</a>
+	 <?php endif; ?>
+
         
     <a href="admin.php?page=videocalls&tab=pages" class="nav-tab <?php echo $active_tab=='pages'?'nav-tab-active':'';?>">Pages</a>
     
 	
 	<a href="admin.php?page=videocalls&tab=calls" class="nav-tab <?php echo $active_tab=='calls'?'nav-tab-active':'';?>">Call Setup & Access</a>
-
-    <a href="admin.php?page=videocalls&tab=app" class="nav-tab <?php echo $active_tab=='app'?'nav-tab-active':'';?>">HTML5 Videochat</a>
+    <a href="admin.php?page=videocalls&tab=random" class="nav-tab <?php echo $active_tab=='random'?'nav-tab-active':'';?>">Random Videochat</a>
 
 	<a href="admin.php?page=videocalls&tab=integration" class="nav-tab <?php echo $active_tab=='integration'?'nav-tab-active':'';?>">Integration</a>
-  
-	<a href="options-general.php?page=videocalls&tab=mobile" class="nav-tab <?php echo $active_tab=='mobile'?'nav-tab-active':'';?>">Mobile App</a>
+     
+	<a href="admin.php?page=videocalls&tab=import" class="nav-tab <?php echo $active_tab=='import'?'nav-tab-active':'';?>">Import Settings</a>
+	 <a href="admin.php?page=videocalls&tab=videowhisper" class="nav-tab <?php echo $active_tab=='videowhisper'?'nav-tab-active':'';?>">VideoWhisper</a>
+	 <a href="admin.php?page=videocalls&tab=setup" class="nav-tab <?php echo $active_tab=='setup'?'nav-tab-active':'';?>">Setup</a>	
+	<a href="admin.php?page=videocalls&tab=support" class="nav-tab <?php echo $active_tab=='support'?'nav-tab-active':'';?>">Support</a>
 
 </h2>
 
-<form method="post" action="<?php echo wp_nonce_url($_SERVER["REQUEST_URI"], 'vwsec'); ?>">
+	<?php $form_action = isset( $_SERVER['REQUEST_URI'] ) ? esc_url( wp_nonce_url( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ), 'vwsec' ) ) : ''; ?>
+	<form method="post" action="<?php echo esc_url( $form_action ); ?>">
 <?php
 	
 
 	
 			switch ($active_tab)
 			{
+				case 'videowhisper':
+					self::renderRemoteConnectWizard();
+					break;
+				case 'webcamapp':
+					self::webcamAppOptions( $active_tab );
+					break;
+				case 'random':
+					?>
+					<h3>Random Videochat</h3>
+					Random videochat is displayed with shortcode [videowhisper_videochat_random]. Matchmaking by filters (gender, country) is possible. 
+
+					<h4>Matchmaking Filters</h4>
+<select name="matchmaking" id="matchmaking">
+  <option value="0" <?php echo !$options['matchmaking']?"selected":""?>>Disabled</option>
+  <option value="1" <?php echo $options['matchmaking']?"selected":""?>>Enabled</option>
+</select>
+<br>Enable matchmaking filters: gender, country.
+
+<h4>Genders</h4>
+<input name="gendersList" type="text" id="gendersList" size="100" maxlength="256" value="<?php echo esc_attr($options['gendersList'])?>"/>
+<br>Comma separated genders list. In example: <?php echo esc_html($optionsDefault['gendersList'])?>
+<br>Serialized:
+					<?php
+					echo esc_html(serialize($options['genders']));
+	?>
+	<h4>GeoIP</h4>
+			GeoIP detected country (if available on web hosting): 
+	<?php
+			echo esc_html( self::detectCountry() );
+				break;
+				
 			case 'server':
+			$vwsConnected = ! empty( $options['vwsAccountToken'] ) && ! empty( $options['vwsContactId'] );
+			$manualModeSelected = ! empty( $_GET['manual'] );
+			$showManualConfig = ! $vwsConnected || $manualModeSelected;
+			$manualModeUrl = admin_url( 'admin.php?page=videocalls&tab=server&manual=1' );
+			$automatedModeUrl = admin_url( 'admin.php?page=videocalls&tab=server' );
 ?>
 <h3>Server Configuration</h3>
+<p>Choose one of the two setup paths below. <strong>Automated</strong> is the recommended path for most sites. <strong>Manual</strong> is for operators managing their own WebRTC infrastructure or legacy settings.</p>
 
-Configure hosting settings (web and live streaming server).
-<BR>This solution requires specific HTML5 live streaming server services. Make sure your hosting environment meets all <a href="https://videowhisper.com/?p=Requirements" target="_blank">requirements</a>, including Wowza SE configured for HTML5 WebRTC streaming over SSL. For a quick and cost effective setup, start with VideoWhisper plans instead of setting up own live streaming servers.
-<BR>Recommended Hosting: <a href="https://webrtchost.com/hosting-plans/" target="_vwhost">Complete Hosting with HTML5 Live Streaming</a> - All hosting requirements including HTML5 live streaming server services, SSL for site and streaming, specific server tools and configurations for advanced features. Settings can be quickly imported:
-<BR><a href="admin.php?page=videocalls&tab=import" class="button">Import Settings</a>
+<div style="display: flex; gap: 20px; flex-wrap: wrap; margin: 20px 0;">
+	<div style="flex: 1; min-width: 300px; border: 2px solid <?php echo $vwsConnected ? '#00a32a' : '#2271b1'; ?>; border-radius: 8px; padding: 20px; background: <?php echo $vwsConnected ? '#f0f6f0' : '#f6f7f7'; ?>;">
+		<h4 style="margin-top: 0; color: #1d2327;">Automated (VideoWhisper)</h4>
+		<p>Connect to <a href="https://consult.videowhisper.com" target="_blank">VideoWhisper</a> from the dedicated <a href="admin.php?page=videocalls&tab=videowhisper">VideoWhisper tab</a> to import the WebRTC socket, account token, and linked account details directly into this plugin.</p>
+		<ul style="margin: 10px 0; list-style: disc; padding-left: 20px;">
+			<li><strong>Free demo account</strong> for testing and development.</li>
+			<li><strong>Paid hosting plans</strong> for production deployments with higher limits.</li>
+			<li><strong>Best for Webcam App</strong> because the React app depends on VideoWhisper WebRTC.</li>
+		</ul>
+		<?php if ( $vwsConnected ) : ?>
+			<p style="color: #00a32a; font-weight: bold; margin-bottom: 0;">Connected account: <?php echo esc_html( $options['vwsAccount'] ?? '—' ); ?></p>
+		<?php else : ?>
+			<p style="margin-bottom: 0;">Recommended if you want the fastest setup with minimal manual entry.</p>
+		<?php endif; ?>
+		<p style="margin-top: 12px; margin-bottom: 0;">
+			<a href="admin.php?page=videocalls&tab=videowhisper" class="button button-primary"><?php echo $vwsConnected ? 'Manage VideoWhisper Connection' : 'Connect VideoWhisper Account'; ?></a>
+		</p>
+	</div>
+
+	<div style="flex: 1; min-width: 300px; border: 2px solid #c3c4c7; border-radius: 8px; padding: 20px; background: #f6f7f7;">
+		<h4 style="margin-top: 0; color: #1d2327;">Manual Configuration</h4>
+		<p>Manually configure the room app, WebRTC backend, and low-level streaming settings.</p>
+		<ul style="margin: 10px 0; list-style: disc; padding-left: 20px;">
+			<li><strong>VideoWhisper WebRTC</strong> for P2P private calls.</li>
+			<li><strong>Wowza Streaming Engine</strong> for relay-based WebRTC.</li>
+			<li><strong>Import Settings</strong> for legacy or advanced migrations from hosted accounts.</li>
+		</ul>
+		<p style="margin: 12px 0 0; display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+		<?php if ( $vwsConnected ) : ?>
+			<span>Automated setup keeps imported VideoWhisper streaming settings hidden until you explicitly open manual mode.</span>
+			<a href="<?php echo esc_url( $manualModeUrl ); ?>#manual-config" class="button">Manual Mode</a>
+		<?php else : ?>
+			<a href="#manual-config" class="button" onclick="document.getElementById('manual-config').style.display='block'; this.style.display='none'; return false;">Show Manual Settings</a>
+		<?php endif; ?>
+			<a href="admin.php?page=videocalls&tab=import" class="button">Import Settings</a>
+		</p>
+	</div>
+</div>
+
+<?php if ( ! $vwsConnected ) : ?>
+<p style="background: #fff8e5; border-left: 4px solid #dba617; padding: 12px 16px; margin: 10px 0;">
+	<strong>Recommended:</strong> Start with <strong>Automated (VideoWhisper)</strong> from the <a href="admin.php?page=videocalls&tab=videowhisper">VideoWhisper tab</a> unless you already operate your own WebRTC service and know the required socket, token, or Wowza values.
+</p>
+<?php endif; ?>
+
+<div style="margin-top: 20px; padding: 16px; border: 1px solid #c3c4c7; border-radius: 6px; background: #fff;">
+<h4 style="margin-top: 0;">VideoCall App</h4>
+<select name="videoCallApp" id="videoCallApp">
+<option value="html5videochat" <?php echo ( ( $options['videoCallApp'] ?? 'html5videochat' ) === 'html5videochat' ) ? 'selected' : ''; ?>>HTML5 Videochat</option>
+<option value="webcamapp" <?php echo ( ( $options['videoCallApp'] ?? 'html5videochat' ) === 'webcamapp' ) ? 'selected' : ''; ?>>Webcam App</option>
+</select>
+<br/>Select the room interface used by VideoCalls pages. Webcam App uses the VideoWhisper WebRTC server and enables CallChat / RandomChat with the React app.
+
+<div data-vw2w-app="webcamapp" style="display:none; margin-top: 14px; padding: 12px 16px; border-left: 4px solid #00a32a; background: #f0f6f0;">
+<strong>Webcam App uses VideoWhisper WebRTC only.</strong> The React app depends on the VideoWhisper socket and account token. Use the Webcam App tab for advanced publishing defaults.
+</div>
+</div>
+
+<div id="manual-config" style="<?php echo $showManualConfig ? '' : 'display:none;'; ?> margin-top: 20px;">
+<hr>
+<h3>Manual Configuration</h3>
+<?php if ( $vwsConnected ) : ?>
+<p style="margin-top: 0;"><a href="<?php echo esc_url( $automatedModeUrl ); ?>" class="button">Back to Automated View</a></p>
+<?php endif; ?>
+<p>Use these fields only when you want to manage your own settings directly. Webcam App still requires VideoWhisper WebRTC even in manual mode.</p>
+
+<p id="vw2w-server-summary" style="margin: 16px 0; padding: 12px 16px; border-left: 4px solid #2271b1; background: #f6f7f7;"></p>
+
+<h3>WebRTC</h3>
+WebRTC can be used to broadcast and playback live video streaming in HTML5 browsers with low latency. Latency can be under 1s depending on network conditions, compared to HLS from RTMP which can be have up to 10s latency because of delivery tehnology. Recommended for interactive scenarios and 2 way calls / conferencing.
+
+<h4>WebRTC Streaming Server</h4>
+<select name="serverType" id="serverType">
+<option value="wowza" <?php echo ( $options['serverType'] == 'wowza' ) ? 'selected' : ''; ?>>Wowza Streaming Engine</option>
+<option value="videowhisper" <?php echo ( $options['serverType'] == 'videowhisper' ) ? 'selected' : ''; ?>>VideoWhisper WebRTC</option>
+</select>
+<br/>VideoWhisper WebRTC currently provides WebRTC signaling for P2P streaming and supports TURN for relaying. It's recommended for private rooms with 2 users as provided by this implementation.
+<?php if ( ( $options['videoCallApp'] ?? 'html5videochat' ) === 'webcamapp' ) : ?>
+<br/><strong>Webcam App requires VideoWhisper WebRTC.</strong> Saving while Webcam App is selected will force this setting to VideoWhisper WebRTC.
+<?php endif; ?>
+
+<?php submit_button('Save & Show'); ?>
+Save to show the relevant settings after changing the app or server type.
+
+<div data-vw2w-server="videowhisper" style="display:none;">
+<h3>VideoWhisper Server</h3>
+The <a href="https://github.com/videowhisper/videowhisper-webrtc">VideoWhisper WebRTC server</a> is a NodeJS based server that provides WebRTC signaling and can be be used with TURN/STUN servers. It's suitable for low latency P2P calls between 2 or a few users, but not ideal for one-to-many delivery.
+
+<p>Get a <b>Free Developers</b> or paid account from <a href="https://webrtchost.com/hosting-plans/#WebRTC-Only">WebRTC Host: P2P</a>.</p>
+
+<h4>Linked / Manual Account Name</h4>
+<input name="vwsAccount" type="text" id="vwsAccount" size="40" maxlength="128" value="<?php echo esc_attr( $options['vwsAccount'] ?? '' ); ?>"/>
+<BR>Account name used by Webcam App for account/user/pin authentication. Automated setup fills this from VideoWhisper. Enter it manually only when configuring the server without Remote Connect.
+
+<h4>Address / VideoWhisper WebRTC</h4>
+<input name="vwsSocket" type="text" id="vwsSocket" size="100" maxlength="256" value="<?php echo esc_attr( $options['vwsSocket'] ); ?>"/>
+<BR>VideoWhisper NodeJS server address. Formatted as wss://[socket-server]:[port] . Example: wss://videowhisper.yourwebsite.com:3000
+
+<h4>Token / VideoWhisper WebRTC </h4>
+<input name="vwsToken" type="text" id="vwsToken" size="100" maxlength="256" value="<?php echo esc_attr( $options['vwsToken'] ); ?>"/>
+<BR>Token (account token) for VideoWhisper WebRTC server. The configured server must send this token when it calls the login validation URL.
+
+<?php $loginValidationUrl = admin_url( 'admin-ajax.php?action=vw_2w_webcamapp_login' ); ?>
+<h4>Login Validation URL</h4>
+<div style="display: flex; gap: 8px; align-items: center; max-width: 960px;">
+	<input type="text" id="vw2wWebcamAppLoginUrl" readonly value="<?php echo esc_attr( $loginValidationUrl ); ?>" style="flex: 1; font-family: monospace;" onclick="this.select();" />
+	<button type="button" class="button" id="vw2wWebcamAppLoginUrlCopy">Copy</button>
+</div>
+<br>Connected accounts configure this URL automatically. For manual setup, configure it in your VideoWhisper server account settings as the <strong>loginURL</strong>. The streaming server calls this endpoint to validate Webcam App user credentials.
+<br>Receives: <code>token</code>, <code>user</code>, <code>pin</code>. The callback rejects requests without the configured account token. User credentials are high-entropy and expire after 30 minutes.
+
+	<BR><?php echo wp_kses_post( self::requirementRender( 'vwsSocket' ) ); ?>
+
+</div>
+
+<div data-vw2w-server="wowza" style="display:none;">
+<h3>Wowza Streaming Engine</h3>
 
 <h4>Wowza SE WebRTC WebSocket URL</h4>
 <input name="wsURLWebRTC" type="text" id="wsURLWebRTC" size="100" maxlength="256" value="<?php echo esc_attr($options['wsURLWebRTC'])?>"/>
 <BR>Wowza WebRTC WebSocket URL (wss with SSL certificate). Formatted as wss://[wowza-server-with-ssl]:[port]/webrtc-session.json .
-<BR><?php echo self::requirementRender('wsURLWebRTC_configure') ?>
+	<BR><?php echo wp_kses_post( self::requirementRender('wsURLWebRTC_configure') ); ?>
 <BR>Requires a Wowza SE relay WebRTC streaming server with a SSL certificate. Such setup is available with the <a href="https://webrtchost.com/hosting-plans/#Complete-Hosting" target="_vwhost">Turnkey Complete Hosting plans</a>.
 
-<?php
-			submit_button();
+</div>
 
+<?php
 			$wsURLWebRTC_configure = self::requirementDisabled('wsURLWebRTC_configure');
 			if ($wsURLWebRTC_configure) $options['webrtc'] = 0;
 ?>
 
+<div data-vw2w-app="html5videochat" style="display:none;">
 <h4>Wowza SE WebRTC Application Name</h4>
 <input name="applicationWebRTC" type="text" id="applicationWebRTC" size="100" maxlength="256" value="<?php echo esc_attr($options['applicationWebRTC'])?>"/>
 <BR>Wowza Application Name (configured or WebRTC usage). Ex: videowhisper-webrtc
@@ -704,7 +946,7 @@ Configure hosting settings (web and live streaming server).
 
   -->
 </select>
-<br>Safari supports VP8 from version 12.1 for iOS & PC and H264 in older versions. Because Safari uses hardware encoding for H264, profile may not be suitable for playback without transcoding, depending on device: VP8 is recommended when broadcasting with latest Safari. 
+<br>Safari supports VP8 from version 12.1 for iOS & PC and H264 in older versions. Because Safari uses hardware encoding for H264, profile may not be suitable for playback without transcoding, depending on device: VP8 is recommended when broadcasting with latest Safari.
 
 <h4>Maximum Video Bitrate</h4>
 <?php
@@ -715,7 +957,7 @@ Configure hosting settings (web and live streaming server).
 				{
 					$limitClientRateIn = intval($sessionsVars['limitClientRateIn']) * 8 / 1000;
 
-					echo 'Detected hosting client upload limit: ' . ($limitClientRateIn?$limitClientRateIn.'kbps': 'unlimited') . '<br>';
+					echo 'Detected hosting client upload limit: ' . esc_html( $limitClientRateIn ? $limitClientRateIn . 'kbps' : 'unlimited' ) . '<br>';
 
 					$maxVideoBitrate = $limitClientRateIn - 100;
 					if ($options['webrtcAudioBitrate']>90) $maxVideoBitrate = $limitClientRateIn - $options['webrtcAudioBitrate'] - 10;
@@ -756,28 +998,128 @@ Configure hosting settings (web and live streaming server).
 				echo "<BR>webLogout: " . esc_url($root_ajax) . "rtmp_logout&s=";
 ?>
 
+<h4>Debug Mode / Dev Mode</h4>
+<select name="debugMode" id="debugMode">
+  <option value="1" <?php echo $options['debugMode'] == '1' ? 'selected' : ''; ?>>On</option>
+  <option value="0" <?php echo $options['debugMode'] == '0' ? 'selected' : ''; ?>>Off</option>
+</select>
+<BR>Outputs various debugging info, including query parameters when there are no listings to show, room settings when going live, various information in text chat, matchmaking criteria.
+
+</div>
+
+<div data-vw2w-app="webcamapp" style="display:none; margin-top: 16px; padding: 12px 16px; border-left: 4px solid #dba617; background: #fff8e5;">
+Advanced stream size, bitrate, watermark, and development options for Webcam App are available on the <a href="admin.php?page=videocalls&tab=webcamapp">Webcam App tab</a>.
+</div>
+</div>
+
+<script>
+(function($) {
+	function updateVideoCallsServerUI() {
+		var app = $('#videoCallApp').val() || 'html5videochat';
+		var server = $('#serverType').val() || 'videowhisper';
+
+		if (server === 'wowza' && app !== 'html5videochat') {
+			app = 'html5videochat';
+			$('#videoCallApp').val('html5videochat');
+		}
+
+		if (app === 'webcamapp' && server !== 'videowhisper') {
+			server = 'videowhisper';
+			$('#serverType').val('videowhisper');
+		}
+
+		$('[data-vw2w-app]').hide();
+		$('[data-vw2w-app="' + app + '"]').show();
+
+		$('[data-vw2w-server]').hide();
+		$('[data-vw2w-server="' + server + '"]').show();
+
+		$('#serverType option[value="wowza"]').prop('disabled', app === 'webcamapp');
+
+		var summary = 'Select an application and matching backend to show only the settings that apply.';
+		if (app === 'webcamapp') {
+			summary = 'Webcam App requires VideoWhisper WebRTC. Use Remote Connect to import the socket, account token, and linked account details.';
+		} else if (server === 'wowza') {
+			summary = 'HTML5 Videochat is configured for Wowza Streaming Engine. Only the Wowza and HTML5 Videochat fields below apply.';
+		} else {
+			summary = 'HTML5 Videochat is configured for VideoWhisper WebRTC. Use Remote Connect to import the socket and token, or enter them manually below.';
+		}
+
+		$('#vw2w-server-summary').text(summary);
+	}
+
+	$(document).ready(updateVideoCallsServerUI);
+	$('#videoCallApp, #serverType').on('change', updateVideoCallsServerUI);
+})(jQuery);
+
+(function() {
+	var input = document.getElementById('vw2wWebcamAppLoginUrl');
+	var button = document.getElementById('vw2wWebcamAppLoginUrlCopy');
+	if (!input || !button) return;
+
+	var textCopy = 'Copy';
+	var textCopied = 'Copied';
+	var textManual = 'Copy manually';
+
+	function setButtonText(value) {
+		button.textContent = value;
+		setTimeout(function() {
+			button.textContent = textCopy;
+		}, 1200);
+	}
+
+	function copyFallback() {
+		input.focus();
+		input.select();
+		try {
+			if (document.execCommand('copy')) {
+				setButtonText(textCopied);
+			} else {
+				setButtonText(textManual);
+			}
+		} catch (e) {
+			setButtonText(textManual);
+		}
+	}
+
+	button.addEventListener('click', function() {
+		if (navigator.clipboard && navigator.clipboard.writeText) {
+			navigator.clipboard.writeText(input.value).then(function() {
+				setButtonText(textCopied);
+			}).catch(function() {
+				copyFallback();
+			});
+			return;
+		}
+
+		copyFallback();
+	});
+})();
+</script>
+
+
 <?php
 				break;
 
 
-		case 'pages';
+		case 'pages':
 
 ?>
-<h3><?php _e('Setup Pages','live-streaming'); ?></h3>
+	<h3><?php esc_html_e('Setup Pages','webcam-2way-videochat'); ?></h3>
 
 <?php
-			if ($_POST['submit'])
+			if ( isset( $_POST['submit'] ) && sanitize_text_field( wp_unslash( $_POST['submit'] ) ) )
 			{
 				echo '<p>Saving pages setup.</p>';
 				self::setupPages();
 			}
 
-			submit_button( __('Update Pages','ppv-live-webcams') );
+			submit_button( __('Update Pages', 'webcam-2way-videochat') );
 ?>
 Use this to setup pages on your site. Pages with main feature shortcodes are required to access main functionality. After setting up these pages you should add the feature pages to site menus for users to access.
 A sample VideoWhisper menu will also be added when adding pages: can be configured to show in a menu section depending on theme.
 <br>You can manage these anytime from backend: <a href="edit.php?post_type=page">pages</a> and <a href="nav-menus.php">menus</a>.
-<BR><?php echo self::requirementRender('setup_pages') ?>
+	<BR><?php echo wp_kses_post( self::requirementRender('setup_pages') ); ?>
 
 <h4>Setup Pages</h4>
 <select name="disableSetupPages" id="disableSetupPages">
@@ -804,7 +1146,7 @@ These pages are required for specific turnkey site solution functionality. If yo
 
 			foreach ($pages as $shortcode => $title)
 			{
-				$pid = sanitize_text_field( $options['p_' . $shortcode] );
+				$pid = sanitize_text_field( $options['p_' . $shortcode] ?? 0 );
 				
 				if ( $pid != '')
 				{
@@ -814,7 +1156,7 @@ These pages are required for specific turnkey site solution functionality. If yo
 					echo '<option value="0">Undefined: Reset</option>';
 					foreach ($sPages as $sPage) echo '<option value="' . intval($sPage->ID) . '" '. (($pid == $sPage->ID)?"selected":"") .'>' . esc_html( $sPage->ID ) . '. ' . esc_html( $sPage->post_title ) . ' - '.  esc_html( $sPage->post_status ) . '</option>' . "\r\n";
 					echo '</select><br>';
-					if ($pid) echo '<a href="' . get_permalink($pid) . '">view</a> | ';
+						if ($pid) echo '<a href="' . esc_url( get_permalink($pid) ) . '">view</a> | ';
 					if ($pid) echo '<a href="post.php?post=' . esc_attr( $pid ) . '&action=edit">edit</a> | ';
 					echo 'Default content: ' . ( array_key_exists($shortcode,$content) ? esc_html( $content[$shortcode] ) : esc_html( "[$shortcode]" )) . '';
 
@@ -834,10 +1176,50 @@ case 'import':
 <h3>Import Options</h3>
 Quickly Import/Export plugin settings and options.
 <?php
-			if ($importConfig = sanitize_textarea_field( $_POST['importConfig'] ))
+
+
+	$importURL = esc_url_raw( wp_unslash( $_POST['importURL'] ?? '' ) );
+	if ($importURL) 
+	{
+		echo '<br>Importing settings from URL: ' . esc_html( $importURL );
+		$import_response = wp_remote_get(
+			$importURL,
+			array(
+				'timeout' => 15,
+			)
+		);
+		$optionsImport   = false;
+
+		if ( is_wp_error( $import_response ) ) {
+			echo '<br>Import Error: ' . esc_html( $import_response->get_error_message() );
+		} else {
+			$import_body = wp_remote_retrieve_body( $import_response );
+			if ( '' !== $import_body ) {
+				$optionsImport = parse_ini_string( $import_body, false );
+			}
+		}
+
+		//display parse error if any
+		if ( $optionsImport === false )
+		{
+			$parse_error = error_get_last();
+			if ( ! empty( $parse_error['message'] ) ) {
+				echo '<br>Parse Error: ' . esc_html( $parse_error['message'] );
+			}
+		}
+
+	if ($optionsImport ) foreach ( $optionsImport as $key => $value )
+	{
+		echo '<br>' . esc_html( " - $key = $value" );
+		$options[ sanitize_text_field( $key ) ] = sanitize_text_field( $value );
+	}
+	update_option( 'VWvideoChatOptions', $options );
+}
+
+			if ($importConfig = sanitize_textarea_field( wp_unslash( $_POST['importConfig'] ?? '' ) ))
 			{
 				echo '<br>Importing: ' ;
-				$optionsImport = parse_ini_string(stripslashes($importConfig), false);
+				$optionsImport = parse_ini_string($importConfig, false);
 				//var_dump($optionsImport);
 
 				foreach ($optionsImport as $key => $value)
@@ -848,18 +1230,27 @@ Quickly Import/Export plugin settings and options.
 				update_option('VWvideoChatOptions', $options);
 			}
 ?>
+<h4>Settings Import URL</h4>
+<input name="importURL" type="text" id="importURL" size="120" maxlength="256" value=""/>
+<br/>If you have an account with VideoWhisper go to <a href="https://consult.videowhisper.com/my-accounts/">My Accounts</a> and use Configure Apps button for the account you want to use. Copy and paste the Settings Import URL here. 
+<br/>If you don't have a streaming plan, yet, get one from <a href="https://webrtchost.com/hosting-plans/#Streaming-Only">WebRTC Host</a>.
+<br/>If you change your plan, import settings again as this also includes streaming plan limitations to avoid streams from being rejected.
+<?php 
+submit_button( "Import");
+?>
+
 <h4>Import Plugin Settings</h4>
 <textarea name="importConfig" id="importConfig" cols="120" rows="12"></textarea>
 <br>Quick fill settings as option = "value".
 
 <h4>Export Current Plugin Settings</h4>
 <textarea readonly cols="120" rows="12">[Plugin Settings]<?php
-			foreach ($options as $key => $value) echo "\n" . esc_html( "$key = " ) . '"'. esc_html( htmlentities(stripslashes($value)) ) . '"';
+			foreach ($options as $key => $value) echo "\n" . esc_html( "$key = " ) . '"'. esc_html( htmlentities(stripslashes( is_array($value) ? serialize($value) : strval($value) )) ) . '"';
 			?></textarea>
 
 <h4>Export Default Plugin Settings</h4>
 <textarea readonly cols="120" rows="10">[Plugin Settings]<?php
-			foreach ($optionsDefault as $key => $value) echo "\n". esc_html( "$key = " ) . '"'. esc_html( htmlentities(stripslashes($value)) ) . '"';
+			foreach ($optionsDefault as $key => $value) echo "\n". esc_html( "$key = " ) . '"'. esc_html( htmlentities(stripslashes( is_array($value) ? serialize($value) : strval($value) )) ) . '"';
 			?></textarea>
 
 <h5>Warning: Saving will set settings provided in Import Plugin Settings box.</h5>
@@ -870,33 +1261,33 @@ Quickly Import/Export plugin settings and options.
 
 		case 'setup':
 ?>
-<h3><?php _e('Setup Overview','ppv-live-webcams'); ?></h3>
+	<h3><?php esc_html_e('Setup Overview', 'webcam-2way-videochat'); ?></h3>
 
 
  1. Requirements: Before setting up, make sure you have necessary hosting requirements, for HTML5 live video streaming. This plugin has <a href="https://videowhisper.com/?p=Requirements" title="Live Streaming Requirements" target="_requirements">requirements</a> beyond regular WordPress hosting specifications and needs specific HTML5 live streaming services and video tools. Skip requirements review if you have <a href="https://webrtchost.com/hosting-plans/">a turnkey live streaming hosting plan</a> from VideoWhisper as it provides all features.
 <br> 2. Existing active site? This plugin is designed to setup a turnkey live streaming site, changing major WP blog features. Set it up on a development environment as it can alter functionality of existing sites. To be able to revert changes, before setting up, make a recovery backup using hosting control panel or other backup tool/plugin. You can skip backups if this is a new site.
 <br> 3. Setup: To setup this plugin start from <a href="admin.php?page=videocalls&tab=support">Backend Documentation</a> and then review requirements checkpoints list on this page.
-<br>If not sure about how to proceed or need clarifications, <a href="https://videowhisper.com/tickets_submit.php?topic=Install+VideoCalls+Plugin">contact plugin developers</a>.
+<br>If not sure about how to proceed or need clarifications, <a href="https://consult.videowhisper.com/">contact plugin developers</a>.
 
 <p><a class="button secondary" href="admin.php?page=videocalls&tab=support">Support</a></p>
 
-<h3><?php _e('Setup Checkpoints','ppv-live-webcams'); ?></h3>
+	<h3><?php esc_html_e('Setup Checkpoints', 'webcam-2way-videochat'); ?></h3>
 
 This section lists main requirements and checkpoints for setting up and using this solution.
 <?php
 
 
 			//handle item skips
-			$unskip = sanitize_file_name( $_GET['unskip']);
+				$unskip = isset( $_GET['unskip'] ) ? sanitize_file_name( wp_unslash( $_GET['unskip'] ) ) : false;
 			if ($unskip) self::requirementUpdate($unskip, 0, 'skip');
 
-			$skip = sanitize_file_name( $_GET['skip']);
+				$skip = isset( $_GET['skip'] ) ? sanitize_file_name( wp_unslash( $_GET['skip'] ) ) : false;
 			if ($skip) self::requirementUpdate($skip, 1, 'skip');
 
-			$check = sanitize_file_name( $_GET['check']);
+				$check = isset( $_GET['check'] ) ? sanitize_file_name( wp_unslash( $_GET['check'] ) ) : false;
 			if ($check) self::requirementUpdate($check, 0);
 
-			$done = sanitize_file_name( $_GET['done']);
+				$done = isset( $_GET['done'] ) ? sanitize_file_name( wp_unslash( $_GET['done'] ) ) : false;
 			if ($done) self::requirementUpdate($done, 1);
 
 			//accessed setup page: easy
@@ -908,6 +1299,10 @@ This section lists main requirements and checkpoints for setting up and using th
 			$rDone = 0;
 
 
+			$htmlDone = '';
+			$htmlSkip = '';
+			$htmlPending = '';
+			
 			foreach ($requirements as $label => $requirement)
 			{
 				$html = self::requirementRender($label, 'overview', $requirement);
@@ -938,12 +1333,14 @@ This section lists main requirements and checkpoints for setting up and using th
 ?>
 <h3>Support Resources</h3>
 Solution resources: documentation, tutorials, support. This plugin implements web based 2 way video calls based on <a href="https://paidvideochat.com/html5-videochat/">Videowhisper HTML5 Videochat</a> application. For a more advanced setup with pay per minute, providers/client registration, see <a href="https://paidvideochat.com">Turnkey PaidVideochat WP Site Platform</a>.
-<p>  <a href="admin.php?page=videocalls&tab=setup" class="button primary">Setup Overview</a> | <a href="https://videowhisper.com/tickets_submit.php?topic=VideoCalls+Plugin" class="button primary" >Contact VideoWhisper</a></p>
+<p>  <a href="admin.php?page=videocalls&tab=setup" class="button primary">Setup Overview</a> | <a href="https://consult.videowhisper.com/" class="button primary" >Contact</a></p>
 
 <h3>Shortcodes</h3>
 <UL>
 <LI>[videowhisper_videochat_manage] Manage video call booths.</LI>
 <LI>[videowhisper_videochat_random] Random videochat with next button.</LI>
+<LI>[videowhisper_videochat_filters] Matchmaking filters for random videochat, automatically shown under random videocat if enabled.</LI>
+
 </UL>
 	
 <h3>Hosting Requirements</h3>
@@ -969,7 +1366,7 @@ Solution resources: documentation, tutorials, support. This plugin implements we
 <h3>Optimization Plugins (Recommended)</h3>
 <UL>
 <li><a href="https://wordpress.org/plugins/wp-super-cache/">WP Super Cache</a> configured ONLY for visitors, disabled for known users or requests with GET parameters, great for protecting against bot or crawlers eating up site resources)</li>
-<li><a href="https://wordpress.org/plugins/wordfence/">WordFence</a> plugin with firewall. Configure to protect by limiting failed login attempts, bot attacks / flood request, scan for malware or vulnerabilities. In WordFence, enable reCAPTCHA from <a href="<?php echo get_admin_url(); ?>wp-admin/admin.php?page=WFLS#top#settings">WordFence Login Settings</a> after getting a <a href="https://www.google.com/recaptcha/admin/create">free reCaptcha v3 key</a>.</li>
+<li><a href="https://wordpress.org/plugins/wordfence/">WordFence</a> plugin with firewall. Configure to protect by limiting failed login attempts, bot attacks / flood request, scan for malware or vulnerabilities. In WordFence, enable reCAPTCHA from <a href="<?php echo esc_url( admin_url( 'admin.php?page=WFLS#top#settings' ) ); ?>">WordFence Login Settings</a> after getting a <a href="https://www.google.com/recaptcha/admin/create">free reCaptcha v3 key</a>.</li>
 <li>HTTPS redirection plugin like <a href="https://wordpress.org/plugins/really-simple-ssl/">Really Simple SSL</a>&nbsp;, if you have a SSL certificate and HTTPS configured (as on VideoWhisper plans). HTTPS is required to broadcast webcam, in latest browsers like Chrome. If you also use HTTP urls (not recommended), disable “Auto replace mixed content” option to avoid breaking external HTTP urls (like HLS).</li>
 <li>A SMTP mailing plugin like <a href="https://wordpress.org/plugins/easy-wp-smtp/">Easy WP SMTP</a> and setup a real email account from your hosting backend (setup an email from CPanel) or external (Gmail or other provider), to send emails using SSL and all verifications. This should reduce incidents where users don’t find registration emails due to spam filter triggering. Also instruct users to check their spam folders if they don’t find registration emails. To prevent spam, an <a href="https://wordpress.org/plugins/search/user-verification/">user verification plugin</a> can be added.</li>
  	<li>For basic search engine indexing, make sure your site does not discourage search engine bots from Settings &gt; Reading   (discourage search bots box should not be checked).
@@ -1006,11 +1403,11 @@ Then install a plugin like <a href="https://wordpress.org/plugins/google-sitemap
 </ul>
 
 <h3>Contact and Feedback</h3>
-<a href="https://videowhisper.com/tickets_submit.php?topic=VideoCalls+Plugin">Sumit a Ticket</a> with your questions, inquiries and VideoWhisper support staff will try to address these as soon as possible.
+<a href="https://consult.videowhisper.com/">Contact</a> with your questions, inquiries and VideoWhisper support staff will try to address these as soon as possible.
 <br>Although the free license does not include any services (as installation and troubleshooting), VideoWhisper staff can clarify requirements, features, installation steps or suggest additional services like customisations, hosting you may need for your project.
 
 <h3>Review and Discuss</h3>
-You can publicly <a href="https://wordpress.org/support/view/plugin-reviews/webcam-2way-videochat">review this WP plugin</a> on the official WordPress site (after <a href="https://wordpress.org/support/register.php">registering</a>). You can describe how you use it and mention your site for visibility. You can also post on the <a href="https://wordpress.org/support/plugin/webcam-2way-videochat">WP support forums</a> - these are not monitored by support so use a <a href="https://videowhisper.com/tickets_submit.php?topic=VideoCalls+Plugin">ticket</a> if you want to contact VideoWhisper.
+You can publicly <a href="https://wordpress.org/support/view/plugin-reviews/webcam-2way-videochat">review this WP plugin</a> on the official WordPress site (after <a href="https://wordpress.org/support/register.php">registering</a>). You can describe how you use it and mention your site for visibility. You can also post on the <a href="https://wordpress.org/support/plugin/webcam-2way-videochat">WP support forums</a> - these are not monitored by support so use <a href="https://consult.videowhisper.com/">Contact</a> if you want to reach VideoWhisper.
 <BR>If you like this plugin and decide to order a commercial license or other services from <a href="https://videowhisper.com/">VideoWhisper</a>, use this coupon code for 5% discount: giveme5
 
 <h3>News and Updates on Social Media</h3>
@@ -1040,7 +1437,7 @@ Default:<br><textarea readonly cols="120" rows="6"><?php echo esc_textarea( $opt
 <BR>Parsed configuration (should be an array or arrays):<BR>
 <?php
 
-			var_dump($options['appSetup']);
+			echo '<pre>' . esc_html( wp_json_encode( $options['appSetup'], JSON_PRETTY_PRINT ) ) . '</pre>';
 ?>
 <BR>Serialized:<BR>
 <?php
@@ -1052,9 +1449,9 @@ Default:<br><textarea readonly cols="120" rows="6"><?php echo esc_textarea( $opt
 <select name="appSiteMenu" id="appSiteMenu">
 	<option value="0" <?php echo (!$options['appSiteMenu']?"selected":"") ?>>None</option>
 <?php
-			$menus = get_terms( 'nav_menu', array( 'hide_empty' => true ) );
+			$menus = get_terms( array( 'taxonomy' => 'nav_menu', 'hide_empty' => true ) );
 
-			foreach ($menus as $menu) echo '<option value="' . $menu->term_id . '" '. ($options['appSiteMenu'] == ($menu->term_id) || ($options['appSiteMenu'] == -1 && $menu->name == 'VideoWhisper' ) ?"selected":"") .'>' . esc_html( $menu->name ) . '</option>' . "\r\n";
+			foreach ($menus as $menu) echo '<option value="' . esc_attr( $menu->term_id ) . '" '. ($options['appSiteMenu'] == ($menu->term_id) || ($options['appSiteMenu'] == -1 && $menu->name == 'VideoWhisper' ) ?"selected":"") .'>' . esc_html( $menu->name ) . '</option>' . "\r\n";
 
 ?>
 </select>
@@ -1072,7 +1469,7 @@ CSS code to adjust or fix application styling if altered by site theme. Multiple
 	<option value="0" <?php echo (!$options['whitelabel']?"selected":"") ?>>Disabled</option>
 	<option value="1" <?php echo ($options['whitelabel']=='1'?"selected":"") ?>>Enabled</option>
 </select>
-<br>Embedded HTML5 Videochat application is branded with subtle attribution references to authors, similar to most software solutions in the world. Removing the default author attributions can be permitted by authors with a <a href="https://videowhisper.com/tickets_submit.php?topic=WhiteLabel+HTML5+Videochat">special licensing agreement</a>, in addition to full mode. Whitelabelling is an extra option that can be added to full mode.
+<br>Embedded HTML5 Videochat application is branded with subtle attribution references to authors, similar to most software solutions in the world. Removing the default author attributions can be permitted by authors with a <a href="https://consult.videowhisper.com/">special licensing agreement</a>, in addition to full mode. Whitelabelling is an extra option that can be added to full mode.
 <br>Warning: Application will not start if whitelabel mode is enabled and explicit licensing agreement from authors is not available, to remove attribution notices.
 
 <h4>More Documentation</h4>
@@ -1090,23 +1487,23 @@ CSS code to adjust or fix application styling if altered by site theme. Multiple
 			case 'calls':
 				//! room setup & access
 ?>
-<h3><?php _e('Room Setup & Access','vw2wvc'); ?></h3>
-<h4><?php _e('Who can create rooms','vw2wvc'); ?></h4>
+	<h3><?php esc_html_e('Room Setup & Access', 'webcam-2way-videochat'); ?></h3>
+	<h4><?php esc_html_e('Who can create rooms', 'webcam-2way-videochat'); ?></h4>
 <select name="canBroadcast" id="canBroadcast">
-  <option value="members" <?php echo $options['canBroadcast']=='members'?"selected":""?>><?php _e('All Members','vw2wvc'); ?></option>
-  <option value="list" <?php echo $options['canBroadcast']=='list'?"selected":""?>><?php _e('Members in List','vw2wvc'); ?> *</option>
+	  <option value="members" <?php echo $options['canBroadcast']=='members'?"selected":""?>><?php esc_html_e('All Members', 'webcam-2way-videochat'); ?></option>
+	  <option value="list" <?php echo $options['canBroadcast']=='list'?"selected":""?>><?php esc_html_e('Members in List', 'webcam-2way-videochat'); ?> *</option>
 </select>
-<h4>* <?php _e('Members in List: allowed to broadcast video (comma separated user names, roles, emails, IDs)','vw2wvc'); ?></h4>
+	<h4>* <?php esc_html_e('Members in List: allowed to broadcast video (comma separated user names, roles, emails, IDs)', 'webcam-2way-videochat'); ?></h4>
 <textarea name="broadcastList" cols="64" rows="3" id="broadcastList"><?php echo esc_textarea( $options['broadcastList'] ) ?>
 </textarea>
 
 <h4>Auto Create a Room for Each User</h4>
 <select name="autoRoom" id="autoRoom">
-  <option value="0" <?php echo $options['autoRoom']?"":"selected"?>><?php _e('Disabled','vw2wvc'); ?></option>
-  <option value="register" <?php echo $options['autoRoom']=='register'?"selected":""?>><?php _e('On Registration','vw2wvc'); ?></option>
-  <option value="login" <?php echo $options['autoRoom']=='login'?"selected":""?>><?php _e('On Login','vw2wvc'); ?></option>
-  <option value="manage" <?php echo $options['autoRoom']=='manage'?"selected":""?>><?php _e('On Management Page','vw2wvc'); ?></option>
-  <option value="always" <?php echo $options['autoRoom']=='always'?"selected":""?>><?php _e('Always','vw2wvc'); ?></option>
+	  <option value="0" <?php echo $options['autoRoom']?"":"selected"?>><?php esc_html_e('Disabled', 'webcam-2way-videochat'); ?></option>
+	  <option value="register" <?php echo $options['autoRoom']=='register'?"selected":""?>><?php esc_html_e('On Registration', 'webcam-2way-videochat'); ?></option>
+	  <option value="login" <?php echo $options['autoRoom']=='login'?"selected":""?>><?php esc_html_e('On Login', 'webcam-2way-videochat'); ?></option>
+	  <option value="manage" <?php echo $options['autoRoom']=='manage'?"selected":""?>><?php esc_html_e('On Management Page', 'webcam-2way-videochat'); ?></option>
+	  <option value="always" <?php echo $options['autoRoom']=='always'?"selected":""?>><?php esc_html_e('Always', 'webcam-2way-videochat'); ?></option>
 </select>
 <br>Automatically creates a room for each user with same name as user. Only creates rooms for users with this ability configured above (even on registration).
 <br>Recommended: Disabled or on management page to avoid creating many rooms for users that don't need this functionality.
@@ -1115,14 +1512,14 @@ CSS code to adjust or fix application styling if altered by site theme. Multiple
 <input name="maxRooms" type="text" id="maxRooms" size="3" maxlength="6" value="<?php echo esc_attr( $options['maxRooms'] )?>"/>
 <br>Maximum number of videochat rooms each user can create. Set 0 for unlimited.
 
-<h3><?php _e('Participants','vw2wvc'); ?></h3>
-<h4><?php _e('Who can enter videochat','vw2wvc'); ?></h4>
+	<h3><?php esc_html_e('Participants', 'webcam-2way-videochat'); ?></h3>
+	<h4><?php esc_html_e('Who can enter videochat', 'webcam-2way-videochat'); ?></h4>
 <select name="canWatch" id="canWatch">
-  <option value="all" <?php echo $options['canWatch']=='all'?"selected":""?>><?php _e('Anybody','vw2wvc'); ?></option>
-  <option value="members" <?php echo $options['canWatch']=='members'?"selected":""?>><?php _e('All Members','vw2wvc'); ?></option>
-  <option value="list" <?php echo $options['canWatch']=='list'?"selected":""?>><?php _e('Members in List','vw2wvc'); ?> *</option>
+	  <option value="all" <?php echo $options['canWatch']=='all'?"selected":""?>><?php esc_html_e('Anybody', 'webcam-2way-videochat'); ?></option>
+	  <option value="members" <?php echo $options['canWatch']=='members'?"selected":""?>><?php esc_html_e('All Members', 'webcam-2way-videochat'); ?></option>
+	  <option value="list" <?php echo $options['canWatch']=='list'?"selected":""?>><?php esc_html_e('Members in List', 'webcam-2way-videochat'); ?> *</option>
 </select>
-<h4>* <?php _e('Members in List: Allowed to participate (comma separated user names, roles, emails, IDs)','vw2wvc'); ?></h4>
+	<h4>* <?php esc_html_e('Members in List: Allowed to participate (comma separated user names, roles, emails, IDs)', 'webcam-2way-videochat'); ?></h4>
 <textarea name="watchList" cols="64" rows="3" id="watchList"><?php echo esc_textarea( $options['watchList'] ) ?>
 </textarea>
 <?php
@@ -1139,10 +1536,25 @@ CSS code to adjust or fix application styling if altered by site theme. Multiple
 <h3>Integration Settings</h3>
 
 
+<h4>Howdy Menu Label</h4>
+<input name="howdyMenuLabel" type="text" id="howdyMenuLabel" size="40" maxlength="80" value="<?php echo esc_attr( $options['howdyMenuLabel'] ?? $optionsDefault['howdyMenuLabel'] ); ?>"/>
+<br>Label for the compact Videochat section in the top right user menu. Default: <?php echo esc_html( $optionsDefault['howdyMenuLabel'] ); ?>
+
+<h4>Interface Class(es)</h4>
+<input name="interfaceClass" type="text" id="interfaceClass" size="30" maxlength="128" value="<?php echo esc_attr( $options['interfaceClass'] ); ?>"/>
+<br>Extra class to apply to interface (using Semantic UI). Use inverted when theme uses a dark mode (a dark background with white text) or for contrast. Ex: inverted
+<br>Some common Semantic UI classes: inverted (dark mode or contrast), basic (minimal formatting), secondary/tertiary (greys), red/orange/yellow/olive/green/teal/blue/violet/purple/pink/brown/grey/black (colors). Multiple classes can be combined, divided by spaces. Ex: "inverted", "basic pink", "secondary green", "secondary basic", "inverted orange" 
+<br>HTML5 interface elements can customized by extra CSS. A lot of core styling is done with Semantic UI and custom CSS can be used to alter elements.
+In example <a href="https://semantic-ui.com/elements/button.html">Semantic UI Button</a> font can be edited with code like “.ui.button{font-family: verdana}”, added to custom CSS of specific sections (like performer dashboard or listings) or with theme to apply on all pages.
+
+<h4>Fomantic UI Assets</h4>
+<input type="hidden" name="fomanticCDN" value="0" />
+<p>Fomantic UI is served from the bundled plugin assets. Version: <?php echo esc_html( \VWvideoChat::fomanticVersion() ); ?>.</p>
+<p>Individual components are loaded for shortcode interfaces where possible.</p>
 
 <h4>Redirect after Login</h4>
 <select name="loginRedirect" id="loginRedirect">
-   <option value="<?php echo esc_attr( $pid=get_option("vw_2vc_page_room") ); ?>" <?php echo ($options['loginRedirect'] == $pid)?"selected":""?>>Videochat Setup (#<?php echo esc_html( $pid )?>)</option>
+   <option value="<?php echo esc_attr( $pid = intval($options['p_videowhisper_videochat_manage']) ); ?>" <?php echo ($options['loginRedirect'] == $pid)?"selected":""?>>Videochat Setup (#<?php echo esc_html( $pid )?>)</option>
     <option value="<?php echo esc_attr( $pid=get_option( 'page_on_front' ) ); ?>" <?php echo ($options['loginRedirect'] == $pid)?"selected":""?>>Front Page (#<?php echo esc_html( $pid )?>)</option>
     <option value="<?php echo esc_attr( $pid=get_option( 'page_for_posts' ) ); ?>" <?php echo ($options['loginRedirect'] == $pid)?"selected":""?>>Posts Page (#<?php echo esc_html( $pid )?>)</option>
   <option value="0" <?php echo (!$options['loginRedirect'])?"selected":""?>>Default (#0)</option>
@@ -1190,12 +1602,12 @@ CSS code to adjust or fix application styling if altered by site theme. Multiple
 <p>Path where logs and snapshots will be uploaded. You can use a location outside plugin folder to avoid losing logs on updates and plugin uninstallation.</p>
 <input name="uploadsPath" type="text" id="uploadsPath" size="80" maxlength="256" value="<?php echo esc_attr( $options['uploadsPath'] )?>"/>
 <?php
-				echo '<br>WordPress Path: ' . get_home_path();
+					echo '<br>WordPress Path: ' . esc_html( get_home_path() );
 				if (!strstr($options['uploadsPath'], get_home_path() )) echo '<br><b>Warning: Uploaded files may not be accessible by web.</b>';
-				echo '<br>WordPress URL: ' . get_site_url();
+					echo '<br>WordPress URL: ' . esc_url( get_site_url() );
 ?>
 <br>wp_upload_dir()['basedir'] : <?php $wud= wp_upload_dir(); echo esc_html( $wud['basedir'] ) ?>
-<br>$_SERVER['DOCUMENT_ROOT'] : <?php echo esc_html( $_SERVER['DOCUMENT_ROOT'] ) ?>
+	<br>$_SERVER['DOCUMENT_ROOT'] : <?php echo esc_html( isset( $_SERVER['DOCUMENT_ROOT'] ) ? sanitize_text_field( wp_unslash( $_SERVER['DOCUMENT_ROOT'] ) ) : '' ) ?>
 
 <?php
 				break;
@@ -1215,15 +1627,15 @@ CSS code to adjust or fix application styling if altered by site theme. Multiple
 <p>As latest HTML5 Videochat works on PC and mobiles, mobile apps are no longer required but can be implemented using similar technology. This section is for configuring settings related to remote apps (iOS/Android/Desktop) that can be used in combination with web based solution. Such apps can be <a href="https://videowhisper.com/?p=iPhone-iPad-Apps">custom made</a> for each site.</p>
 
 
-<h4><?php _e('End User License Agreement','vw2wvc'); ?></h4>
+	<h4><?php esc_html_e('End User License Agreement', 'webcam-2way-videochat'); ?></h4>
 <textarea name="eula_txt" id="eula_txt" cols="100" rows="8"><?php echo esc_textarea( $options['eula_txt'] ) ?></textarea>
 <br>Users are required to accept this agreement before registering from app.
-<br>After updating permalinks (<a href="options-permalink.php">Save Changes on Permalinks page</a>) this should become available as <a href="<?php echo $eula_url ?>"><?php echo $eula_url ?></a>. This works if file doesn't already exist. You can also create the file for faster serving.
+	<br>After updating permalinks (<a href="options-permalink.php">Save Changes on Permalinks page</a>) this should become available as <a href="<?php echo esc_url( $eula_url ); ?>"><?php echo esc_html( $eula_url ); ?></a>. This works if file doesn't already exist. You can also create the file for faster serving.
 
-<h4><?php _e('Cross Domain Policy','vw2wvc'); ?></h4>
+	<h4><?php esc_html_e('Cross Domain Policy', 'webcam-2way-videochat'); ?></h4>
 <textarea name="crossdomain_xml" id="crossdomain_xml" cols="100" rows="4"><?php echo esc_textarea( $options['crossdomain_xml'] ) ?></textarea>
 <br>This is required for applications to access interface and scripts on site.
-<br>After updating permalinks (<a href="options-permalink.php">Save Changes on Permalinks page</a>) this should become available as <a href="<?php echo $crossdomain_url ?>"><?php echo $crossdomain_url ?></a>. This works if file doesn't already exist. You can also create the file for faster serving.
+	<br>After updating permalinks (<a href="options-permalink.php">Save Changes on Permalinks page</a>) this should become available as <a href="<?php echo esc_url( $crossdomain_url ); ?>"><?php echo esc_html( $crossdomain_url ); ?></a>. This works if file doesn't already exist. You can also create the file for faster serving.
 <?php
 				break;
 
@@ -1231,7 +1643,7 @@ CSS code to adjust or fix application styling if altered by site theme. Multiple
 
 			}
 
-		if (!in_array($active_tab, array( 'setup','support', 'reset', 'requirements', 'billing', 'tips', 'appearance')) ) submit_button();
+			if (!in_array($active_tab, array( 'setup','support', 'reset', 'requirements', 'billing', 'tips', 'appearance', 'videowhisper')) ) submit_button();
 		
 		echo '</form><style>
 .vwInfo

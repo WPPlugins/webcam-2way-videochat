@@ -1,20 +1,31 @@
 === 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat ===
-Contributors: videowhisper, VideoWhisper.com
+Contributors: videowhisper
 Author: VideoWhisper.com
 Author URI: https://videowhisper.com
-Plugin Name: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat
-Plugin URI: https://videowhisper.com/?p=WordPress-Webcam-2Way-VideoChat
-Donate link: https://videowhisper.com/?p=Invest
-Tags: videocall, videochat, webcam, random, videowhisper, html5, live, cam, chat, video, 2 way, 1 on 1, plugin, widget, shortcodes, frontend, backend, video chat
-Requires at least: 2.7
-Tested up to: 5.8
-Stable tag: 5.2.8
+Plugin Name: 2Way VideoCalls and Random Chat - WebRTC Webcam Videochat
+Plugin URI: https://2wayvideochat.com/
+Donate link: https://site2stream.com/live/
+Tags: video call, videochat, chatroulette, webrtc, speed dating
+License: GPLv2
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Requires at least: 6.2
+Requires PHP: 7.4
+Tested up to: 7.1
+Stable tag: trunk
 
-Setup video call rooms or random videochat from WordPress frontend. Fully web based, 100% HTML5, no Flash, no downloads. Just setup the call room and share the room link. Integrates HTML5 Videochat application by VideoWhisper.
+Add private 1-to-1 video call rooms and random video chat to WordPress with browser-based WebRTC and shareable room links.
 
 == Description ==
 
-This plugin implements 2 videochat modes: video call rooms and random videochat.
+Easily set up video call rooms or random video chat from WordPress. Choose the legacy HTML5 Videochat interface or the new Webcam App with CallChat and RandomChat. No downloads required. Just share the room link for instant connection.
+
+This plugin implements 2 videochat modes: 
+1. Private 2 Way Video Call Rooms
+2. Random Videochat with Country/Gender Matchmaking
+
+New: P2P WebRTC is now supported with the new VideoWhisper WebRTC server + STUN/TURN, recommended for optimal latency and quality in private calls. The plugin can now also use the Webcam Streaming WebRTC app as an alternative room interface for CallChat and RandomChat.
+Get a Free "Developers" account to test P2P WebRTC & STUN/TURN, from [WebRTC Host](https://webrtchost.com/hosting-plans/#WebRTC-Only "WebRTC Host / P2P WebRTC with STUN/TURN"). Limited availability.
+
 VideoCall rooms can be managed by users from frontend and shared by access link.
 Random videochat is accessible on a custom page, where users are randomly matched with other users that access that page. 
 Videochat pages should be added to cache exceptions. 
@@ -25,11 +36,24 @@ Videochat pages should be added to cache exceptions.
 
 
 = HTML5 2 Way Videochat : Video Calls =
-* 100% web based HTML5, no Flash, no downloads
+* 100% web based HTML5, no downloads, no app store approval required
 * 1 to 1, 2 way private video chat
-* Big video panels
-* Send video/audio recordings, emoticons in text chat
-* Next button in Random Videochat mode with [videowhisper_videochat_random] shortcode
+* Send video/audio/screen recordings, emoticons in text chat
+* Next button in Random Videochat to move to next match without page reload
+
+= Webcam App Alternative =
+* React-based Webcam App interface powered by the VideoWhisper WebRTC signaling server
+* `CallChat` view for private 2-way rooms with picture-in-picture local preview
+* `RandomChat` view with queue-based matching, Next button, and configurable filter form
+* Reuses Gender/Country random matching settings from the plugin backend when matchmaking is enabled
+
+= Random Videochat (Roulette) =
+* Random videochat page, to get matched with other user online
+* Next button in app to move to next match, without reloading page
+* Matchmaking by Gender, Country (example: I am Male from US looking for Female from any country.)
+* Custom Gender options (plugin settings)
+* AJAX filter dropdows, updating without page reload
+* Automatically select own country by GeoIP if available
 
 = WordPress 2Way VideoCalls and Random Chat - HTML5 Webcam Videocha Plugin =
 * Quickly add 2 way video call rooms and random chat to WP site
@@ -44,22 +68,38 @@ Videochat pages should be added to cache exceptions.
 * Easy translation with .po file and settings
 * Integrates Mobile App (if available for iOS/Android)
 
-Setup web based HTML5 videocalls on a WordPress site using [VideoWhisper HTML5 Videochat] (https://paidvideochat.com/html5-videochat/ "100% Web Based HTML5 Videochat"). 
+Setup web based HTML5 videocalls on a WordPress site using [VideoWhisper HTML5 Videochat](https://paidvideochat.com/html5-videochat/ "100% Web Based HTML5 Videochat"). 
 A Video Chat page is added to the website where members can create and manage their rooms and also a page for random videochat. Can be disabled from settings. Functionality can be implemented as shortcode.
 
 There is a settings page with multiple parameters and permissions. Who can setup rooms and access application can be configured (everybody, members, list of members/roles).
 
-For a more advanced setup, see [PaidVideochat - WP Pay Per Minute Webcams Turnkey Site Platform] (https://paidvideochat.com "PaidVideochat - WP Pay Per Minute Webcams Turnkey Site Platform").
+For a more advanced setup with monetization including pay per minute & gifts, see [PaidVideochat Pay Per Minute Webcams Turnkey Site Platform](https://paidvideochat.com "PaidVideochat - WP Pay Per Minute Webcams Turnkey Site Platform"), [Random Matchmaking Videochat - Speed Video Dating with Match Criteria & Monetization](https://paidvideochat.com/random-videochat-match/).
 
 = Hosting Requirements =
-This plugin has [requirements](https://videowhisper.com/?p=Requirements "HTML5 Live Streaming Requirements") beyond regular WordPress hosting specifications: specific live streaming servers, certificates, licensing, tools and configuration for HTML5 live camera streaming.
 
+This plugin has requirements beyond regular WordPress hosting specifications: specific live streaming servers, certificates, licensing, tools and configuration for HTML5 live camera streaming.
 
+This implementation supports 2 options for WebRTC live streaming servers: 
 
+* P2P via [VideoWhisper WebRTC](https://github.com/videowhisper/videowhisper-webrtc "VideoWhisper WebRTC signaling server on GitHub") with STUN/TURN - recommend for optimal latency
+* Relayed streaming via [Wowza SE live streaming](https://videowhisper.com/?p=Requirements "HTML5 Live Streaming Requirements")
 
-= Special Requirements =
-This plugin has requirements beyond regular WordPress hosting specifications: aspecific HTML5 WebRTC live streaming relay server services.
+When using the new Webcam App alternative, go to `VideoCalls > Server`, set `VideoCall App` to `Webcam App`, then configure the `Webcam App` tab and the VideoWhisper WebRTC server/token fields.
 
+Get a Free "Developers" account to test P2P WebRTC with STUN/TURN included, from [WebRTC Host](https://webrtchost.com/hosting-plans/#WebRTC-Only "WebRTC Host / P2P WebRTC with STUN/TURN"). Limited resources available.
+
+== External Services ==
+
+This plugin can optionally connect to VideoWhisper Remote Connect when an administrator clicks Connect in the VideoWhisper account settings. The default service URL is `https://consult.videowhisper.com`.
+
+Remote Connect is a free registration-based onboarding service for testing and low-friction setup. It can register or log in a VideoWhisper contact, create/select a free WebRTC streaming account, import socket/account/token configuration, and push this site's Webcam App login URL so the plugin can be tested without manual server configuration.
+
+Data sent to the service can include the plugin identifier, WordPress site URL/domain, administrator-entered contact name/email, registration form answers, confirmation PINs, selected account token, and generated login URL needed for automated configuration.
+
+Using Remote Connect is optional. Administrators can instead enter compatible WebRTC server settings manually or configure a separate compatible CRM/streaming service URL.
+
+Terms of Use: https://consult.videowhisper.com/terms-of-use/
+Privacy Policy: https://consult.videowhisper.com/privacy-policy/
 
 == Installation ==
 
@@ -70,33 +110,75 @@ https://videowhisper.com/?p=Requirements
 * Optionally, enable the widget to show online rooms.
 
 == Screenshots ==
-1. HTML5 Videochat Call in Dark Mode
-2. HTML5 Videochat Call in Light Mode
-3. Audio/Video recorder to also insert recordings in text chat (when user connection does not permit live streaming)
-4. WP user page to manage video chat rooms
-5. Legacy 2 Way Video Chat Flash App (included)
+1. Video Call (Webcam App)
+2. Random Videochat (Webcam App)
+3. Random Videochat (Match Roulette) with Filters (HTML5 videochat)
+4. HTML5 Videochat Call in Dark Mode
+5. HTML5 Videochat Call in Light Mode
+6. WP user page to manage video chat rooms
 
-== Effects ==
-On PC, add effects to videochat with [SnapCamera](https://snapcamera.snapchat.com "SnapCamera Effects") from SnapChat.
-
-== Documentation ==
-* Application Homepage: [VideoWhisper HTML5 Videochat](https://paidvideochat.com/html5-videochat/ "100% Web Based HTML5 Videochat")
 
 == Demo ==
 * Videochat website including mobile app:
 http://2wayvideochat.com/
 
-* Demo on Videochat Scripts site:
-https://videochat-scripts.com/video-chat/
 
 == Extra ==
 More information, the latest updates, other plugins and non-WordPress editions can be found at https://videowhisper.com/ .
 
+== Frequently Asked Questions ==
+= Where do I report security bugs found in this plugin? =
+Please report security bugs found in the source code of the plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/a2760d60-5b56-4fdc-82f0-4c625826c9b3). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
+
+For an account already connected through Remote Connect, an administrator visit
+after upgrading automatically sends this site's generated callback URLs and
+account credential to the configured CRM Remote Connect settings/push endpoints
+(default https://consult.videowhisper.com). This maintains streaming login and
+source-inventory callbacks. Failed setup retries no more than hourly on admin
+visits; the relevant settings section provides status, retry and provider instructions. It
+does not rotate the provider's streaming account token. No new account is
+registered by this migration.
+
 == Changelog ==
+
+= 6.1.8 =
+* Serve bundled Fomantic UI components locally, including installations with the legacy CDN option enabled.
+* Security: disable PHP object instantiation while reading serialized session and room metadata.
+
+= 6.1.7 =
+* HTML5 Videochat 2026.10.17: refresh socket identity on private/session changes, ignore stale renewal results, preserve selected collaboration streams use the authenticated session peer name and stop automatic retry loops after session rejection.
+* Fix: pass the authenticated session to HTML5 playback panels in playback, audio, two-way and collaboration layouts so peer PIN renewal can complete.
+* Setup: manual Update Settings applies this plugin’s callbacks even after another plugin/site was selected. Sync Account imports account settings first; automatic updates keep conflict protection. Show retrieved/imported/pushed setting names or counts.
+* Security setup: automatically migrate callback URLs for connected accounts on an administrator visit and after account import. Show normal status in the relevant settings sections and warnings only for setup failures or required actions.
+* Security: replace browser account tokens with short-lived peer PINs. Configure the streaming account loginURL to the plugin login validation endpoint.
+* Fix: renew session-bound HTML5 peer PINs before each connection/reconnect, including after the initial five-minute PIN expires.
+
+= 6.1.6 =
+* Security: Require the configured VideoWhisper account token for Webcam App login callbacks.
+* Security: Replace legacy persistent five-digit user and guest PINs with expiring high-entropy credentials and rate-limit failed callback attempts.
+
+= 6.1.5 =
+* Security: Protect HTML5 Videochat and random-match sessions with per-session credentials and logged-in account binding.
+* Fix: Use the public WordPress AJAX endpoint and prevent page caches from reusing app sessions.
+
+= 6.1 =
+* Integrated new Webcam Streaming WebRTC App interface for CallChat and RandomChat, powered by the VideoWhisper WebRTC signaling server
+* Improved admin settings, including Automated configuration with VideoWhisper streaming services
+* Improved interface
+* Updated Fomantic UI to 2.9.4
+* Moved screenshots to SVN assets and updated WordPress.org support metadata.
+* Code improvements
+
+= 5.4 = 
+* P2P WebRTC is now supported with the new VideoWhisper WebRTC server + STUN/TURN: [VideoWhisper WebRTC Signaling Server](https://github.com/videowhisper/videowhisper-webrtc "VideoWhisper WebRTC Signaling Server")
+
+= 5.3 = 
+* Matchmaking Country / Gender for Random Videochat
 
 = 5.2 = 
 * Random Videochat mode with shortcode and next button
 * Removed Flash 
+* PHP8 support
 
 = 5.1 =
 * Integrates HTML5 Videochat instead of Flash 2 Way Videochat
@@ -113,3 +195,12 @@ More information, the latest updates, other plugins and non-WordPress editions c
 * Integrates VideoWhisper 2 Way Video Chat 4.41
 * Video Chat room management page in frontend: users can create room, access, obtain link, delete
 * Plugin settings including permissions for videochat room setup, videochat access
+
+== Upgrade Notice ==
+
+= 6.1.8 =
+Security hardening for legacy room and session data.
+
+
+= 6.1.7 =
+Security update: connected accounts update streaming callbacks automatically. Check the VideoWhisper settings section if setup needs attention. HTML5 connections now require account/user/PIN support.

@@ -4,16 +4,377 @@ namespace VideoWhisper\VideoCalls;
 
 if ( ! defined( 'ABSPATH' ) ) exit; // Exit if accessed directly
 
+// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Plugin-owned realtime session/match/chat tables require direct fresh reads/writes; all external values remain prepared.
+
 trait H5Videochat {
+    /** Issue a five-minute socket credential only after application session validation. */
+    static function h5SocketAuth( $username, $session_id, $options ) {
+        $pin = wp_generate_password( 64, false, false );
+        set_transient( 'vw2w_h5_socket_' . hash( 'sha256', $pin ), array(
+            'users' => array( (string) $username, $username . '_play' ),
+            'session_id' => (int) $session_id,
+        ), 5 * MINUTE_IN_SECONDS );
+        return array( 'account' => $options['vwsAccount'] ?? '', 'pin' => $pin );
+    }
+
+    /** Called only after authenticating the streaming server's private account token. */
+    static function h5SocketLoginValid( $user, $pin ) {
+        if ( ! is_string( $pin ) || strlen( $pin ) !== 64 || ! is_string( $user ) ) {
+            return false;
+        }
+        $credential = get_transient( 'vw2w_h5_socket_' . hash( 'sha256', $pin ) );
+        return is_array( $credential ) && in_array( $user, $credential['users'], true );
+    }
+
+
+	private static function db_table( $suffix ) {
+		global $wpdb;
+
+		return esc_sql( $wpdb->prefix . $suffix );
+	}
+
+	/**
+	 * Return the public AJAX endpoint used by the browser application.
+	 *
+	 * @param bool $match Whether this is the random-match application.
+	 * @return string
+	 */
+	static function h5v_app_ajax_url( $match = false ) {
+		$url = add_query_arg( 'action', 'vw_2w_app', home_url( '/wp-admin/admin-ajax.php' ) );
+		return $match ? add_query_arg( 'match', 1, $url ) : $url;
+	}
+
+	/**
+	 * Create or retrieve the unguessable credential for one application session.
+	 *
+	 * @param object $session Session database row.
+	 * @return string
+	 */
+	static function h5v_app_session_key( $session ) {
+		if ( ! is_object( $session ) || empty( $session->id ) ) {
+			return '';
+		}
+
+		$meta = ! empty( $session->meta ) ? unserialize( $session->meta, array( 'allowed_classes' => false ) ) : array();
+		if ( ! is_array( $meta ) ) {
+			$meta = array();
+		}
+
+		$key = isset( $meta['h5v_app_session_key'] ) ? $meta['h5v_app_session_key'] : '';
+		if ( is_string( $key ) && preg_match( '/^[a-f0-9]{64}$/', $key ) ) {
+			return $key;
+		}
+
+		try {
+			$key = bin2hex( random_bytes( 32 ) );
+		} catch ( \Exception $exception ) {
+			return '';
+		}
+
+		$meta['h5v_app_session_key'] = $key;
+		global $wpdb;
+		$wpdb->update(
+			self::db_table( 'vw_2w_sessions' ),
+			array( 'meta' => serialize( $meta ) ),
+			array( 'id' => (int) $session->id ),
+			array( '%s' ),
+			array( '%d' )
+		);
+
+		return $key;
+	}
+
+	/**
+	 * Validate an app session independently of client-supplied user IDs.
+	 *
+	 * @param int    $session_id Session ID.
+	 * @param string $session_key Client credential.
+	 * @return object|false
+	 */
+	static function h5v_app_session_valid( $session_id, $session_key ) {
+		if ( ! $session_id || ! is_string( $session_key ) || ! preg_match( '/^[a-f0-9]{64}$/', $session_key ) ) {
+			return false;
+		}
+
+		global $wpdb;
+		$session = $wpdb->get_row(
+			$wpdb->prepare(
+				'SELECT * FROM %i WHERE id = %d AND status = %d LIMIT 1',
+				self::db_table( 'vw_2w_sessions' ),
+				$session_id,
+				0
+			)
+		);
+		if ( ! $session || (int) $session->uid && (int) get_current_user_id() !== (int) $session->uid ) {
+			return false;
+		}
+
+		$meta       = ! empty( $session->meta ) ? unserialize( $session->meta, array( 'allowed_classes' => false ) ) : array();
+		$stored_key = is_array( $meta ) && isset( $meta['h5v_app_session_key'] ) ? $meta['h5v_app_session_key'] : '';
+
+		return is_string( $stored_key ) && hash_equals( $stored_key, $session_key ) ? $session : false;
+	}
+
+	private static function filesystem() {
+		global $wp_filesystem;
+
+		if ( ! function_exists( 'WP_Filesystem' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+
+		if ( ! $wp_filesystem ) {
+			WP_Filesystem();
+		}
+
+		return $wp_filesystem;
+	}
+
+	private static function append_log_line( $path, $line ) {
+		$wp_filesystem = self::filesystem();
+		if ( ! $wp_filesystem ) {
+			return false;
+		}
+
+		$current = $wp_filesystem->exists( $path ) ? $wp_filesystem->get_contents( $path ) : '';
+		if ( false === $current ) {
+			$current = '';
+		}
+
+		return $wp_filesystem->put_contents( $path, $current . $line, FS_CHMOD_FILE );
+	}
+
+	private static function move_file( $source, $destination ) {
+		$wp_filesystem = self::filesystem();
+		if ( ! $wp_filesystem ) {
+			return false;
+		}
+
+		return $wp_filesystem->move( $source, $destination, true );
+	}
 	
-	
+	static function videowhisper_videochat_filters($atts)
+	{
+			//Shortcode: Load Filters Form by AJAX
+			$options = self::getOptions();
+
+			// shortocode attributes
+			$atts = shortcode_atts(
+				array(
+				'id'              => '',
+				),
+				$atts,
+				'videowhisper_videochat_fiters'
+			);
+
+			$id = sanitize_text_field( $atts['id'] );
+			if ( ! $id ) {
+				$id = 1; // uniqid();
+			}
+
+		self::enqueueUI(
+			array(
+				'dropdown',
+				'flag',
+				'form',
+				'icon',
+				'input',
+				'label',
+				'menu',
+				'segment',
+				'transition',
+			)
+		);
+
+		$genderOptions = $options['genders'];
+		if (!count($genderOptions)) $genderOptions =[ 'Male', 'Female', 'Other' ]; //default
+
+		[$gender, $country, $gender2, $country2] = self::getFilters();
+
+		$countryOptions = self::countryOptions();
+
+		// ajax url
+		$ajaxurl = admin_url() . 'admin-ajax.php?action=vw_2w_filters' . '&id=' . esc_attr( $id ) ;
+
+		$htmlCode = '<div class="ui ' . esc_attr( $options['interfaceClass'] ) . ' tiny form" style="z-index: 150;"><div class="fields">';
+
+		//$htmlCode .= "[$gender, $country, $gender2, $country2]";
+
+		$htmlCode .= '<div class="field"> I am <select class="ui dropdown selection v-select vw2wfilter" id="gender" name="gender">';
+		foreach ($genderOptions as $option) $htmlCode .= '<option value="' . esc_attr( $option ) . '" ' . ($option == $gender ? 'selected' : '' ) . '>' . esc_html( $option ) . '</option>';
+		$htmlCode .=  '</select></div>';
+
+		$htmlCode .= '<div class="field"> From <div class="ui dropdown selection v-select">';
+		$htmlCode .= '<input class="vw2wfilter" type="hidden" id="country" name="country" value="' . esc_attr( $country ) . '">
+  <i class="dropdown icon"></i>
+  <div class="default text">Select Country</div>
+  <div class="menu" >';
+		foreach ($countryOptions as $flag => $option) $htmlCode .= '<div class="item" data-value="' . esc_attr( $option ) . '"><i class="' . strtolower( $flag ) . ' flag"></i> ' . esc_html( $option ) . '</div>';
+		$htmlCode .=  '</div></div></div>';
+
+		$htmlCode .= '<div class="field"> Looking for <div class="ui dropdown selection v-select" id="gender2" name="gender2">';
+		$htmlCode .= '<input class="vw2wfilter" type="hidden" id="gender2" name="gender2" value="' . esc_attr( $gender2 ) . '">
+		<i class="dropdown icon"></i>
+		<div class="default text">Select Gender</div>
+		<div class="menu">';
+		$htmlCode .= '<div class="item" data-value="">' . 'Any' . '</div>';
+		foreach ($genderOptions as $option) $htmlCode .= '<div class="item" data-value="' . esc_attr( $option ) . '">' . esc_html( $option ) . '</div>';
+		$htmlCode .=  '</div></div></div>';
+
+		$htmlCode .= '<div class="field">In <div class="ui dropdown selection v-select">';
+		$htmlCode .= '<input class="vw2wfilter" type="hidden" id="country2" name="country2" value="' . esc_attr( $country2 ) . '">
+  <i class="dropdown icon"></i>
+  <div class="default text">Select Country</div>
+  <div class="menu">';
+  		$htmlCode .= '<div class="item" data-value="">' . 'Any Country' . '</div>';
+
+		foreach ($countryOptions as $flag => $option) $htmlCode .= '<div class="item" data-value="' . esc_attr( $option ) . '"><i class="' . strtolower( $flag ) . ' flag"></i> ' . esc_html( $option ) . '</div>';
+		$htmlCode .=  '</div></div></div>';
+
+		$htmlCode .=  '</div></div>';
+
+		$nonce = wp_create_nonce('vws') ;
+
+		$htmlCode .= '<PRE style="display: none"><SCRIPT language="JavaScript">
+		jQuery(document).ready(function() {
+			jQuery(".ui.dropdown").dropdown();
+			const select = jQuery(".vw2wfilter");
+			select.on("change", function() {
+				const data = {
+					nonce: ' . wp_json_encode( $nonce ) . ',
+					name: typeof this.name != "undefined" ? this.name : this.firstChild.name,
+					id: typeof this.id != "undefined" ? this.id : this.firstChild.id,
+					value: typeof this.value != "undefined" ? this.value : this.firstChild.value
+				};
+				jQuery.ajax({
+					url: ' . wp_json_encode( esc_url_raw( $ajaxurl ) ) . ',
+					type: "POST",
+					contentType: "application/x-www-form-urlencoded",
+					data: data,
+					success: function(response) {
+						console.log("2W Filter AJAX:", response);
+					}
+				});
+			});
+		});
+		</SCRIPT><STYLE>.vw2wfilter{min-width: 150px;}</STYLE></PRE>';
+
+		return $htmlCode;
+	}
+
+	static function vw_2w_filters()
+	{
+		
+		$options = self::getOptions();
+		if ( ob_get_level() > 0 ) ob_clean();
+
+		$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
+		if ( ! wp_verify_nonce( $nonce, 'vws') )
+		{
+			echo wp_json_encode(['error' => 'Invalid nonce.']);
+			die;
+		}
+
+		if ( isset($_POST['name']) )
+		{
+			$name = sanitize_text_field( wp_unslash( $_POST['name'] ) );
+			if ( in_array($name, ['gender', 'country', 'gender2', 'country2']) ) 
+			{
+
+			$value = isset( $_POST['value'] ) ? sanitize_text_field( wp_unslash( $_POST['value'] ) ) : '';
+
+			//update user meta
+			$current_user = wp_get_current_user();
+			if ($current_user->ID) 
+			{   
+				//persistent meta for users
+				update_user_meta($current_user->ID, 'v2w_' . $name, $value);
+			} else 
+			{
+				//session for visitors
+				session_start();
+				$_SESSION['v2w_' . $name] = $value;
+			};
+			$result = [ 'updated' => $name, 'value'	=> $value ];
+			} else $result = [ 'error'=>'Invalid filter!' ];
+
+		}else $result = [ 'error'=>'Missing paraments!' ];
+
+		echo wp_json_encode($result);
+
+		die();
+	}
+
+	static function getFilters()
+	{
+		$current_user = wp_get_current_user();
+		if ($current_user->ID) 
+		{   
+			//meta for users
+			$gender = get_user_meta($current_user->ID, 'v2w_gender', true);
+			$gender2 = get_user_meta($current_user->ID, 'v2w_gender2', true);
+			$country = get_user_meta($current_user->ID, 'v2w_country', true);
+			$country2 = get_user_meta($current_user->ID, 'v2w_country2', true);
+
+		} else 
+		{
+			//session for visitors
+			session_start();
+			$gender = isset( $_SESSION['v2w_gender'] ) ? sanitize_text_field( wp_unslash( $_SESSION['v2w_gender'] ) ) : '';
+			$gender2 = isset( $_SESSION['v2w_gender2'] ) ? sanitize_text_field( wp_unslash( $_SESSION['v2w_gender2'] ) ) : '';
+			$country = isset( $_SESSION['v2w_country'] ) ? sanitize_text_field( wp_unslash( $_SESSION['v2w_country'] ) ) : '';
+			$country2 = isset( $_SESSION['v2w_country2'] ) ? sanitize_text_field( wp_unslash( $_SESSION['v2w_country2'] ) ) : '';
+		};
+
+		if (!$gender) $gender = 'Male';
+		if (!$country) $country = self::detectCountry();
+		if (!$country) $country = 'United States';
+		
+		return [ $gender, $country, $gender2, $country2 ];
+	}
+
+	static function detectCountry($ip = null)
+	{
+		if ( ! $ip ) $ip = self::get_ip_address();
+
+		if ( function_exists( 'geoip_country_name_by_name' ) ) {
+			return sanitize_text_field( geoip_country_name_by_name( $ip ) );
+		}
+
+		$country = sanitize_text_field( getenv( 'GEOIP_COUNTRY_NAME' ) ?? '' );
+
+		return $country;
+	}
+
 	static function videowhisper_videochat_random($atts)
 	{
+		// Every render contains an application credential, so shared page caches
+		// must not replay this response to another visitor.
+		if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+			define( 'DONOTCACHEPAGE', true );
+		}
+		nocache_headers();
+
 			//Shortcode: Random Cam Videochat
 			$options = self::getOptions();
 
+			if ( ( $options['videoCallApp'] ?? 'html5videochat' ) === 'webcamapp' && ! empty( $options['webcamAppEnabled'] ) ) {
+				return self::webcamAppRender(
+					array(
+						'view' => 'RandomChat',
+						'match' => 1,
+					)
+				);
+			}
+
 			//current user	
 			$current_user = wp_get_current_user();
+
+			self::enqueueUI(
+				array( 'all' ),
+				array(
+					'load_script' => false,
+				)
+			);
 			
 				//access keys
 				$userkeys = $current_user->roles;
@@ -22,32 +383,31 @@ trait H5Videochat {
 				$userkeys[] = $current_user->user_email;
 				$userkeys[] = $current_user->display_name;
 
-				self::enqueueUI();
-
 				switch ($options['canWatch'])
 				{
 				case "all":
 					$loggedin=1;
 					break;
 				case "members":
-					if (!$current_user->ID) return __('<div class="ui message">Restricted to registered users, from backend settings!</div>');
+					if (!$current_user->ID) return '<div class="ui message">' . esc_html__( 'Restricted to registered users, from backend settings!', 'webcam-2way-videochat' ) . '</div>';
 					break;
-				case "list";
+				case "list":
 						if ($current_user->ID) 
-							if (self::inList($userkeys, $watchList)) $loggedin=1;
-							else return __('<div class="ui message">You are not in the allowed users list!</div>','vw2wvc');
-						else return __('<div class="ui message">Please login first or register an account if you do not have one!</div>', 'vw2wvc') ;
+							if (self::inList($userkeys, $options['watchList'])) $loggedin=1;
+							else return '<div class="ui message">' . esc_html__( 'You are not in the allowed users list!', 'webcam-2way-videochat' ) . '</div>';
+						else return '<div class="ui message">' . esc_html__( 'Please login first or register an account if you do not have one!', 'webcam-2way-videochat' ) . '</div>';
 				break;
 				}
 			
 			$userID = $current_user->ID;
-			if ($userID == 0 )
-			{
-				//use a cookie for visitor username persistence, if possible
-				if ($_COOKIE['htmlchat_username']) $userName = sanitize_file_name($_COOKIE['htmlchat_username']);
-				else
+				if ($userID == 0 )
 				{
-					$userName =  'G_' . base_convert(time()%36 * rand(0, 36*36), 10, 36);
+					//use a cookie for visitor username persistence, if possible
+					$cookie_username = isset( $_COOKIE['htmlchat_username'] ) ? sanitize_file_name( wp_unslash( $_COOKIE['htmlchat_username'] ) ) : '';
+					if ( $cookie_username ) $userName = $cookie_username;
+					else
+					{
+						$userName =  'G_' . base_convert(time()%36 * wp_rand(0, 36*36), 10, 36);
 					@setcookie('htmlchat_username', $userName);
 				}
 				
@@ -55,25 +415,40 @@ trait H5Videochat {
 			else $userName = $current_user->user_nicename;
 			
 				global $wpdb;
-				$table_sessions = $wpdb->prefix . "vw_2w_sessions";
+				$table_sessions = self::db_table( "vw_2w_sessions" );
 
 				//clean old sessions
-				$exptime=time()-$options['sessionExpire'];
-				$sql="DELETE FROM `$table_sessions` WHERE edate < $exptime";
-				$wpdb->query($sql);
+					$exptime=time()-$options['sessionExpire'];
+					$wpdb->query( $wpdb->prepare( "DELETE FROM `$table_sessions` WHERE edate < %d", $exptime ) );
 				
 					
 					$userMeta = array();
 					$userMeta['createdBy'] = 'videochat_random';
-					if ($options['debugMode']) $userMeta['notFound'] = esc_sql ($sqlS);
-					$userMetaS = esc_sql(serialize($userMeta));
+					$userMetaS = serialize($userMeta);
 					
 					$ztime = time();
 					$room = 'M' . $ztime;
 
 					$ip =  self::get_ip_address();
-					$sql="INSERT INTO `$table_sessions` ( `session`, `username`, `room`, `message`, `sdate`, `edate`, `status`, `type`, `uid`, `rid`, `ip`,`broadcaster`, `meta`) VALUES ('$userName', '$userName', '$room', '', $ztime, $ztime, 0, 2, $userID, 0, '$ip', 0, '$userMetaS')"; //rid 0 until finding next
-					$wpdb->query($sql);
+					$wpdb->insert(
+						$table_sessions,
+						array(
+							'session'     => $userName,
+							'username'    => $userName,
+							'room'        => $room,
+							'message'     => '',
+							'sdate'       => $ztime,
+							'edate'       => $ztime,
+							'status'      => 0,
+							'type'        => 2,
+							'uid'         => $userID,
+							'rid'         => 0,
+							'ip'          => $ip,
+							'broadcaster' => 0,
+							'meta'        => $userMetaS,
+						),
+						array( '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%s', '%d', '%s' )
+					); //rid 0 until finding next
 
 					$sessionID = $wpdb->insert_id;
 
@@ -85,63 +460,58 @@ trait H5Videochat {
 		{
 		
 		//update session room id	
-		$wpdb->query("UPDATE `$table_sessions` SET rid = '$nextRoomID' WHERE id='$sessionID'");
+		$wpdb->update(
+			$table_sessions,
+			array( 'rid' => $nextRoomID ),
+			array( 'id' => $sessionID ),
+			array( '%d' ),
+			array( '%d' )
+		);
 		
 		//self::autoMessage("👤$userName #$userID/$sessionID entered", $session);
 
-		$ajaxurl = admin_url() . 'admin-ajax.php?action=vw_2w_app&match=1';
+		$session = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE id = %d", $sessionID ) );
+		$sessionKey = self::h5v_app_session_key( $session );
+		if ( ! $sessionKey ) {
+			return '<div class="ui segment red">' . esc_html__( 'Unable to create a secure application session. Please reload the page.', 'webcam-2way-videochat' ) . '</div>';
+		}
 
-		$wlJS ='';
-		if ($options['whitelabel']) $wlJS = ', checkWait: true, whitelabel: ' . $options['whitelabel'];
+		$ajaxurl = self::h5v_app_ajax_url( true );
 
+		$modeVersion = trim($options['modeVersion'] ?? '');
 
 //embed the app: all integrations should contain this part
-$dataCode .= "window.VideoWhisper = {userID: $sessionID, sessionID: $sessionID, sessionKey: '$userID', roomID: $nextRoomID, performer: 0, serverURL: '" . $ajaxurl . "' $wlJS}";
-
-$cssCode .= html_entity_decode(stripslashes($options['appCSS']));
-
-$bodyCode .= <<<HTMLCODE
-<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - username:$userName uid:$sessionID r:$nextRoomID s:$sessionID-->
-<noscript>You need to enable JavaScript to run this app. For more details see <a href="https://paidvideochat.com/html5-videochat/">HTML5 Videochat</a> or <a href="https://videowhisper.com">contact HTML5 videochat developers</a>.</noscript>
-<div id="videowhisperAppContainer"><div id="videowhisperVideochat"></div></div>
-<script>$dataCode;
-document.cookie = "html5videochat=DoNotCache";
-</script>
-<style>
-
-#videowhisperAppContainer
-{
-display: block;
-min-height: 725px;
-height: inherit;
-background-color: #eee;
-position: relative;
-z-index: 102 !important;
+$appData = array(
+	'userID'      => intval( $sessionID ),
+	'sessionID'  => intval( $sessionID ),
+	'sessionKey' => $sessionKey,
+	'roomID'     => intval( $nextRoomID ),
+	'performer'  => 0,
+	'serverURL'  => esc_url_raw( $ajaxurl ),
+	'modeVersion'=> sanitize_text_field( $modeVersion ),
+);
+if ($options['whitelabel']) {
+	$appData['checkWait'] = true;
+	$appData['whitelabel'] = self::is_true( $options['whitelabel'] );
 }
+$dataCode = 'window.VideoWhisper = ' . wp_json_encode( $appData );
 
-#videowhisperVideochat
-{
-display: block;
-width: 100%;
-height: 100%;
-position: absolute;
-z-index: 102 !important;
-}
+$cssCode = wp_strip_all_tags( html_entity_decode( stripslashes( $options['appCSS'] ) ) );
 
-$cssCode
-</style>
-HTMLCODE;
-
-
-
-		wp_enqueue_style( 'semantic', dirname(plugin_dir_url(  __FILE__ )) . '/js/semantic/semantic.min.css');
+$bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - username:' . esc_html( $userName ) . ' uid:' . intval( $sessionID ) . ' r:' . intval( $nextRoomID ) . ' s:' . intval( $sessionID ) . '-->'
+	. '<noscript>You need to enable JavaScript to run this app. For more details see <a href="https://paidvideochat.com/html5-videochat/">HTML5 Videochat</a> or <a href="https://videowhisper.com">contact HTML5 videochat developers</a>.</noscript>'
+	. '<div id="videowhisperAppContainer"><div id="videowhisperVideochat"></div></div>'
+	. '<script>' . $dataCode . ';document.cookie = "html5videochat=DoNotCache";</script>'
+	. '<style>#videowhisperAppContainer{display:block;min-height:725px;height:inherit;background-color:#eee;position:relative;z-index:102 !important;}#videowhisperVideochat{display:block;width:100%;height:100%;position:absolute;z-index:102 !important;}' . $cssCode . '</style>';
 
 
 		$CSSfiles = scandir(dirname(dirname(  __FILE__ )) . '/static/css/');
+		$k = 0;
+		
 		foreach
 		($CSSfiles as $filename)
 			if (strpos($filename,'.css')&&!strpos($filename,'.css.map'))
-				wp_enqueue_style( 'vw-call-app' . ++$k, dirname(plugin_dir_url(  __FILE__ )) . '/static/css/' . $filename);
+				wp_enqueue_style( 'vw-call-app' . ++$k, dirname(plugin_dir_url(  __FILE__ )) . '/static/css/' . $filename, array(), (string) filemtime( dirname(dirname(  __FILE__ )) . '/static/css/' . $filename ) );
 
 			$countMain = 0;
 		$countRuntime = 0;
@@ -149,15 +519,18 @@ HTMLCODE;
 		foreach ($JSfiles as $filename)
 			if ( strpos($filename,'.js') && !strpos($filename,'.js.map')) // && !strstr($filename,'runtime~')
 				{
-				wp_enqueue_script('vw-call-app'. ++$k , dirname(plugin_dir_url(  __FILE__ )) . '/static/js/' . $filename, array(), '', true);
+				wp_enqueue_script('vw-call-app'. ++$k , dirname(plugin_dir_url(  __FILE__ )) . '/static/js/' . $filename, array(), (string) filemtime( dirname(dirname(  __FILE__ )) . '/static/js/' . $filename ), true);
 
 				if (!strstr($filename, 'LICENSE.txt')) if (substr($filename,0,5) == 'main.') $countMain++;
 					if (!strstr($filename, 'LICENSE.txt')) if (substr($filename,0,7) =='runtime') $countRuntime++;
 			}
 
 		if ($countMain>1 || $countRuntime>1) $htmlCode .=   '<div class="ui segment red">Warning: Possible duplicate JS files in application folder! Only latest versions should be deployed.</div>';
+		
 
-return $bodyCode;
+		if ($options['matchmaking']) $bodyCode .= '<div class="ui segment fluid">' . do_shortcode('[videowhisper_videochat_filters]') . '<small>Select filters for next match.</small></div>';
+
+		return $bodyCode;
 
 		}
 		else return 'Error: ' . $nextRoom;
@@ -170,20 +543,30 @@ return $bodyCode;
 		$nextRoomID = 0; //no room found
 
 		global $wpdb;
-		$table_sessions = $wpdb->prefix . "vw_2w_sessions";
-		$table_match = $wpdb->prefix . "vw_2wmatch"; //status: 0 waiting, 1 matched, 2 left
+		$table_sessions = self::db_table( "vw_2w_sessions" );
+		$table_match = self::db_table( "vw_2wmatch" ); //status: 0 waiting, 1 matched, 2 left
 		
 		$ztime = time();
 
 		//clean old matches
 		$exptime=$ztime-$options['sessionExpire'];
-		$sql="DELETE FROM `$table_match` WHERE edate < $exptime";
-		$wpdb->query($sql);
+		$wpdb->query( $wpdb->prepare( "DELETE FROM `$table_match` WHERE edate < %d", $exptime ) );
 				
 		//waiting rooms
-		$sql = "SELECT * FROM $table_match WHERE status = 0 AND s2 = 0 AND s1 <> $sessionID AND s1u <> '$userName' ORDER BY edate DESC LIMIT 1";
-		$room = $wpdb->get_row($sql);
-		if ($wpdb->last_error !== '') return $wpdb->last_error ;
+		$matchingCoditions = '';
+		[$gender, $country, $gender2, $country2] = ['', '', '', ''];
+		
+		if ( $options['matchmaking'] )
+		{
+			[$gender, $country, $gender2, $country2] = self::getFilters();
+			$matchingCoditions = $wpdb->prepare( " AND ( `s1_gender2` = %s OR `s1_gender2` = '' ) AND ( `s1_country2` = %s OR `s1_country2` = '' )", $gender, $country ); //s2 matches s1 filters
+			if ($gender2) $matchingCoditions .= $wpdb->prepare( " AND `s1_gender` = %s", $gender2 ); //current (s2) has gender filter
+			if ($country2) $matchingCoditions .= $wpdb->prepare( " AND `s1_country` = %s", $country2 ); //current (s2) has country filter
+		}
+
+		//select room where s1 is waiting
+		$room = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_match` WHERE status = 0 AND s2 = 0 AND s1 <> %d AND s1u <> %s $matchingCoditions ORDER BY edate DESC LIMIT 1", $sessionID, $userName ) );
+		if ($wpdb->last_error !== '') return $wpdb->last_error;
 
 		if ($room)	//match
 		{
@@ -191,47 +574,79 @@ return $bodyCode;
 			$rn = 'M' . $rid;
 			
 				//update watching and room for s1
-				$sqlS = "SELECT * FROM `$table_sessions` WHERE id='" . $room->s1 . "' ORDER BY edate DESC LIMIT 0,1";
-				$session = $wpdb->get_row($sqlS);
-				if (!$session) return 'Error, not found: ' . $sqlS;
-				$userMeta = unserialize($session->meta);
+				$session = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE id = %d ORDER BY edate DESC LIMIT 0,1", $room->s1 ) );
+				if (!$session) return 'Error, session not found.';
+				$userMeta = unserialize( $session->meta, array( 'allowed_classes' => false ) );
 				if (!is_array($userMeta)) $userMeta = [];
 				$userMeta['watch'] = $sessionID;
 				$userMeta['watchConfirm'] = 0;
-				$userMetaS = esc_sql(serialize($userMeta));
-				$sql="UPDATE `$table_sessions` set meta='$userMetaS', rid= '$rid', room='$rn' where id ='" . $room->s1 . "'";
-				$wpdb->query($sql);
+				$userMetaS = serialize($userMeta);
+				$wpdb->update(
+					$table_sessions,
+					array( 'meta' => $userMetaS, 'rid' => $rid, 'room' => $rn ),
+					array( 'id' => $room->s1 ),
+					array( '%s', '%d', '%s' ),
+					array( '%d' )
+				);
 	
 				//update watching and room for s2
-				$sqlS = "SELECT * FROM `$table_sessions` WHERE id='" . $sessionID . "' ORDER BY edate DESC LIMIT 0,1";
-				$session = $wpdb->get_row($sqlS);
-				if (!$session) return 'Error, not found: ' . $sqlS;
-				$userMeta = unserialize($session->meta);
+				$session = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE id = %d ORDER BY edate DESC LIMIT 0,1", $sessionID ) );
+				if (!$session) return 'Error, session not found.';
+				$userMeta = unserialize( $session->meta, array( 'allowed_classes' => false ) );
 				if (!is_array($userMeta)) $userMeta = [];
 				$userMeta['watch'] = $room->s1;
 				$userMeta['watchConfirm'] = 0;				
-				$userMetaS = esc_sql(serialize($userMeta));
-				$sql="UPDATE `$table_sessions` set meta='$userMetaS', rid= '$rid', room='$rn'  where id ='" . $sessionID . "'";
-				$wpdb->query($sql);
+				$userMetaS = serialize($userMeta);
+				$wpdb->update(
+					$table_sessions,
+					array( 'meta' => $userMetaS, 'rid' => $rid, 'room' => $rn ),
+					array( 'id' => $sessionID ),
+					array( '%s', '%d', '%s' ),
+					array( '%d' )
+				);
 				
 				//update match room
-				$sql="UPDATE `$table_match` SET s2='$sessionID', status='1', edate='$ztime' where id ='" . $room->id . "'";
-				$wpdb->query($sql);
+				$wpdb->update(
+					$table_match,
+					array( 's2' => $sessionID, 'status' => 1, 'edate' => $ztime ),
+					array( 'id' => $room->id ),
+					array( '%d', '%d', '%d' ),
+					array( '%d' )
+				);
 
 				return $room->id;			
 		};
 		
 		//no waiting room, create one
-		$sql = "INSERT INTO `$table_match` ( `s1`, `s1u`, `s2`, `sdate`, `edate`, `status`) VALUES ('$sessionID', '$userName', '0','$ztime', '$ztime', '0')";
-		$wpdb->query($sql);
+		$wpdb->insert(
+			$table_match,
+			array(
+				's1'          => $sessionID,
+				's1u'         => $userName,
+				's2'          => 0,
+				'sdate'       => $ztime,
+				'edate'       => $ztime,
+				'status'      => 0,
+				's1_gender'   => $gender,
+				's1_country'  => $country,
+				's1_gender2'  => $gender2,
+				's1_country2' => $country2,
+			),
+			array( '%d', '%s', '%d', '%d', '%d', '%d', '%s', '%s', '%s', '%s' )
+		);
 		$rid = $wpdb->insert_id;
 		$rn = 'M' . $rid;
 		
-		if ($wpdb->last_error !== '') return $wpdb->last_error ;
+		if ($wpdb->last_error !== '') return $wpdb->last_error;
 		
 		//update session with new room
-		$sql="UPDATE `$table_sessions` SET rid= '$rid', room='$rn' where id ='" . $sessionID . "'";
-		$wpdb->query($sql);
+		$wpdb->update(
+			$table_sessions,
+			array( 'rid' => $rid, 'room' => $rn ),
+			array( 'id' => $sessionID ),
+			array( '%d', '%s' ),
+			array( '%d' )
+		);
 
 
 		//room id
@@ -243,23 +658,24 @@ return $bodyCode;
 		 * Takes into account numerous HTTP proxy headers due to variations
 		 * in how different ISPs handle IP addresses in headers between hops.
 		 */
-		static function get_ip_address() {
-			$ip_keys = array('HTTP_CLIENT_IP', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_FORWARDED', 'HTTP_X_CLUSTER_CLIENT_IP', 'HTTP_FORWARDED_FOR', 'HTTP_FORWARDED', 'REMOTE_ADDR');
-			foreach ($ip_keys as $key) {
-				if (array_key_exists($key, $_SERVER) === true) {
-					foreach (explode(',', $_SERVER[$key]) as $ip) {
-						// trim for safety measures
-						$ip = trim($ip);
-						// attempt to validate IP
+			static function get_ip_address() {
+				$ip_keys = array('HTTP_CLIENT_IP', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_FORWARDED', 'HTTP_X_CLUSTER_CLIENT_IP', 'HTTP_FORWARDED_FOR', 'HTTP_FORWARDED', 'REMOTE_ADDR');
+				foreach ($ip_keys as $key) {
+					if (array_key_exists($key, $_SERVER) === true) {
+						$server_value = sanitize_text_field( wp_unslash( $_SERVER[ $key ] ) );
+						foreach (explode(',', $server_value) as $ip) {
+							// trim for safety measures
+							$ip = trim($ip);
+							// attempt to validate IP
 						if (self::validate_ip($ip)) {
 							return $ip;
 						}
 					}
+					}
 				}
-			}
 
-			return isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : false;
-		}
+				return isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : false;
+			}
 
 		/**
 		 * Ensures an ip address is both a valid IP and does not fall within
@@ -300,46 +716,46 @@ return $bodyCode;
 
 		//returns texts
 		return array(
-			'Send' => __('Send', 'vw2wvc'),
-			'Type your message' => __('Type your message', 'vw2wvc'),
+			'Send' => __('Send', 'webcam-2way-videochat'),
+			'Type your message' => __('Type your message', 'webcam-2way-videochat'),
 
-			'Chat' => __('Chat', 'vw2wvc'),
-			'Camera' => __('Camera', 'vw2wvc'),
-			'Users' => __('Users', 'vw2wvc'),
-			'Options' => __('Options', 'vw2wvc'),
-			'Files' => __('Files', 'vw2wvc'),
-			'Presentation' => __('Presentation', 'vw2wvc'),
+			'Chat' => __('Chat', 'webcam-2way-videochat'),
+			'Camera' => __('Camera', 'webcam-2way-videochat'),
+			'Users' => __('Users', 'webcam-2way-videochat'),
+			'Options' => __('Options', 'webcam-2way-videochat'),
+			'Files' => __('Files', 'webcam-2way-videochat'),
+			'Presentation' => __('Presentation', 'webcam-2way-videochat'),
 
-			'Tap for Sound' => __('Tap for Sound', 'vw2wvc'),
-			'Enable Audio' => __('Enable Audio', 'vw2wvc'),
-			'Mute' => __('Mute', 'vw2wvc'),
-			'Reload' => __('Reload', 'vw2wvc'),
+			'Tap for Sound' => __('Tap for Sound', 'webcam-2way-videochat'),
+			'Enable Audio' => __('Enable Audio', 'webcam-2way-videochat'),
+			'Mute' => __('Mute', 'webcam-2way-videochat'),
+			'Reload' => __('Reload', 'webcam-2way-videochat'),
 
-			'Packet Loss: Download Connection Issue' => __('Packet Loss: Download Connection Issue', 'vw2wvc'),
-			'Packet Loss: Upload Connection Issue'  => __('Packet Loss: Upload Connection Issue', 'vw2wvc'),
+			'Packet Loss: Download Connection Issue' => __('Packet Loss: Download Connection Issue', 'webcam-2way-videochat'),
+			'Packet Loss: Upload Connection Issue'  => __('Packet Loss: Upload Connection Issue', 'webcam-2way-videochat'),
 
-			'Broadcast' => __('Broadcast', 'vw2wvc'),
-			'Stop Broadcast' => __('Stop Broadcast', 'vw2wvc'),
-			'Make a selection to start!' => __('Make a selection to start!', 'vw2wvc'),
+			'Broadcast' => __('Broadcast', 'webcam-2way-videochat'),
+			'Stop Broadcast' => __('Stop Broadcast', 'webcam-2way-videochat'),
+			'Make a selection to start!' => __('Make a selection to start!', 'webcam-2way-videochat'),
 
-			'Gift' => __('Gift', 'vw2wvc'),
-			'Gifts' => __('Gifts', 'vw2wvc'),
+			'Gift' => __('Gift', 'webcam-2way-videochat'),
+			'Gifts' => __('Gifts', 'webcam-2way-videochat'),
 
-			'Lights On' => __('Lights On', 'vw2wvc'),
-			'Dark Mode' => __('Dark Mode', 'vw2wvc'),
-			'Enter Fullscreen' => __('Enter Fullscreen', 'vw2wvc'),
-			'Exit Fullscreen' => __('Exit Fullscreen', 'vw2wvc'),
+			'Lights On' => __('Lights On', 'webcam-2way-videochat'),
+			'Dark Mode' => __('Dark Mode', 'webcam-2way-videochat'),
+			'Enter Fullscreen' => __('Enter Fullscreen', 'webcam-2way-videochat'),
+			'Exit Fullscreen' => __('Exit Fullscreen', 'webcam-2way-videochat'),
 
-			'Site Menu' => __('Site Menu', 'vw2wvc'),
+			'Site Menu' => __('Site Menu', 'webcam-2way-videochat'),
 
-			'Next' => __('Next', 'vw2wvc'),
-			'Next: Random Videochat Room' => __('Next: Random Videochat Room', 'vw2wvc'),
+			'Next' => __('Next', 'webcam-2way-videochat'),
+			'Next: Random Videochat Room' => __('Next: Random Videochat Room', 'webcam-2way-videochat'),
 
-			'Profile' => __('Profile', 'vw2wvc'),
-			'Show' => __('Show', 'vw2wvc'),
+			'Profile' => __('Profile', 'webcam-2way-videochat'),
+			'Show' => __('Show', 'webcam-2way-videochat'),
 
-			'Private Call' => __('Private Call', 'vw2wvc'),
-			'Exit' => __('Exit', 'vw2wvc'),
+			'Private Call' => __('Private Call', 'webcam-2way-videochat'),
+			'Exit' => __('Exit', 'webcam-2way-videochat'),
 
 		);
 	}
@@ -359,17 +775,30 @@ return $bodyCode;
 		$ztime = time();
 
 		global $wpdb;
-		$table_chatlog = $wpdb->prefix . "vw_2w_chatlog";
+		$table_chatlog = self::db_table( "vw_2w_chatlog" );
 
 		if (!$meta) $meta = array();
-		$metaS = esc_sql(serialize($meta));
+		$metaS = serialize($meta);
 
-		$sql="INSERT INTO `$table_chatlog` ( `username`, `room`, `room_id`, `message`, `mdate`, `type`, `user_id`, `meta`, `private_uid`) VALUES ('" .$session->username. "', '" .$session->room. "', '" .$session->rid. "', '$message', $ztime, '3', '" .$session->uid. "', '$metaS', '$privateUID')";
-		$wpdb->query($sql);
+		$wpdb->insert(
+			$table_chatlog,
+			array(
+				'username'    => $session->username,
+				'room'        => $session->room,
+				'room_id'     => $session->rid,
+				'message'     => $message,
+				'mdate'       => $ztime,
+				'type'        => 3,
+				'user_id'     => $session->uid,
+				'meta'        => $metaS,
+				'private_uid' => $privateUID,
+			),
+			array( '%s', '%s', '%d', '%s', '%d', '%d', '%d', '%s', '%d' )
+		);
 
 		//todo maybe: also update chat log file
 
-		return $sql;
+		return $wpdb->insert_id;
 	}
 
 
@@ -380,18 +809,31 @@ return $bodyCode;
 		$ztime = time();
 
 		global $wpdb;
-		$table_chatlog = $wpdb->prefix . "vw_2w_chatlog";
+		$table_chatlog = self::db_table( "vw_2w_chatlog" );
 
 		if (!$meta) $meta = array();
 		$meta['automated'] = true;
-		$metaS = esc_sql(serialize($meta));
+		$metaS = serialize($meta);
 
-		$message = esc_sql($message);
+		if (!$session) $session = (object) array('username' => 'System', 'room' => 'System', 'rid' => 0, 'uid' => get_current_user_id() );
 
-		$sql="INSERT INTO `$table_chatlog` ( `username`, `room`, `room_id`, `message`, `mdate`, `type`, `user_id`, `meta`, `private_uid`) VALUES ('" .$session->username. "', '" .$session->room. "', '" .$session->rid. "', '$message', $ztime, '2', '" .$session->uid . "', '$metaS', '$privateUID')";
-		$wpdb->query($sql);
+		$wpdb->insert(
+			$table_chatlog,
+			array(
+				'username'    => $session->username,
+				'room'        => $session->room,
+				'room_id'     => $session->rid,
+				'message'     => $message,
+				'mdate'       => $ztime,
+				'type'        => 2,
+				'user_id'     => $session->uid,
+				'meta'        => $metaS,
+				'private_uid' => $privateUID,
+			),
+			array( '%s', '%s', '%d', '%s', '%d', '%d', '%d', '%s', '%d' )
+		);
 
-		return $sql;
+		return $wpdb->insert_id;
 	}
 
 
@@ -426,23 +868,28 @@ return $bodyCode;
 
 		$room = array();
 
+		
 		$room['ID'] = $rm->id;
 
+		if (!$options) $options = self::getOptions();
+		
+		$room['serverType'] = $options['serverType'] ?? 'videowhisper'; //wowza/videowhisper
 
-		if ($session->meta) $userMeta = unserialize($session->meta);
+		$userMeta = array();
+		if ($session->meta) $userMeta = unserialize( $session->meta, array( 'allowed_classes' => false ) );
 		if (!is_array($userMeta)) $userMeta = array();
 
 		if (!array_key_exists('watch', $userMeta)) 
 		{
 		  if ($match) $watch = 0;
 		  if ($session->broadcaster) $watch = $rm->client;
-		  else $watch = $rm->owner;	  
+		  else $watch = $rm->owner ?? 0;	  
 		}
 		else $watch = $userMeta['watch'];
 		
 		$room['screen'] = 'Way2Screen'; //private 2 way video screen
-		if ($room['audioOnly']) $room['screen'] = 'Way2AudioScreen'; //2 way audio only mode
-		if ($room['textOnly']) $room['screen'] = 'TextScreen'; //text only mode
+		if ($room['audioOnly'] ?? false ) $room['screen'] = 'Way2AudioScreen'; //2 way audio only mode
+		if ($room['textOnly'] ?? false ) $room['screen'] = 'TextScreen'; //text only mode
 
 		$room['privateUID'] = 0;
 
@@ -451,9 +898,9 @@ return $bodyCode;
 		if (!$match)
 		{
 		$room['welcome'] = sprintf('Welcome to private booth "%s", %s!', sanitize_file_name($rm->name), $session->username) ;
-		if ($session->broadcaster) $room['welcome'] .= "\n".__('You are room owner.', 'vw2wvc');
-		if ($room['audioOnly']) $room['welcome'] .= "\n" . __('Chat Type', 'vw2wvc') . ': ' . __('Audio chat', 'vw2wvc');
-		if ($room['textOnly']) $room['welcome'] .= "\n" . __('Chat Type', 'vw2wvc') . ': ' . __('Text chat', 'vw2wvc');
+		if ($session->broadcaster) $room['welcome'] .= "\n".__('You are room owner.', 'webcam-2way-videochat');
+		if ( ! empty( $room['audioOnly'] ) ) $room['welcome'] .= "\n" . __('Chat Type', 'webcam-2way-videochat') . ': ' . __('Audio chat', 'webcam-2way-videochat');
+		if ( ! empty( $room['textOnly'] ) ) $room['welcome'] .= "\n" . __('Chat Type', 'webcam-2way-videochat') . ': ' . __('Text chat', 'webcam-2way-videochat');
 		}
 		else 
 		{
@@ -462,7 +909,13 @@ return $bodyCode;
 					
 			$room['welcome'] = sprintf('Welcome to this random match booth %d:%d-%d, %s #%d!', $rm->id, $rm->s1, $rm->s2, $session->username, $session->id);
 			
-			if ($rm->s1 == $session->id && !$rm->s2 ) $room['welcome'] .= "\n " .  __('⏳ No waiting user was found. You are waiting for a new user to enter.', 'ppv-live-webcams');
+			if ( $options['matchmaking'] )
+			{
+				[ $gender, $country, $gender2, $country2 ] = self::getFilters();
+				if ($gender || $country) $room['welcome'] .= "\n" . __('Matchmaking', 'webcam-2way-videochat') .': ' . sprintf('You are %s from %s looking for %s from %s.', $gender, $country, $gender2 ? $gender2 : 'any user', $country2 ? $country2 :'any location');
+			}
+
+			if ($rm->s1 == $session->id && !$rm->s2 ) $room['welcome'] .= "\n " .  __('⏳ No waiting user was found. You are waiting for a new user to enter.', 'webcam-2way-videochat');
 			//otherwise it can be s1 or s2 in match
 
 		}
@@ -477,7 +930,7 @@ return $bodyCode;
 			$room['streamBroadcast'] = self::webrtcStreamQuery($session->id, $rm->id, 1, $streamBroadcast, $options, 0, 'M' . $rm->id);
 			$room['streamPlayback'] = self::webrtcStreamQuery($session->id, $rm->id, 0, $streamPlayback, $options, 0, 'M' . $rm->id);
 			
-				$room['welcome'] .= "\n out:$streamBroadcast in:$streamPlayback";
+			//	$room['welcome'] .= "\n out:$streamBroadcast in:$streamPlayback";
 			//	$room['welcome'] .= "\n StreamPlayback: " . $room['streamPlayback'];
 
 		}
@@ -498,7 +951,7 @@ return $bodyCode;
 		$room['actionPrivate'] = false;
 		$room['actionPrivateClose'] = false;
 
-		$room['actionID'] = $actionID;
+		$room['actionID'] = $actionID ?? 0;
 		//$room['welcome'] .= "\n--- " . serialize($room);
 
 		//$other = get_userdata($privateUID);
@@ -507,16 +960,16 @@ return $bodyCode;
 		$actionButtons = array();
 
 		//exit
-		$pid = $options['p_videowhisper_videochat_manage'];
-		$url = get_permalink( $pid );
+		$pid = absint( $options['p_videowhisper_videochat_manage'] ?? 0 );
+		$url = $pid ? get_permalink( $pid ) : home_url( '/' );
 		//_ will be added to target
-		$actionButtons['exitDashboard'] = array('name'=> 'exitDashboard', 'icon'=>'close', 'color'=> 'red', 'floated'=>'right', 'target' => 'top', 'url'=> $url,'text'=>'', 'tooltip'=> __('Exit', 'vw2wvc'));
+		$actionButtons['exitDashboard'] = array('name'=> 'exitDashboard', 'icon'=>'close', 'color'=> 'red', 'floated'=>'right', 'target' => 'top', 'url'=> $url,'text'=>'', 'tooltip'=> __('Exit', 'webcam-2way-videochat'));
 		$room['actionButtons'] = $actionButtons;
 
 		if ($match) 
 		{
 			$room['next'] = true;
-			$room['welcome'] .= "\n ➡️ " .  __('Use Next button to find a different match.', 'ppv-live-webcams');
+			$room['welcome'] .= "\n ➡️ " .  __('Use Next button to find a different match.', 'webcam-2way-videochat');
 
 		}
 	
@@ -531,21 +984,20 @@ return $bodyCode;
 	{
 		
 		global $wpdb;
-		$table_sessions = $wpdb->prefix . "vw_2w_sessions";
+		$table_sessions = self::db_table( "vw_2w_sessions" );
 	
 
 		//clean old sessions
 		$exptime=time()-$options['sessionExpire'];
-		$sql="DELETE FROM `$table_sessions` WHERE edate < $exptime";
-		$wpdb->query($sql);
+		$wpdb->query( $wpdb->prepare( "DELETE FROM `$table_sessions` WHERE edate < %d", $exptime ) );
 				
 				
 
-		$webStatusInterval = $options['webStatusInterval'];
+		$webStatusInterval = $options['webStatusInterval'] ?? 60;
 		if ($webStatusInterval < 10) $webStatusInterval = 60;
 
 		global $wpdb;
-		$table_sessions = $wpdb->prefix . "vw_2w_sessions";
+		$table_sessions = self::db_table( "vw_2w_sessions" );
 
 		$ztime = time();
 
@@ -555,17 +1007,16 @@ return $bodyCode;
 		
 
 		//list current
-		$sql = "SELECT * FROM `$table_sessions` WHERE rid='" . $roomID . "' AND status = 0 ORDER BY broadcaster DESC, username ASC, edate DESC";
-		$sqlRows = $wpdb->get_results($sql);
+		$sqlRows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE rid = %d AND status = 0 ORDER BY broadcaster DESC, username ASC, edate DESC", $roomID ) );
 
 		$no = 0;
 		if ($wpdb->num_rows>0)
 			foreach ($sqlRows as $sqlRow)
 			{
-				if ($sqlRow->meta) $userMeta = unserialize($sqlRow->meta);
+				if ($sqlRow->meta) $userMeta = unserialize( $sqlRow->meta, array( 'allowed_classes' => false ) );
 				if (!is_array($userMeta)) $userMeta = array();
 
-				$roomMeta = unserialize($sqlRow->roptions);
+				$roomMeta = unserialize( $sqlRow->roptions, array( 'allowed_classes' => false ) );
 				if (!is_array($roomMeta)) $roomMeta = array();
 
 				$item = [];
@@ -586,7 +1037,7 @@ return $bodyCode;
 
 
 				if ($sqlRow->broadcaster) $url = $options['performerProfile'] ? $options['performerProfile'] .  urlencode($sqlRow->username) : ( $bp_url ? $bp_url : get_author_posts_url($sqlRow->uid));
-				else $url = $options['clientProfile'] ? $options['clientProfile'] .  urlencode($sqlRow->username) : $bp_url;
+				else $url = ( $options['clientProfile'] ?? false ) ? $options['clientProfile'] .  urlencode($sqlRow->username) : $bp_url;
 
 
 
@@ -628,7 +1079,7 @@ return $bodyCode;
 		{
 			$item['userID'] = 0;
 			$item['userName'] = 'ERROR_empty';
-			$item['sql'] = $sql;
+				$item['sql'] = '';
 			$item['wpdb-last_error'] = $wpdb->last_error;
 			$item['sdate'] = 0;
 			$item['updated'] = 0;
@@ -650,7 +1101,7 @@ return $bodyCode;
 
 		$response['VideoWhisper'] = 'https://videowhisper.com';
 
-		echo json_encode($response);
+		echo wp_json_encode($response);
 
 		die();
 	}
@@ -661,10 +1112,9 @@ return $bodyCode;
 			//returns true if session is valid
 
 			global $wpdb;
-			$table_sessions = $wpdb->prefix . "vw_2w_sessions";
+			$table_sessions = self::db_table( "vw_2w_sessions" );
 
-			$sqlS = "SELECT * FROM $table_sessions WHERE id='$sessionID' AND uid='$userID' AND status=0 LIMIT 0,1";
-			$session = $wpdb->get_row($sqlS);
+			$session = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE id = %d AND uid = %d AND status = 0 LIMIT 0,1", $sessionID, $userID ) );
 
 			if ($session) return $session;
 			else return false;
@@ -690,8 +1140,10 @@ return $bodyCode;
 		if ( $movefile && ! isset( $movefile['error'] ) ) 
 		{
 		if (!$destination) return 0; 		
-		rename($movefile['file'], $destination); //$movefile[file, url, type]
-		return 0;
+		if ( self::move_file( $movefile['file'], $destination ) ) {
+			return 0;
+		}
+		return 'Could not move uploaded file.';
 		} 
 		else 
 		{
@@ -706,67 +1158,75 @@ return $bodyCode;
 
 
 	//!App Ajax handlers
-	function vw_2w_app()
-	{
-
-
+		static function vw_2w_app()
+		{
 		$options = get_option('VWvideoChatOptions');
 		//output clean
-		ob_clean();
+		if ( ob_get_level() > 0 ) ob_clean();
 
 		//D: login, public room (1 w broadcaster/viewer), 2w private vc, status
 		//TD: tips
 
 
 		global $wpdb;
-		$table_videocalls = $wpdb->prefix . "vw_2wrooms";
-		$table_match = $wpdb->prefix . "vw_2wmatch"; //status: 0 waiting, 1 matched, 2 left
+		$table_videocalls = self::db_table( "vw_2wrooms" );
+		$table_match = self::db_table( "vw_2wmatch" ); //status: 0 waiting, 1 matched, 2 left
 						
-		$table_sessions = $wpdb->prefix . "vw_2w_sessions";
-		$table_chatlog = $wpdb->prefix . "vw_2w_chatlog";
+		$table_sessions = self::db_table( "vw_2w_sessions" );
+		$table_chatlog = self::db_table( "vw_2w_chatlog" );
 
 		$http_origin = get_http_origin();
 		$response['http_origin'] = $http_origin;
 		$response['VideoWhisper'] = 'https://videowhisper.com';
 
 
-		$task = sanitize_file_name( $_POST['task']);
-		$devMode = self::is_true($_POST['devMode']); //app in devMode
+		$task = isset( $_POST['task'] ) ? sanitize_file_name( wp_unslash( $_POST['task'] ) ) : '';
+		$devMode = self::is_true( isset( $_POST['devMode'] ) ? sanitize_text_field( wp_unslash( $_POST['devMode'] ) ) : false ); //app in devMode
 		
-		$match = boolval($_GET['match']); //random match mode
+		$match = boolval( isset( $_GET['match'] ) ? sanitize_text_field( wp_unslash( $_GET['match'] ) ) : false ); //random match mode
 
-		$requestUID = intval($_POST['requestUID']); //directly requested private call
+			$requestUID = intval( wp_unslash( $_POST['requestUID'] ?? 0 ) ); //directly requested private call
 
 		//originally passed trough window after creating session
 		//urlvar user_id > php var $userID
 
-		$VideoWhisper = isset( $_POST['VideoWhisper'] ) ? (array) $_POST['VideoWhisper'] : ''; 	//array: session info received trough VideoWhisper POST var
-		$VideoWhisper = array_map( 'intval', $VideoWhisper );
+		$VideoWhisper = isset( $_POST['VideoWhisper'] ) ? (array) wp_unslash( $_POST['VideoWhisper'] ) : array();
 		
-		/*
+		$isPerformer = 0;
+
 		if ($VideoWhisper)
 		{
-			$userID = intval($VideoWhisper['userID']);
-			$sessionID = intval($VideoWhisper['sessionID']);
-			$roomID = intval($VideoWhisper['roomID']);
-			$sessionKey = intval($VideoWhisper['sessionKey']);
+			$userID = intval($VideoWhisper['userID'] ?? 0);
+			$sessionID = intval($VideoWhisper['sessionID'] ?? 0);
+			$roomID = intval($VideoWhisper['roomID'] ?? 0);
+			$sessionKey = isset( $VideoWhisper['sessionKey'] ) ? sanitize_text_field( $VideoWhisper['sessionKey'] ) : '';
 
-			$privateUID = intval($VideoWhisper['privateUID']); //in private call
-			$roomActionID = intval($VideoWhisper['roomActionID']);
+			$privateUID = intval($VideoWhisper['privateUID'] ?? 0 ); //in private call
+			$roomActionID = intval($VideoWhisper['roomActionID'] ?? 0 );
+		} else {
+			$userID = $sessionID = $roomID = 0;
+			$sessionKey = '';
+			$privateUID = $roomActionID = 0;
 		}
-	*/
+
+		$session = self::h5v_app_session_valid( $sessionID, $sessionKey );
+		if ( ! $session ) {
+			self::appFail( __( 'Invalid session. Reload the page and try again.', 'webcam-2way-videochat' ) );
+		}
+		// The row, rather than the client request, is the source of user identity.
+		$userID = (int) $session->uid;
 
 		if (!$match)
 		{
-			$rm = $wpdb->get_row("SELECT * FROM `$table_videocalls` where status='1' AND id = '$roomID'");				
-			if (!$rm) self::appFail('Room not found: ' . $roomID . ' Try disabling cache.');
+			$rm = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_videocalls` where status = %d AND id = %d", 1, $roomID ) );				
+			if (!$rm || (int) $session->rid !== (int) $roomID) self::appFail( __( 'Invalid session. Reload the page and try again.', 'webcam-2way-videochat' ) );
 			$room = $roomName = $rm->name;
 			$isPerfomer = ($userID == $rm->owner);
 
 		}else
 		{
-			$rm = $wpdb->get_row("SELECT * FROM `$table_match` WHERE id = '$roomID'");				
-			if (!$rm) self::appFail('Match booth not found: ' . $roomID . ' Try disabling cache.');
+			$rm = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_match` WHERE id = %d", $roomID ) );				
+			if (!$rm || (int) $session->id !== (int) $rm->s1 && (int) $session->id !== (int) $rm->s2) self::appFail( __( 'Invalid session. Reload the page and try again.', 'webcam-2way-videochat' ) );
 			$room = $roomName = 'M' . $roomID;
 			$isPerfomer = ($sessionID == $rm->s1); //waiting
 			
@@ -783,19 +1243,38 @@ return $bodyCode;
 
 		$response['task'] = $task;
 
+        // Renew only for the authenticated app session and its current room.
+        if ( 'socket_auth' === $task ) {
+            if ( ! $match && (int) $session->rid !== $roomID ) {
+                self::appFail( __( 'Invalid session. Reload the page and try again.', 'webcam-2way-videochat' ) );
+            }
+            wp_send_json( array( 'vwsAuth' => self::h5SocketAuth( sanitize_file_name( $session->username ), $sessionID, $options ) ) );
+            return;
+        }
+
+
 		//handle auth / session
 
 		if ($task != 'login')
 		{
-			//check session
-			if (!$match) if (! $session = self::sessionValid($sessionID, $userID)) self::appFail('Session invalid or closed. Usually occurs if browser tab gets paused in background or room type changes. Please RELOAD! Session #' . $sessionID . ' User #' .  $userID . ' Room #' . $roomID .' ' . $task );
-			
-			if ($match) if (! $session = self::sessionValid($sessionID, $sessionKey)) self::appFail('Random chat session invalid or closed. Usually occurs if browser tab gets paused in background or room type changes. Please RELOAD! Session #' . $sessionID . ' User #' .  $sessionKey . ' Booth #' . $roomID .' ' . $task );
+			// The app credential and server-side session were verified before room lookup.
 
 			$userName = sanitize_file_name($session->username);	
 			//update session
-			$wpdb->query("UPDATE `$table_sessions` set edate=$ztime where id ='$sessionID'");
-			if ($match)	$wpdb->query("UPDATE `$table_match` SET edate='$ztime' where id ='$roomID'");
+			$wpdb->update(
+				$table_sessions,
+				array( 'edate' => $ztime ),
+				array( 'id' => $sessionID ),
+				array( '%d' ),
+				array( '%d' )
+			);
+			if ($match)	$wpdb->update(
+				$table_match,
+				array( 'edate' => $ztime ),
+				array( 'id' => $roomID ),
+				array( '%d' ),
+				array( '%d' )
+			);
 
 		}
 
@@ -815,15 +1294,13 @@ return $bodyCode;
 				if ($_COOKIE['htmlchat_username']) $userName = sanitize_file_name($_COOKIE['htmlchat_username']);
 				else
 				{
-					$userName =  'G_' . base_convert(time()%36 * rand(0,36*36),10,36);
+					$userName =  'G_' . base_convert(time()%36 * wp_rand(0,36*36),10,36);
 					setcookie('htmlchat_username', $userName);
 				}
 
 				$isPerformer = 0;
 			}*/
 
-		if (!$match) if (! $session = self::sessionValid($sessionID, $userID)) self::appFail('Session login failed: s#' . $sessionID . ' u#' .  $userID . ' Cache plugin may prevent access to this dynamic content.');
-		if ($match) if (! $session = self::sessionValid($sessionID, $sessionKey)) self::appFail('Match session login failed: s#' . $sessionID . ' u#' .  $sessionKey . ' Cache plugin may prevent access to this dynamic content.');
 		$userName = sanitize_file_name($session->username);	
 		
 			//reset user preferences
@@ -848,7 +1325,7 @@ return $bodyCode;
 					'ID'=> intval($userID),
 					'name'=> $userName,
 					'sessionID'=> intval($sessionID),
-					'sessionKey'=> intval($sessionKey),
+					'sessionKey'=> self::h5v_app_session_key( $session ),
 					'loggedIn'=> true,
 					'balance' => 0,
 					'avatar' => get_avatar_url($userID, array('default'=> dirname(plugin_dir_url(__FILE__)).'/images/avatar.png'))
@@ -867,6 +1344,11 @@ return $bodyCode;
 		
 			//config params, const
 			$response['config'] = [
+
+			'serverType' => $options['serverType'] ?? ( $options['webrtcServer'] ?? 'videowhisper' ),
+			'vwsSocket' => $options['vwsSocket'],
+			'vwsAuth' => self::h5SocketAuth( $userName, $sessionID, $options ),
+
 			'wss' => $options['wsURLWebRTC'],
 			'application' => $options['applicationWebRTC'],
 
@@ -874,11 +1356,15 @@ return $bodyCode;
 			'videoBitrate' =>  $options['webrtcVideoBitrate'],
 			'audioBitrate' =>  $options['webrtcAudioBitrate'],
 			'audioCodec' =>  $options['webrtcAudioCodec'],
+
+			'snapshotInterval' => 180,
+			'snapshotDisable' => true,
+			
 			'autoBroadcast' => false,
 			'actionFullscreen' => true,
 			'actionFullpage' => false,
 
-			'serverURL' =>  admin_url() . 'admin-ajax.php?action=vw_2w_app',
+			'serverURL' => self::h5v_app_ajax_url( $match ),
 			];
 
 			//appMenu
@@ -913,7 +1399,8 @@ return $bodyCode;
 			$response['config']['sfx'] = self::appSfx();
 
 
-			$response['config']['exitURL'] = ( $url = get_permalink( $options['p_videowhisper_videochat_manage'] ) ) ? $url : get_site_url() ;
+			$dashboard_id = absint( $options['p_videowhisper_videochat_manage'] ?? 0 );
+			$response['config']['exitURL'] = $dashboard_id && ( $url = get_permalink( $dashboard_id ) ) ? $url : home_url( '/' );
 			//$response['config']['balanceURL'] =  ( $url = get_permalink( $options['balancePage'] ) ) ? $url : get_site_url() ;
 
 			//pass app setup config parameters
@@ -934,7 +1421,8 @@ return $bodyCode;
 
 		}
 
-		if ($session->meta) $userMeta = unserialize($session->meta);
+		$userMeta = array();
+		if ($session->meta) $userMeta = unserialize( $session->meta, array( 'allowed_classes' => false ) );
 		if (!is_array($userMeta)) $userMeta = array();
 
 		$ztime = time();
@@ -945,17 +1433,16 @@ return $bodyCode;
 		{
 			//detect if other user left
 			if ($rm->status == '1') //marked as matched and online?
-			{
-				//clean old sessions
-				$exptime=$ztime-$options['sessionExpire'];
-				$sql="DELETE FROM `$table_sessions` WHERE edate < $exptime";
-				$wpdb->query($sql);
+				{
+					//clean old sessions
+					$exptime=$ztime-$options['sessionExpire'];
+					$wpdb->query( $wpdb->prepare( "DELETE FROM `$table_sessions` WHERE edate < %d", $exptime ) );
 				
 				//other session ID
 				if ($rm->s1 == $sessionID) $otherID = $rm->s2;
 				else $otherID = $rm->s1;
 				
-				$otherSession = $wpdb->get_row("SELECT * FROM $table_sessions WHERE id='$otherID'");
+				$otherSession = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE id = %d", $otherID ) );
 				
 				if (!$otherSession) 
 				{
@@ -965,7 +1452,13 @@ return $bodyCode;
 				$userMeta['connected'] = false;
 				$userMeta['connectedUpdate'] = time();
 				$userMetaS = serialize($userMeta);
-				$wpdb->query("UPDATE `$table_sessions` set meta='$userMetaS', status='3' WHERE id ='$sessionID'");
+				$wpdb->update(
+					$table_sessions,
+					array( 'meta' => $userMetaS, 'status' => 3 ),
+					array( 'id' => $sessionID ),
+					array( '%s', '%d' ),
+					array( '%d' )
+				);
 
 		
 				//create new session 			
@@ -976,10 +1469,27 @@ return $bodyCode;
 				$userMetaS = serialize($userMeta);
 
 
-				$sql="INSERT INTO `$table_sessions` ( `session`, `username`, `room`, `message`, `sdate`, `edate`, `status`, `type`, `uid`, `rid`, `ip`,`broadcaster`, `meta`) VALUES ('$userName', '$userName', 'M" . $nextRm->id . "', '', $ztime, $ztime, 0, 2, $session->uid, '$nextRoomID', '$ip', 0, '$userMetaS')";
-				$wpdb->query($sql);
+				$wpdb->insert(
+					$table_sessions,
+					array(
+						'session'     => $userName,
+						'username'    => $userName,
+						'room'        => 'M0',
+						'message'     => '',
+						'sdate'       => $ztime,
+						'edate'       => $ztime,
+						'status'      => 0,
+						'type'        => 2,
+						'uid'         => $session->uid,
+						'rid'         => 0,
+						'ip'          => $ip,
+						'broadcaster' => 0,
+						'meta'        => $userMetaS,
+					),
+					array( '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%s', '%d', '%s' )
+				);
 				$sessionID = $nextSessionID = $wpdb->insert_id;
-				$sesson = $nextSession = $wpdb->get_row("SELECT * FROM $table_sessions WHERE id='$sessionID'");
+				$sesson = $nextSession = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE id = %d", $sessionID ) );
 
 	
 				$nextRoom = self::nextRoomID($nextSessionID, $userName, $options);
@@ -989,11 +1499,11 @@ return $bodyCode;
 			{
 
 			//updated session with new meta from nextRoomID
-			$session = $wpdb->get_row("SELECT * FROM $table_sessions WHERE id='$sessionID'");
+			$session = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE id = %d", $sessionID ) );
 		
 				//next room
 				$response['nextRoomID'] = $nextRoomID;
-				$nextRm = $wpdb->get_row("SELECT * FROM `$table_match` WHERE id = '$nextRoomID'");				
+				$nextRm = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_match` WHERE id = %d", $nextRoomID ) );				
 				if (!$nextRm) $response['warning'] = 'Match room failed!';
 				
 				$response['warning'] = "User #$otherID left: Moving to a new match booth #$nextRoomID:" . $nextRm->s1 . '-' . $nextRm->s2 ;
@@ -1011,6 +1521,7 @@ return $bodyCode;
 				'ID'=> intval($nextSessionID),
 				'name'=>$userName,
 				'sessionID'=> intval($nextSessionID),
+				'sessionKey'=> self::h5v_app_session_key( $nextSession ),
 				'loggedIn'=> true,
 				'balance' => 0,
 				'cost' => 0,
@@ -1032,7 +1543,13 @@ return $bodyCode;
 			}
 			
 			//update room		
-			$wpdb->query("UPDATE `$table_match` SET edate='$ztime' where id ='$roomID'");
+			$wpdb->update(
+				$table_match,
+				array( 'edate' => $ztime ),
+				array( 'id' => $roomID ),
+				array( '%d' ),
+				array( '%d' )
+			);
 		}
 
 
@@ -1053,17 +1570,40 @@ return $bodyCode;
 				$userMeta['connected'] = false;
 				$userMeta['connectedUpdate'] = time();
 				$userMetaS = serialize($userMeta);
-				$wpdb->query("UPDATE `$table_sessions` set meta='$userMetaS', status='3' WHERE id ='$sessionID'");
+				$wpdb->update(
+					$table_sessions,
+					array( 'meta' => $userMetaS, 'status' => 3 ),
+					array( 'id' => $sessionID ),
+					array( '%s', '%d' ),
+					array( '%d' )
+				);
 				
 				//create next session first				
 				$ztime = time();
 				$ip =  self::get_ip_address();
 				$userMeta = ['createdBy'=>'next'];
 				$userMetaS = serialize($userMeta);
-				$sql="INSERT INTO `$table_sessions` ( `session`, `username`, `room`, `message`, `sdate`, `edate`, `status`, `type`, `uid`, `rid`, `ip`,`broadcaster`, `meta`) VALUES ('$userName', '$userName', 'M" . 0 . "', '', $ztime, $ztime, 0, 2, $session->uid, '0', '$ip', 0, '$userMetaS')";
-				$wpdb->query($sql);
+				$wpdb->insert(
+					$table_sessions,
+					array(
+						'session'     => $userName,
+						'username'    => $userName,
+						'room'        => 'M0',
+						'message'     => '',
+						'sdate'       => $ztime,
+						'edate'       => $ztime,
+						'status'      => 0,
+						'type'        => 2,
+						'uid'         => $session->uid,
+						'rid'         => 0,
+						'ip'          => $ip,
+						'broadcaster' => 0,
+						'meta'        => $userMetaS,
+					),
+					array( '%s', '%s', '%s', '%s', '%d', '%d', '%d', '%d', '%d', '%d', '%s', '%d', '%s' )
+				);
 				$nextSessionID = $wpdb->insert_id;
-				$nextSession = $wpdb->get_row("SELECT * FROM $table_sessions WHERE id='$sessionID'");
+				$nextSession = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE id = %d", $nextSessionID ) );
 
 				$session = $nextSession;
 
@@ -1075,7 +1615,7 @@ return $bodyCode;
 			{
 				//next room
 				$response['nextRoomID'] = $nextRoomID;
-				$nextRm = $wpdb->get_row("SELECT * FROM `$table_match` WHERE id = '$nextRoomID'");				
+				$nextRm = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_match` WHERE id = %d", $nextRoomID ) );				
 				if (!$nextRm) $response['warning'] = 'Match room failed!';
 				
 				//update match room
@@ -1087,6 +1627,7 @@ return $bodyCode;
 				'ID'=> intval($nextSessionID),
 				'name'=>$userName,
 				'sessionID'=> intval($nextSessionID),
+				'sessionKey'=> self::h5v_app_session_key( $nextSession ),
 				'loggedIn'=> true,
 				'balance' => 0,
 				'cost' => 0,
@@ -1094,7 +1635,7 @@ return $bodyCode;
 				];
 
 				//move to next room
-				$response['room'] = self::appRoom($nextRm, $nextSession, $options, 1, " \n 🎲" . __('You requested a new match.', 'ppv-live-webcams'));
+				$response['room'] = self::appRoom($nextRm, $nextSession, $options, 1, " \n 🎲" . __('You requested a new match.', 'webcam-2way-videochat'));
 
 				$rm = $nextRm;
 				$changedRoom = 1;
@@ -1108,8 +1649,8 @@ return $bodyCode;
 			if (!$roomName) self::appFail('No room for recording.');
 			if (strstr($filename,".php")) self::appFail('Bad uploader!');
 
-			$mode = sanitize_file_name( $_POST['mode'] );
-			$scenario = sanitize_file_name( $_POST['scenario'] );
+			$mode = isset( $_POST['mode'] ) ? sanitize_file_name( wp_unslash( $_POST['mode'] ) ) : '';
+			$scenario = isset( $_POST['scenario'] ) ? sanitize_file_name( wp_unslash( $_POST['scenario'] ) ) : '';
 			//
 			if (!$privateUID)  $privateUID = 0; //public room
 
@@ -1121,10 +1662,10 @@ return $bodyCode;
 			}
 
 			$destination = sanitize_text_field( $options['uploadsPath'] );
-			if (!file_exists($destination)) mkdir($destination);
+			if (!file_exists($destination)) wp_mkdir_p($destination);
 
 			$destination .= '/'. sanitize_file_name( $roomName );
-			if (!file_exists($destination)) mkdir($destination);
+			if (!file_exists($destination)) wp_mkdir_p($destination);
 
 			//
 			$response['_FILES'] = $_FILES;
@@ -1138,7 +1679,7 @@ return $bodyCode;
 			if ($_FILES) if (is_array($_FILES))
 					foreach ($_FILES as $ix => $file)
 					{
-						$filename = sanitize_file_name($file['name']);
+						$filename = sanitize_file_name( $file['name'] );
 
 						$ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
 						$response['uploadRecLastExt'] = $ext;
@@ -1184,15 +1725,26 @@ return $bodyCode;
 				if ($mode == 'video') $meta['video']= $url;
 				else $meta['audio']= $url;
 
-				$metaS = esc_sql(serialize($meta));
+					$metaS = serialize($meta);
 
-				//msg type: 2 web, 1 flash, 3 own notification
-				$sql="INSERT INTO `$table_chatlog` ( `username`, `room`, `room_id`, `message`, `mdate`, `type`, `user_id`, `meta`, `private_uid`) VALUES ('$messageUser', '$roomName', '$roomID', '$messageText', $ztime, '2', '$userID', '$metaS', '$privateUID')";
-				$wpdb->query($sql);
+					//msg type: 2 web, 1 flash, 3 own notification
+					$wpdb->insert(
+						$table_chatlog,
+						array(
+							'username'    => $messageUser,
+							'room'        => $roomName,
+							'room_id'     => $roomID,
+							'message'     => $messageText,
+							'mdate'       => $ztime,
+							'type'        => 2,
+							'user_id'     => $userID,
+							'meta'        => $metaS,
+							'private_uid' => $privateUID,
+						),
+						array( '%s', '%s', '%d', '%s', '%d', '%d', '%d', '%s', '%d' )
+					);
 
-				$response['sql'] = $sql;
-
-				$response['insertID'] =  $wpdb->insert_id;
+					$response['insertID'] =  $wpdb->insert_id;
 
 				//also update chat log file
 				if ($roomName) if ($messageText)
@@ -1200,14 +1752,12 @@ return $bodyCode;
 
 						$messageText = strip_tags($messageText,'<p><a><img><font><b><i><u>');
 
-						$messageText = date("F j, Y, g:i a", $ztime) . " <b>$userName</b>: $messageText <audio controls src='$url'></audio>";
+						$messageText = wp_date("F j, Y, g:i a", $ztime) . " <b>$userName</b>: $messageText <audio controls src='$url'></audio>";
 
 
-						$day=date("y-M-j",time());
+						$day=wp_date("y-M-j",time());
 
-						$dfile = fopen($destination . "/Log$day.html","a");
-						fputs($dfile,$messageText."<BR>");
-						fclose($dfile);
+						self::append_log_line($destination . "/Log$day.html", $messageText."<BR>");
 					}
 			}
 
@@ -1215,8 +1765,8 @@ return $bodyCode;
 
 		case 'options':
 
-			$name = sanitize_file_name($_POST['name']);
-			$value = sanitize_file_name($_POST['value']);
+			$name = isset( $_POST['name'] ) ? sanitize_file_name( wp_unslash( $_POST['name'] ) ) : '';
+			$value = isset( $_POST['value'] ) ? sanitize_file_name( wp_unslash( $_POST['value'] ) ) : '';
 
 			if (!in_array($name, ['requests_disable', 'room_private', 'calls_only', 'group_disabled', 'room_slots', 'room_conference', 'conference_auto', 'room_audio', 'room_text','vw_presentationMode', 'h5v_audio', 'h5v_sfx', 'h5v_dark', 'h5v_reveal', 'h5v_reveal_warmup', 'party', 'party_reserved', 'stream_record', 'stream_record_all', 'stream_record_private'])) self::appFail('Preference not supported!');
 
@@ -1227,7 +1777,7 @@ return $bodyCode;
 
 			if (!$session->broadcaster && !$userOption)
 			{
-				$response['warning'] = __('Only room owner can edit room options.', 'vw2wvc') ;
+				$response['warning'] = __('Only room owner can edit room options.', 'webcam-2way-videochat') ;
 				break;
 			}
 
@@ -1251,9 +1801,9 @@ return $bodyCode;
 
 			break;
 
-		case 'update':
-			//something changed - let everybody know (later implementation - selective updates, triggers)
-			$update = sanitize_file_name($_POST['update']);
+			case 'update':
+				//something changed - let everybody know (later implementation - selective updates, triggers)
+				$update = isset( $_POST['update'] ) ? sanitize_file_name( wp_unslash( $_POST['update'] ) ) : '';
 			// update_post_meta($postID, 'updated_' . $update, time());
 			$needUpdate[$update] = 1;
 
@@ -1262,9 +1812,10 @@ return $bodyCode;
 		case 'media':
 			//notify user media (streaming) updates
 
-			$connected = ($_POST['connected'] == 'true'?true:false);
+			$connected = ( isset( $_POST['connected'] ) && 'true' === sanitize_text_field( wp_unslash( $_POST['connected'] ) ) );
 
-			if ($session->meta) $userMeta = unserialize($session->meta);
+			$userMeta = array();
+		if ($session->meta) $userMeta = unserialize( $session->meta, array( 'allowed_classes' => false ) );
 			if (!is_array($userMeta)) $userMeta = array();
 
 			//if ($options['debugMode']) $userMeta['updateMediaMeta'] = $session->meta;
@@ -1273,45 +1824,59 @@ return $bodyCode;
 			$userMeta['connectedUpdate'] = time();
 
 			//also update external broadcast info on web media publishing
-			$webStatusInterval = $options['webStatusInterval'];
+			$webStatusInterval = $options['webStatusInterval'] ?? 60;
 			if ($webStatusInterval < 10) $webStatusInterval = 60;
 
 			if (array_key_exists('externalUpdate', $userMeta))
 				if ($userMeta['externalUpdate'] < time() - $webStatusInterval) $userMeta['external'] = false;
 
-				$userMetaS = esc_sql(serialize($userMeta));
+				$userMetaS = serialize($userMeta);
 
-			$sql = "UPDATE `$table_sessions` set meta='$userMetaS' WHERE id ='" . $session->id . "'";
-			$wpdb->query($sql);
-
-			$response['taskSQL'] = $sql;
+				$wpdb->update(
+					$table_sessions,
+					array( 'meta' => $userMetaS ),
+					array( 'id' => $session->id ),
+					array( '%s' ),
+					array( '%d' )
+				);
 		
 			break;
 
 	case 'message':
 
-			$message = isset( $_POST['message'] ) ? (array) $_POST['message'] : ''; //array
+				$message = isset( $_POST['message'] ) ? (array) map_deep( wp_unslash( $_POST['message'] ), 'sanitize_text_field' ) : array(); //array
 
-			$messageText = esc_sql(wp_encode_emoji(sanitize_textarea_field($message['text'])));
-			$messageUser = sanitize_text_field($message['userName']);
-			$messageUserAvatar = esc_url_raw($message['userAvatar']);
+			$messageText = wp_encode_emoji( sanitize_textarea_field( $message['text'] ?? '' ) );
+			$messageUser = sanitize_text_field( $message['userName'] ?? '' );
+			$messageUserAvatar = esc_url_raw( $message['userAvatar'] ?? '' );
 
 			$meta = array(
-				'notification'=>sanitize_text_field( $message['notification'] ),
+				'notification'=>sanitize_text_field( $message['notification'] ?? '' ),
 				'userAvatar' => $messageUserAvatar,
-				'mentionMessage' => intval($message['mentionMessage']),
-				'mentionUser'=> sanitize_text_field($message['mentionUser'])
+				'mentionMessage' => intval($message['mentionMessage'] ?? 0),
+				'mentionUser'=> sanitize_text_field($message['mentionUser'] ?? '')
 			);
 			
-			$metaS = esc_sql(serialize($meta));
+			$metaS = serialize($meta);
 
 			if (!$privateUID)  $privateUID = 0; //public room
 
 			//msg type: 2 web, 1 flash, 3 own notification
-			$sql="INSERT INTO `$table_chatlog` ( `username`, `room`, `room_id`, `message`, `mdate`, `type`, `user_id`, `meta`, `private_uid`) VALUES ('$messageUser', '$roomName', '$roomID', '$messageText', $ztime, '2', '$userID', '$metaS', '$privateUID')";
-			$wpdb->query($sql);
-
-			$response['sql'] = $sql;
+			$wpdb->insert(
+				$table_chatlog,
+				array(
+					'username'    => $messageUser,
+					'room'        => $roomName,
+					'room_id'     => $roomID,
+					'message'     => $messageText,
+					'mdate'       => $ztime,
+					'type'        => 2,
+					'user_id'     => $userID,
+					'meta'        => $metaS,
+					'private_uid' => $privateUID,
+				),
+				array( '%s', '%s', '%d', '%s', '%d', '%d', '%d', '%s', '%d' )
+			);
 
 			$response['insertID'] =  $wpdb->insert_id;
 
@@ -1321,7 +1886,7 @@ return $bodyCode;
 
 					$messageText = strip_tags($messageText,'<p><a><img><font><b><i><u>');
 
-					$messageText = date("F j, Y, g:i a", $ztime) . " <b>$userName</b>: $messageText";
+					$messageText = wp_date("F j, Y, g:i a", $ztime) . " <b>$userName</b>: $messageText";
 
 					//generate same private room folder for both users
 					if ($privateUID)
@@ -1331,23 +1896,21 @@ return $bodyCode;
 					}
 
 					$dir = sanitize_text_field( $options['uploadsPath'] );
-					if (!file_exists($dir)) mkdir($dir);
+					if (!file_exists($dir)) wp_mkdir_p($dir);
 
 					$dir.="/$roomName";
-					if (!file_exists($dir)) mkdir($dir);
+					if (!file_exists($dir)) wp_mkdir_p($dir);
 
 /*
 					if ($proom)
 					{
 						$dir.="/$proom";
-						if (!file_exists($dir)) mkdir($dir);
+							if (!file_exists($dir)) wp_mkdir_p($dir);
 					}
 */
-					$day=date("y-M-j",time());
+					$day=wp_date("y-M-j",time());
 
-					$dfile = fopen($dir."/Log$day.html","a");
-					fputs($dfile,$messageText."<BR>");
-					fclose($dfile);
+					self::append_log_line($dir."/Log$day.html", $messageText."<BR>");
 				}
 
 
@@ -1371,17 +1934,23 @@ return $bodyCode;
 			if (!array_key_exists('watch', $userMeta)) $watching = 0;
 			else if ($userMeta['watch'] != $rm->client) $watching = 0;
 			
-			$clientSession = $wpdb->get_row("SELECT * FROM $table_sessions WHERE status=0 AND id='". $rm->client ."'");
+			$clientSession = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE status = %d AND id = %d", 0, $rm->client ) );
 
 			if (!$watching && $clientSession)
 			{
 				$userMeta['watch'] = $rm->client;
 			
-				$userMetaS = esc_sql(serialize($userMeta));
+				$userMetaS = serialize($userMeta);
 	
 				//update session
-				$wpdb->query("UPDATE `$table_sessions` set meta='$userMetaS' WHERE id ='$sessionID'");
-				$session = $wpdb->get_row("SELECT * FROM $table_sessions WHERE id='$sessionID'");
+				$wpdb->update(
+					$table_sessions,
+					array( 'meta' => $userMetaS ),
+					array( 'id' => $sessionID ),
+					array( '%s' ),
+					array( '%d' )
+				);
+				$session = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE id = %d", $sessionID ) );
 
 				$response['room'] = self::appRoom($rm, $session, $options, $match, "\n 👤 Client Entered:" . $clientSession->username . ' #' . $clientSession->uid . '/' . $clientSession->id );
 			}	
@@ -1390,15 +1959,21 @@ return $bodyCode;
 		if ($match)
 		{
 			//watch available and not applied
-			if (!$userMeta['watchConfirm'] && $userMeta['watch'])
+			if (!( $userMeta['watchConfirm'] ?? false ) && ( $userMeta['watch'] ?? false ) )
 			{
 				$userMeta['watchConfirm'] = 1;
-				$userMetaS = esc_sql(serialize($userMeta));
+				$userMetaS = serialize($userMeta);
 				//update session
-				$wpdb->query("UPDATE `$table_sessions` set meta='$userMetaS' WHERE id ='$sessionID'");
-				$session = $wpdb->get_row("SELECT * FROM $table_sessions WHERE id='$sessionID'");
+				$wpdb->update(
+					$table_sessions,
+					array( 'meta' => $userMetaS ),
+					array( 'id' => $sessionID ),
+					array( '%s' ),
+					array( '%d' )
+				);
+				$session = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE id = %d", $sessionID ) );
 
-				$clientSession = $wpdb->get_row("SELECT * FROM $table_sessions WHERE id='". $userMeta['watch'] ."'");
+				$clientSession = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE id = %d", $userMeta['watch'] ) );
 				$response['room'] = self::appRoom($rm, $session, $options, $match, "\n 👤 User Matched: " . $clientSession->username . ' #' . $clientSession->id );
 			}
 		}
@@ -1407,8 +1982,8 @@ return $bodyCode;
 		$response['roomUpdate']['updated'] = $ztime;
 
 		//update time
-		$lastMessage = intval($_POST['lastMessage']);
-		$lastMessageID = intval($_POST['lastMessageID']);
+		$lastMessage = intval($_POST['lastMessage'] ?? 0 );
+		$lastMessageID = intval($_POST['lastMessageID'] ?? 0 );
 
 
 		//retrieve only messages since user came online / updated
@@ -1423,26 +1998,40 @@ return $bodyCode;
 
 		//clean old chat logs
 		$closeTime = time() - 900; //only keep for 15min
-		$sql="DELETE FROM `$table_chatlog` WHERE mdate < $closeTime";
-		$wpdb->query($sql);
+		$wpdb->query( $wpdb->prepare( "DELETE FROM `$table_chatlog` WHERE mdate < %d", $closeTime ) );
 
 
 		$items = array();
 
-		$cndNotification = "AND (type < 3 OR (type=3 AND user_id='$userID' AND username='$userName'))"; //chat message or own notification (type 3)
-
-
-		$cndPrivate = "AND private_uid = '0'";
-		if ($privateUID) $cndPrivate = "AND ( (private_uid = '$privateUID' AND user_id = '$userID') OR (private_uid ='$userID' AND user_id = '$privateUID') )"; //messages in private from each to other
-
-		$cndTime = "AND mdate >= $startTime AND mdate <= $ztime AND id > $lastMessageID";
-
-		$sql = "SELECT * FROM `$table_chatlog` WHERE room='$roomName' $cndNotification $cndPrivate $cndTime ORDER BY mdate DESC LIMIT 0,100"; //limit to last 100 messages, until processed date
-		$sql = "SELECT * FROM ($sql) items ORDER BY mdate ASC"; //but order ascendent
-
-		//$response['sqlM'] = $sql;
-
-		$sqlRows = $wpdb->get_results($sql);
+		if ($privateUID) {
+			$sqlRows = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT * FROM (SELECT * FROM `$table_chatlog` WHERE room = %s AND (type < 3 OR (type=3 AND user_id = %d AND username = %s)) AND ( (private_uid = %d AND user_id = %d) OR (private_uid = %d AND user_id = %d) ) AND mdate >= %d AND mdate <= %d AND id > %d ORDER BY mdate DESC LIMIT 0,100) items ORDER BY mdate ASC",
+					$roomName,
+					$userID,
+					$userName,
+					$privateUID,
+					$userID,
+					$userID,
+					$privateUID,
+					$startTime,
+					$ztime,
+					$lastMessageID
+				)
+			);
+		} else {
+			$sqlRows = $wpdb->get_results(
+				$wpdb->prepare(
+					"SELECT * FROM (SELECT * FROM `$table_chatlog` WHERE room = %s AND (type < 3 OR (type=3 AND user_id = %d AND username = %s)) AND private_uid = 0 AND mdate >= %d AND mdate <= %d AND id > %d ORDER BY mdate DESC LIMIT 0,100) items ORDER BY mdate ASC",
+					$roomName,
+					$userID,
+					$userName,
+					$startTime,
+					$ztime,
+					$lastMessageID
+				)
+			);
+		}
 
 		$idMax = 0;
 		if ($wpdb->num_rows>0) foreach ($sqlRows as $sqlRow)
@@ -1473,7 +2062,7 @@ return $bodyCode;
 				//meta
 				if ($sqlRow->meta)
 				{
-					$meta = unserialize($sqlRow->meta);
+					$meta = unserialize( $sqlRow->meta, array( 'allowed_classes' => false ) );
 					foreach ($meta as $key=>$value) $item[$key] = $value;
 
 					$item['notification'] =  ($meta['notification'] == 'true'?true:false);
@@ -1492,11 +2081,255 @@ return $bodyCode;
 
 		///update message
 	
-		echo json_encode($response);
-		die();
+			echo wp_json_encode($response);
+			die();
 
+			// phpcs:enable WordPress.Security.NonceVerification.Missing,WordPress.Security.NonceVerification.Recommended
+			}
 
+		static function countryOptions()
+		{
+			return array(
+				"AF" => "Afghanistan",
+				"AL" => "Albania",
+				"DZ" => "Algeria",
+				"AS" => "American Samoa",
+				"AD" => "Andorra",
+				"AO" => "Angola",
+				"AI" => "Anguilla",
+				"AQ" => "Antarctica",
+				"AG" => "Antigua and Barbuda",
+				"AR" => "Argentina",
+				"AM" => "Armenia",
+				"AW" => "Aruba",
+				"AU" => "Australia",
+				"AT" => "Austria",
+				"AZ" => "Azerbaijan",
+				"BS" => "Bahamas",
+				"BH" => "Bahrain",
+				"BD" => "Bangladesh",
+				"BB" => "Barbados",
+				"BY" => "Belarus",
+				"BE" => "Belgium",
+				"BZ" => "Belize",
+				"BJ" => "Benin",
+				"BM" => "Bermuda",
+				"BT" => "Bhutan",
+				"BO" => "Bolivia",
+				"BA" => "Bosnia and Herzegovina",
+				"BW" => "Botswana",
+				"BV" => "Bouvet Island",
+				"BR" => "Brazil",
+				"IO" => "British Indian Ocean Territory",
+				"BN" => "Brunei Darussalam",
+				"BG" => "Bulgaria",
+				"BF" => "Burkina Faso",
+				"BI" => "Burundi",
+				"KH" => "Cambodia",
+				"CM" => "Cameroon",
+				"CA" => "Canada",
+				"CV" => "Cape Verde",
+				"KY" => "Cayman Islands",
+				"CF" => "Central African Republic",
+				"TD" => "Chad",
+				"CL" => "Chile",
+				"CN" => "China",
+				"CX" => "Christmas Island",
+				"CC" => "Cocos (Keeling) Islands",
+				"CO" => "Colombia",
+				"KM" => "Comoros",
+				"CG" => "Congo",
+				"CD" => "Congo, the Democratic Republic of the",
+				"CK" => "Cook Islands",
+				"CR" => "Costa Rica",
+				"CI" => "Cote D'Ivoire",
+				"HR" => "Croatia",
+				"CU" => "Cuba",
+				"CY" => "Cyprus",
+				"CZ" => "Czech Republic",
+				"DK" => "Denmark",
+				"DJ" => "Djibouti",
+				"DM" => "Dominica",
+				"DO" => "Dominican Republic",
+				"EC" => "Ecuador",
+				"EG" => "Egypt",
+				"SV" => "El Salvador",
+				"GQ" => "Equatorial Guinea",
+				"ER" => "Eritrea",
+				"EE" => "Estonia",
+				"ET" => "Ethiopia",
+				"FK" => "Falkland Islands (Malvinas)",
+				"FO" => "Faroe Islands",
+				"FJ" => "Fiji",
+				"FI" => "Finland",
+				"FR" => "France",
+				"GF" => "French Guiana",
+				"PF" => "French Polynesia",
+				"TF" => "French Southern Territories",
+				"GA" => "Gabon",
+				"GM" => "Gambia",
+				"GE" => "Georgia",
+				"DE" => "Germany",
+				"GH" => "Ghana",
+				"GI" => "Gibraltar",
+				"GR" => "Greece",
+				"GL" => "Greenland",
+				"GD" => "Grenada",
+				"GP" => "Guadeloupe",
+				"GU" => "Guam",
+				"GT" => "Guatemala",
+				"GN" => "Guinea",
+				"GW" => "Guinea-Bissau",
+				"GY" => "Guyana",
+				"HT" => "Haiti",
+				"HM" => "Heard Island and Mcdonald Islands",
+				"VA" => "Holy See (Vatican City State)",
+				"HN" => "Honduras",
+				"HK" => "Hong Kong",
+				"HU" => "Hungary",
+				"IS" => "Iceland",
+				"IN" => "India",
+				"ID" => "Indonesia",
+				"IR" => "Iran, Islamic Republic of",
+				"IQ" => "Iraq",
+				"IE" => "Ireland",
+				"IL" => "Israel",
+				"IT" => "Italy",
+				"JM" => "Jamaica",
+				"JP" => "Japan",
+				"JO" => "Jordan",
+				"KZ" => "Kazakhstan",
+				"KE" => "Kenya",
+				"KI" => "Kiribati",
+				"KP" => "Korea, Democratic People's Republic of",
+				"KR" => "Korea, Republic of",
+				"KW" => "Kuwait",
+				"KG" => "Kyrgyzstan",
+				"LA" => "Lao People's Democratic Republic",
+				"LV" => "Latvia",
+				"LB" => "Lebanon",
+				"LS" => "Lesotho",
+				"LR" => "Liberia",
+				"LY" => "Libyan Arab Jamahiriya",
+				"LI" => "Liechtenstein",
+				"LT" => "Lithuania",
+				"LU" => "Luxembourg",
+				"MO" => "Macao",
+				"MK" => "Macedonia, the Former Yugoslav Republic of",
+				"MG" => "Madagascar",
+				"MW" => "Malawi",
+				"MY" => "Malaysia",
+				"MV" => "Maldives",
+				"ML" => "Mali",
+				"MT" => "Malta",
+				"MH" => "Marshall Islands",
+				"MQ" => "Martinique",
+				"MR" => "Mauritania",
+				"MU" => "Mauritius",
+				"YT" => "Mayotte",
+				"MX" => "Mexico",
+				"FM" => "Micronesia, Federated States of",
+				"MD" => "Moldova, Republic of",
+				"MC" => "Monaco",
+				"MN" => "Mongolia",
+				"MS" => "Montserrat",
+				"MA" => "Morocco",
+				"MZ" => "Mozambique",
+				"MM" => "Myanmar",
+				"NA" => "Namibia",
+				"NR" => "Nauru",
+				"NP" => "Nepal",
+				"NL" => "Netherlands",
+				"AN" => "Netherlands Antilles",
+				"NC" => "New Caledonia",
+				"NZ" => "New Zealand",
+				"NI" => "Nicaragua",
+				"NE" => "Niger",
+				"NG" => "Nigeria",
+				"NU" => "Niue",
+				"NF" => "Norfolk Island",
+				"MP" => "Northern Mariana Islands",
+				"NO" => "Norway",
+				"OM" => "Oman",
+				"PK" => "Pakistan",
+				"PW" => "Palau",
+				"PS" => "Palestinian Territory, Occupied",
+				"PA" => "Panama",
+				"PG" => "Papua New Guinea",
+				"PY" => "Paraguay",
+				"PE" => "Peru",
+				"PH" => "Philippines",
+				"PN" => "Pitcairn",
+				"PL" => "Poland",
+				"PT" => "Portugal",
+				"PR" => "Puerto Rico",
+				"QA" => "Qatar",
+				"RE" => "Reunion",
+				"RO" => "Romania",
+				"RU" => "Russian Federation",
+				"RW" => "Rwanda",
+				"SH" => "Saint Helena",
+				"KN" => "Saint Kitts and Nevis",
+				"LC" => "Saint Lucia",
+				"PM" => "Saint Pierre and Miquelon",
+				"VC" => "Saint Vincent and the Grenadines",
+				"WS" => "Samoa",
+				"SM" => "San Marino",
+				"ST" => "Sao Tome and Principe",
+				"SA" => "Saudi Arabia",
+				"SN" => "Senegal",
+				"CS" => "Serbia and Montenegro",
+				"SC" => "Seychelles",
+				"SL" => "Sierra Leone",
+				"SG" => "Singapore",
+				"SK" => "Slovakia",
+				"SI" => "Slovenia",
+				"SB" => "Solomon Islands",
+				"SO" => "Somalia",
+				"ZA" => "South Africa",
+				"GS" => "South Georgia and the South Sandwich Islands",
+				"ES" => "Spain",
+				"LK" => "Sri Lanka",
+				"SD" => "Sudan",
+				"SR" => "Suriname",
+				"SJ" => "Svalbard and Jan Mayen",
+				"SZ" => "Swaziland",
+				"SE" => "Sweden",
+				"CH" => "Switzerland",
+				"SY" => "Syrian Arab Republic",
+				"TW" => "Taiwan, Province of China",
+				"TJ" => "Tajikistan",
+				"TZ" => "Tanzania, United Republic of",
+				"TH" => "Thailand",
+				"TL" => "Timor-Leste",
+				"TG" => "Togo",
+				"TK" => "Tokelau",
+				"TO" => "Tonga",
+				"TT" => "Trinidad and Tobago",
+				"TN" => "Tunisia",
+				"TR" => "Turkey",
+				"TM" => "Turkmenistan",
+				"TC" => "Turks and Caicos Islands",
+				"TV" => "Tuvalu",
+				"UG" => "Uganda",
+				"UA" => "Ukraine",
+				"AE" => "United Arab Emirates",
+				"GB" => "United Kingdom",
+				"US" => "United States",
+				"UM" => "United States Minor Outlying Islands",
+				"UY" => "Uruguay",
+				"UZ" => "Uzbekistan",
+				"VU" => "Vanuatu",
+				"VE" => "Venezuela",
+				"VN" => "Viet Nam",
+				"VG" => "Virgin Islands, British",
+				"VI" => "Virgin Islands, U.s.",
+				"WF" => "Wallis and Futuna",
+				"EH" => "Western Sahara",
+				"YE" => "Yemen",
+				"ZM" => "Zambia",
+				"ZW" => "Zimbabwe"
+				);
 		}
-
 
 	}
