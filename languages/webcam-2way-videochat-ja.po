@@ -1,0 +1,1475 @@
+# Translation of webcam-2way-videochat in Japanese
+# This file is distributed under the same license as the webcam-2way-videochat package.
+msgid ""
+msgstr ""
+"Project-Id-Version: webcam-2way-videochat\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/webcam-2way-videochat\n"
+"POT-Creation-Date: 2026-10-25T20:42:06+00:00\n"
+"PO-Revision-Date: 2026-10-25 00:00+0000\n"
+"Last-Translator: VideoWhisper.com <support@videowhisper.com>\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Domain: webcam-2way-videochat\n"
+
+#. Plugin Name of the plugin
+#: webcam-2way-videochat.php:3
+msgid "2Way VideoCalls and Random Chat - HTML5 Webcam Videochat"
+msgstr "2Way VideoCalls and Random Chat - HTML5 Webcam Videochat"
+
+#. Plugin URI of the plugin
+#: webcam-2way-videochat.php:4
+msgid "https://videowhisper.com/?p=WordPress-Webcam-2Way-VideoChat"
+msgstr "https://videowhisper.com/?p=WordPress-Webcam-2Way-VideoChat"
+
+#. Description of the plugin
+#: webcam-2way-videochat.php:5
+msgid "<strong>2Way VideoCalls and Random Chat - HTML5 Webcam Videochat</strong> provides instant web based 1 on 1 private video call rooms using HTML5 Videochat.  <a href='https://videowhisper.com/tickets_submit.php?topic=2Way+VideoCalls+Plugin'>Contact Support</a> | <a href='admin.php?page=videocalls&tab=setup'>Setup</a>"
+msgstr "<strong>2Way VideoCalls and Random Chat - HTML5 Webcam Videochat</strong> は、HTML5 ビデオチャットを使って、Webベースの1対1のプライベートビデオ通話ルームをすぐに用意できます。  <a href='https://videowhisper.com/tickets_submit.php?topic=2Way+VideoCalls+Plugin'>サポートに問い合わせる</a> | <a href='admin.php?page=videocalls&tab=setup'>セットアップ</a>"
+
+#. Author of the plugin
+#: webcam-2way-videochat.php:9
+msgid "VideoWhisper.com"
+msgstr "VideoWhisper.com"
+
+#. Author URI of the plugin
+#: webcam-2way-videochat.php:10
+msgid "https://videowhisper.com/"
+msgstr "https://videowhisper.com/"
+
+#: inc/h5videochat.php:202
+#: inc/webcamapp.php:271
+msgid "I am"
+msgstr "あなたは"
+
+#: inc/h5videochat.php:206
+#: inc/webcamapp.php:282
+msgid "From"
+msgstr "出身地"
+
+#: inc/h5videochat.php:209
+#: inc/h5videochat.php:226
+msgid "Select Country"
+msgstr "国を選択"
+
+#: inc/h5videochat.php:214
+#: inc/webcamapp.php:277
+msgid "Looking for"
+msgstr "探している相手"
+
+#: inc/h5videochat.php:217
+msgid "Select Gender"
+msgstr "性別を選択"
+
+#: inc/h5videochat.php:219
+msgid "Any"
+msgstr "指定なし"
+
+#: inc/h5videochat.php:223
+#: inc/webcamapp.php:288
+msgid "In"
+msgstr "場所"
+
+#: inc/h5videochat.php:228
+msgid "Any Country"
+msgstr "すべての国"
+
+#: inc/h5videochat.php:273
+msgid "Invalid nonce."
+msgstr "nonce が無効です。"
+
+#: inc/h5videochat.php:298
+msgid "Invalid filter!"
+msgstr "フィルターが無効です。"
+
+#: inc/h5videochat.php:300
+msgid "Missing parameters!"
+msgstr "パラメーターが不足しています。"
+
+#: inc/h5videochat.php:392
+msgid "Restricted to registered users, from backend settings!"
+msgstr "バックエンドの設定により、登録ユーザーのみに制限されています。"
+
+#: inc/h5videochat.php:397
+msgid "You are not in the allowed users list!"
+msgstr "あなたは許可ユーザーリストに含まれていません。"
+
+#: inc/h5videochat.php:398
+#: webcam-2way-videochat.php:991
+#: webcam-2way-videochat.php:1290
+msgid "Please login first or register an account if you do not have one!"
+msgstr "先にログインしてください。アカウントをお持ちでない場合は登録してください。"
+
+#: inc/h5videochat.php:476
+#: webcam-2way-videochat.php:631
+msgid "Unable to create a secure application session. Please reload the page."
+msgstr "セキュアなアプリケーションセッションを作成できません。ページを再読み込みしてください。"
+
+#. translators: 1: URL of HTML5 Videochat page, 2: URL of VideoWhisper website
+#: inc/h5videochat.php:504
+#: webcam-2way-videochat.php:655
+#, php-format
+msgid "You need to enable JavaScript to run this app. For more details see <a href=\"%1$s\">HTML5 Videochat</a> or <a href=\"%2$s\">contact HTML5 videochat developers</a>."
+msgstr "このアプリを実行するには JavaScript を有効にする必要があります。詳細は <a href=\"%1$s\">HTML5 ビデオチャット</a>をご覧になるか、<a href=\"%2$s\">HTML5 ビデオチャットの開発者に連絡</a>してください。"
+
+#: inc/h5videochat.php:533
+#: webcam-2way-videochat.php:626
+msgid "Warning: Possible duplicate JS files in application folder! Only latest versions should be deployed."
+msgstr "警告: アプリケーションフォルダー内に重複した可能性のある JS ファイルがあります。最新バージョンのみを配置してください。"
+
+#: inc/h5videochat.php:536
+msgid "Select filters for next match."
+msgstr "次のマッチングの条件を選択してください。"
+
+#. translators: %s: Error details.
+#: inc/h5videochat.php:543
+#, php-format
+msgid "Error: %s"
+msgstr "エラー: %s"
+
+#: inc/h5videochat.php:585
+#: inc/h5videochat.php:601
+msgid "Error, session not found."
+msgstr "エラー: セッションが見つかりません。"
+
+#: inc/h5videochat.php:726
+msgid "Send"
+msgstr "送信"
+
+#: inc/h5videochat.php:727
+msgid "Type your message"
+msgstr "メッセージを入力"
+
+#: inc/h5videochat.php:729
+msgid "Chat"
+msgstr "チャット"
+
+#: inc/h5videochat.php:730
+msgid "Camera"
+msgstr "カメラ"
+
+#: inc/h5videochat.php:731
+msgid "Users"
+msgstr "ユーザー"
+
+#: inc/h5videochat.php:732
+msgid "Options"
+msgstr "オプション"
+
+#: inc/h5videochat.php:733
+msgid "Files"
+msgstr "ファイル"
+
+#: inc/h5videochat.php:734
+msgid "Presentation"
+msgstr "プレゼンテーション"
+
+#: inc/h5videochat.php:736
+msgid "Tap for Sound"
+msgstr "タップして音声をオン"
+
+#: inc/h5videochat.php:737
+msgid "Enable Audio"
+msgstr "音声を有効化"
+
+#: inc/h5videochat.php:738
+msgid "Mute"
+msgstr "ミュート"
+
+#: inc/h5videochat.php:739
+msgid "Reload"
+msgstr "再読み込み"
+
+#: inc/h5videochat.php:741
+msgid "Packet Loss: Download Connection Issue"
+msgstr "パケットロス: ダウンロード接続の問題"
+
+#: inc/h5videochat.php:742
+msgid "Packet Loss: Upload Connection Issue"
+msgstr "パケットロス: アップロード接続の問題"
+
+#: inc/h5videochat.php:744
+msgid "Broadcast"
+msgstr "配信"
+
+#: inc/h5videochat.php:745
+msgid "Stop Broadcast"
+msgstr "配信を停止"
+
+#: inc/h5videochat.php:746
+msgid "Make a selection to start!"
+msgstr "選択して開始してください。"
+
+#: inc/h5videochat.php:748
+msgid "Gift"
+msgstr "ギフト"
+
+#: inc/h5videochat.php:749
+msgid "Gifts"
+msgstr "ギフト"
+
+#: inc/h5videochat.php:751
+msgid "Lights On"
+msgstr "ライトモード"
+
+#: inc/h5videochat.php:752
+msgid "Dark Mode"
+msgstr "ダークモード"
+
+#: inc/h5videochat.php:753
+msgid "Enter Fullscreen"
+msgstr "全画面表示にする"
+
+#: inc/h5videochat.php:754
+msgid "Exit Fullscreen"
+msgstr "全画面表示を終了"
+
+#: inc/h5videochat.php:756
+msgid "Site Menu"
+msgstr "サイトメニュー"
+
+#: inc/h5videochat.php:758
+msgid "Next"
+msgstr "次へ"
+
+#: inc/h5videochat.php:759
+msgid "Next: Random Videochat Room"
+msgstr "次へ: ランダムビデオチャットルーム"
+
+#: inc/h5videochat.php:761
+msgid "Profile"
+msgstr "プロフィール"
+
+#: inc/h5videochat.php:762
+msgid "Show"
+msgstr "ショー"
+
+#: inc/h5videochat.php:764
+msgid "Private Call"
+msgstr "プライベート通話"
+
+#: inc/h5videochat.php:765
+#: inc/h5videochat.php:981
+msgid "Exit"
+msgstr "退出"
+
+#. translators: 1: Booth name, 2: Username.
+#: inc/h5videochat.php:908
+#, php-format
+msgid "Welcome to private booth \"%1$s\", %2$s!"
+msgstr "プライベートブース「%1$s」へようこそ、%2$sさん。"
+
+#: inc/h5videochat.php:909
+msgid "You are room owner."
+msgstr "あなたはルームの所有者です。"
+
+#. translators: %s: Chat type, e.g. Audio chat.
+#. translators: %s: Chat type, e.g. Text chat.
+#: inc/h5videochat.php:912
+#: inc/h5videochat.php:915
+#, php-format
+msgid "Chat Type: %s"
+msgstr "チャットの種類: %s"
+
+#. translators: %s: Chat type, e.g. Audio chat.
+#: inc/h5videochat.php:912
+msgid "Audio chat"
+msgstr "音声チャット"
+
+#. translators: %s: Chat type, e.g. Text chat.
+#: inc/h5videochat.php:915
+msgid "Text chat"
+msgstr "テキストチャット"
+
+#. translators: 1: Match booth ID, 2: First session ID, 3: Second session ID, 4: Username, 5: Session ID.
+#: inc/h5videochat.php:923
+#, php-format
+msgid "Welcome to this random match booth %1$d:%2$d-%3$d, %4$s #%5$d!"
+msgstr "このランダムマッチングブース %1$d:%2$d-%3$d へようこそ、%4$s (#%5$d) さん。"
+
+#. translators: 1: Own gender, 2: Own country, 3: Gender looked for (or "any user"), 4: Country looked for (or "any location").
+#: inc/h5videochat.php:930
+#, php-format
+msgid "Matchmaking: You are %1$s from %2$s looking for %3$s from %4$s."
+msgstr "マッチング: あなたは %2$s 出身の %1$s で、%4$s の %3$s を探しています。"
+
+#. translators: 1: Own gender, 2: Own country, 3: Gender looked for (or "any user"), 4: Country looked for (or "any location").
+#: inc/h5videochat.php:930
+msgid "any user"
+msgstr "指定なし"
+
+#. translators: 1: Own gender, 2: Own country, 3: Gender looked for (or "any user"), 4: Country looked for (or "any location").
+#: inc/h5videochat.php:930
+msgid "any location"
+msgstr "指定なし"
+
+#: inc/h5videochat.php:933
+msgid "⏳ No waiting user was found. You are waiting for a new user to enter."
+msgstr "⏳ 待機中のユーザーが見つかりませんでした。新しいユーザーが入室するまでお待ちください。"
+
+#: inc/h5videochat.php:987
+msgid "Use Next button to find a different match."
+msgstr "別の相手を探すには「次へ」ボタンを使用してください。"
+
+#: inc/h5videochat.php:1111
+msgid "Request Failed"
+msgstr "リクエストに失敗しました"
+
+#: inc/h5videochat.php:1163
+msgid "Could not move uploaded file."
+msgstr "アップロードされたファイルを移動できませんでした。"
+
+#: inc/h5videochat.php:1231
+#: inc/h5videochat.php:1239
+#: inc/h5videochat.php:1246
+#: inc/h5videochat.php:1266
+msgid "Invalid session. Reload the page and try again."
+msgstr "セッションが無効です。ページを再読み込みして、もう一度お試しください。"
+
+#: inc/h5videochat.php:1524
+#: inc/h5videochat.php:1639
+msgid "Match room failed!"
+msgstr "ルームのマッチングに失敗しました。"
+
+#. translators: 1: ID of the user that left, 2: Match booth ID, 3: First session ID, 4: Second session ID.
+#: inc/h5videochat.php:1527
+#, php-format
+msgid "User #%1$d left: Moving to a new match booth #%2$d:%3$d-%4$d"
+msgstr "ユーザー #%1$d が退出しました。新しいマッチングブース #%2$d:%3$d-%4$d に移動します"
+
+#. translators: %s: Error details.
+#: inc/h5videochat.php:1558
+#: inc/h5videochat.php:1665
+#, php-format
+msgid "Next match error: %s"
+msgstr "次のマッチングでエラー: %s"
+
+#: inc/h5videochat.php:1658
+msgid "You requested a new match."
+msgstr "新しいマッチングをリクエストしました。"
+
+#: inc/h5videochat.php:1671
+msgid "No room for recording."
+msgstr "録画用のルームがありません。"
+
+#: inc/h5videochat.php:1672
+msgid "Bad uploader!"
+msgstr "アップローダーが不正です。"
+
+#. translators: %s: File name and error details.
+#: inc/h5videochat.php:1719
+#, php-format
+msgid "Error uploading %s"
+msgstr "%s のアップロード中にエラーが発生しました"
+
+#: inc/h5videochat.php:1730
+msgid "Recording upload failed: file missing!"
+msgstr "録画のアップロードに失敗しました: ファイルが見つかりません。"
+
+#: inc/h5videochat.php:1804
+msgid "Only room owner can edit room options."
+msgstr "ルームの設定を編集できるのはルームの所有者のみです。"
+
+#: inc/h5videochat.php:1817
+msgid "Not implemented."
+msgstr "未実装です。"
+
+#. translators: %s: Task name.
+#: inc/h5videochat.php:1947
+#, php-format
+msgid "Not implemented in this integration: %s"
+msgstr "この連携では未実装です: %s"
+
+#: inc/options.php:45
+msgid "Add Plugins"
+msgstr "プラグインを追加"
+
+#: inc/options.php:53
+#: inc/webcamapp.php:689
+msgid "Contact"
+msgstr "お問い合わせ"
+
+#: inc/options.php:71
+#: inc/options.php:144
+#: inc/options.php:153
+msgid "Settings"
+msgstr "設定"
+
+#: inc/options.php:79
+msgid "Streaming Hosting"
+msgstr "ストリーミングホスティング"
+
+#: inc/options.php:86
+msgid "Turnkey Plans"
+msgstr "ターンキープラン"
+
+#: inc/options.php:120
+#: inc/options.php:170
+msgid "Video Calls"
+msgstr "ビデオ通話"
+
+#: inc/options.php:132
+#: inc/options.php:171
+msgid "Random Videochat"
+msgstr "ランダムビデオチャット"
+
+#: inc/options.php:144
+msgid "Settings for Live Webcams"
+msgstr "ライブWebカメラの設定"
+
+#: inc/options.php:675
+msgid "Invalid nonce!"
+msgstr "nonce が無効です。"
+
+#: inc/options.php:1108
+#: inc/requirements.php:31
+msgid "Setup Pages"
+msgstr "ページをセットアップ"
+
+#: inc/options.php:1117
+msgid "Update Pages"
+msgstr "ページを更新"
+
+#: inc/options.php:1264
+#: inc/requirements.php:165
+msgid "Setup Overview"
+msgstr "セットアップ概要"
+
+#: inc/options.php:1274
+msgid "Setup Checkpoints"
+msgstr "セットアップのチェックポイント"
+
+#: inc/options.php:1490
+msgid "Room Setup & Access"
+msgstr "ルームのセットアップとアクセス"
+
+#: inc/options.php:1491
+msgid "Who can create rooms"
+msgstr "ルームを作成できるユーザー"
+
+#: inc/options.php:1493
+#: inc/options.php:1519
+msgid "All Members"
+msgstr "すべてのメンバー"
+
+#: inc/options.php:1494
+#: inc/options.php:1520
+msgid "Members in List"
+msgstr "リスト内のメンバー"
+
+#: inc/options.php:1496
+msgid "Members in List: allowed to broadcast video (comma separated user names, roles, emails, IDs)"
+msgstr "リスト内のメンバー: 動画の配信を許可 (ユーザー名、権限グループ、メールアドレス、ID をカンマ区切りで入力)"
+
+#: inc/options.php:1502
+msgid "Disabled"
+msgstr "無効"
+
+#: inc/options.php:1503
+msgid "On Registration"
+msgstr "登録時"
+
+#: inc/options.php:1504
+msgid "On Login"
+msgstr "ログイン時"
+
+#: inc/options.php:1505
+msgid "On Management Page"
+msgstr "管理ページ"
+
+#: inc/options.php:1506
+msgid "Always"
+msgstr "常に"
+
+#: inc/options.php:1515
+msgid "Participants"
+msgstr "参加者"
+
+#: inc/options.php:1516
+msgid "Who can enter videochat"
+msgstr "ビデオチャットに入室できるユーザー"
+
+#: inc/options.php:1518
+msgid "Anybody"
+msgstr "誰でも"
+
+#: inc/options.php:1522
+msgid "Members in List: Allowed to participate (comma separated user names, roles, emails, IDs)"
+msgstr "リスト内のメンバー: 参加を許可 (ユーザー名、権限グループ、メールアドレス、ID をカンマ区切りで入力)"
+
+#: inc/options.php:1630
+msgid "End User License Agreement"
+msgstr "エンドユーザー使用許諾契約書"
+
+#: inc/options.php:1635
+msgid "Cross Domain Policy"
+msgstr "クロスドメインポリシー"
+
+#: inc/requirements.php:22
+msgid "Start Setup"
+msgstr "セットアップを開始"
+
+#: inc/requirements.php:23
+msgid "Plugin requires setup to configure and activate features."
+msgstr "機能の設定と有効化には、プラグインのセットアップが必要です。"
+
+#: inc/requirements.php:24
+msgid "Setting up features. Setup involves multiple steps for configuring and activating videochat features."
+msgstr "機能をセットアップしています。セットアップでは、ビデオチャット機能を設定して有効化するために複数の手順を行います。"
+
+#: inc/requirements.php:25
+msgid "Start from Setup Overview page: see backend documentation, setup tutorial"
+msgstr "「セットアップ概要」ページから開始してください。バックエンドのドキュメントやセットアップチュートリアルもご覧いただけます。"
+
+#: inc/requirements.php:32
+msgid "Pages to access functionality are not setup, yet."
+msgstr "機能にアクセスするためのページが、まだセットアップされていません。"
+
+#: inc/requirements.php:33
+msgid "Accessing main features: broadcast live channels, list channels."
+msgstr "主な機能にアクセスします: ライブチャンネルの配信、チャンネルの一覧表示。"
+
+#: inc/requirements.php:34
+msgid "Setup feature pages and menu from Pages tab in settings."
+msgstr "設定の「ページ」タブで、機能ページとメニューをセットアップしてください。"
+
+#: inc/requirements.php:43
+msgid "Configure P2P WebRTC using VideoWhisper WebRTC"
+msgstr "VideoWhisper WebRTC を使用して P2P WebRTC を設定"
+
+#: inc/requirements.php:44
+msgid "P2P was not configured, yet. "
+msgstr "P2P はまだ設定されていません。 "
+
+#: inc/requirements.php:45
+msgid "P2P in HTML5 Videochat, using VideoWhisper WebRTC"
+msgstr "HTML5 ビデオチャットでの P2P (VideoWhisper WebRTC を使用)"
+
+#. translators: 1: URL of WebRTC Host P2P plans, 2: URL of VideoWhisper WebRTC on GitHub
+#: inc/requirements.php:48
+#, php-format
+msgid "Get a FREE or paid account from <a href=\"%1$s\" target=\"_blank\">WebRTC Host: P2P</a> and configure VideoWhisper WebRTC Adress & Token in settings, or install your own <a href=\"%2$s\">VideoWhisper WebRTC</a> and own STUN/TURN servers. Or skip if you use Wowza SE."
+msgstr "<a href=\"%1$s\" target=\"_blank\">WebRTC Host: P2P</a> から無料または有料のアカウントを取得して、設定で VideoWhisper WebRTC のアドレスとトークンを設定するか、独自の <a href=\"%2$s\">VideoWhisper WebRTC</a> と独自の STUN/TURN サーバーをインストールしてください。Wowza SE を使用する場合は、この手順は不要です。"
+
+#: inc/requirements.php:58
+msgid "Configure WebRTC relay using Wowza SE"
+msgstr "Wowza SE を使用して WebRTC リレーを設定"
+
+#: inc/requirements.php:59
+msgid "A WebRTC relay address was not configured, yet."
+msgstr "WebRTC リレーのアドレスが、まだ設定されていません。"
+
+#: inc/requirements.php:60
+msgid "HTML5 Videochat"
+msgstr "HTML5 ビデオチャット"
+
+#. translators: 1: URL of complete turnkey streaming hosting plans, 2: URL of streaming-only hosting plans, 3: URL of requirements page
+#: inc/requirements.php:63
+#, php-format
+msgid "Deploy solution on <a href=\"%1$s\" target=\"_blank\">Complete Turnkey Streaming Hosting from WebRTChost.com</A> (recommended) for full capabilities or add only WebRTC relay streaming service using <A href=\"%2$s\" target=\"_blank\">remote streaming service with RTMP/WebRTC/HLS/DASH</A>. For more details see <a href=\"%3$s\" target=\"_vwrequirements\">requirements</a>. Skip if you use P2P with VideoWhisper WebRTC. Only 1 WebRTC server type is required."
+msgstr "フル機能を使うには、<a href=\"%1$s\" target=\"_blank\">WebRTChost.com のターンキーストリーミングホスティング一式</a>にソリューションをデプロイする (推奨) か、<A href=\"%2$s\" target=\"_blank\">RTMP/WebRTC/HLS/DASH 対応のリモートストリーミングサービス</A>を使用して WebRTC リレーストリーミングサービスのみを追加してください。詳細は<a href=\"%3$s\" target=\"_vwrequirements\">要件</a>をご覧ください。VideoWhisper WebRTC で P2P を使用する場合は不要です。必要な WebRTC サーバーの種類は 1 つだけです。"
+
+#: inc/requirements.php:73
+msgid "Review Suggested Plugins"
+msgstr "おすすめプラグインを確認"
+
+#: inc/requirements.php:74
+msgid "You did not check suggested plugins and support resources, yet."
+msgstr "おすすめのプラグインとサポート情報を、まだ確認していません。"
+
+#: inc/requirements.php:75
+msgid "Extend solution functionality and optimize security, reliability."
+msgstr "ソリューションの機能を拡張し、セキュリティと信頼性を最適化します。"
+
+#: inc/requirements.php:76
+msgid "Review suggested plugins and support options on Support Resources section."
+msgstr "「サポートリソース」セクションで、おすすめのプラグインとサポートオプションを確認してください。"
+
+#: inc/requirements.php:82
+msgid "Support Developers with a Review"
+msgstr "レビューで開発者を応援"
+
+#: inc/requirements.php:83
+msgid "You did not review plugin, yet."
+msgstr "プラグインのレビューを、まだ投稿していません。"
+
+#: inc/requirements.php:84
+msgid "If you have nice ideas, suggestions for further development or just want to share your experience or tips for other website owners, leave a review on WP repository. Skip this if you do not want to support the developers."
+msgstr "すばらしいアイデアや今後の開発へのご提案、または他のサイト運営者向けの使用経験やヒントがあれば、WP リポジトリでレビューを投稿してください。開発者を応援しない場合は、この手順は不要です。"
+
+#: inc/requirements.php:85
+msgid "Leave a good review on WP repository to support plugin developers."
+msgstr "WP リポジトリで高評価のレビューを投稿して、プラグイン開発者を応援してください。"
+
+#: inc/requirements.php:92
+msgid "Try HTML5 Brave Browser"
+msgstr "HTML5 対応の Brave ブラウザーを試す"
+
+#: inc/requirements.php:93
+msgid "You did not try Brave, yet."
+msgstr "Brave を、まだ試していません。"
+
+#. translators: 1: URL of Brave browser, 2: URL of Tips settings section
+#: inc/requirements.php:96
+#, php-format
+msgid "Test site in a privacy & ad blocking browser, add an extra income source, support developers. <a href=\"%1$s\">Brave</a> is a special build of the popular Chrome browser, focused on privacy & speed & ad blocking and is already used by millions. You can easily test if certain site features are disabled by privacy features, cookie restrictions or common ad blocking rules. Brave users get airdrops and rewards from ads they are willing to watch and content creators (publishers) like site owners get tips and automated revenue from visitors. See the <a href=\"%2$s\">Tips options section</a> for receiving Brave tips on your own site."
+msgstr "プライバシー保護と広告ブロック機能を備えたブラウザーでサイトをテストして、収入源を追加し、開発者を応援しましょう。<a href=\"%1$s\">Brave</a> は、人気の Chrome ブラウザーをベースにした特別なビルドで、プライバシー、速度、広告ブロックに重点を置いており、すでに数百万人に利用されています。プライバシー機能、Cookie の制限、一般的な広告ブロックルールによって、サイトの特定の機能が無効になっていないかを簡単にテストできます。Brave ユーザーは、見ることに同意した広告からエアドロップや報酬を受け取れ、サイト運営者などのコンテンツクリエイター (パブリッシャー) は、訪問者からチップや自動的な収益を受け取れます。ご自身のサイトで Brave のチップを受け取る方法は、<a href=\"%2$s\">チップ設定セクション</a>をご覧ください。"
+
+#: inc/requirements.php:100
+msgid "Try the Brave Browser. Skip if you do not want to try this option, yet."
+msgstr "Brave ブラウザーを試してみてください。今はまだ試さない場合は、この手順は不要です。"
+
+#: inc/requirements.php:162
+msgid "VideoCalls Plugin: What to do next?"
+msgstr "VideoCalls プラグイン: 次にやること"
+
+#: inc/requirements.php:162
+msgid "Turnkey Site Setup Wizard with Requirement Checkpoints and Suggestions"
+msgstr "必須項目のチェックポイントと提案付きの、ターンキーサイトセットアップウィザード"
+
+#. translators: %s: requirement title
+#: inc/requirements.php:168
+#, php-format
+msgid "Skip \"%s\""
+msgstr "「%s」をスキップ"
+
+#: inc/requirements.php:170
+msgid "Support Resources"
+msgstr "サポートリソース"
+
+#: inc/requirements.php:171
+msgid "Contact Developers"
+msgstr "開発者に連絡"
+
+#: inc/requirements.php:172
+msgid "Remind me Tomorrow"
+msgstr "明日もう一度通知"
+
+#. translators: %s: requirement title
+#: inc/requirements.php:351
+#, php-format
+msgid "Requirement check: %s"
+msgstr "要件チェック: %s"
+
+#: inc/requirements.php:353
+msgid "= Checked."
+msgstr "= 確認済み。"
+
+#. translators: %s: what the requirement is needed for
+#: inc/requirements.php:359
+#: inc/requirements.php:386
+#, php-format
+msgid "Required for: %s"
+msgstr "必要な機能: %s"
+
+#. translators: %s: suggested fix
+#. translators: %s: suggested fix, may contain links
+#: inc/requirements.php:362
+#: inc/requirements.php:389
+#, php-format
+msgid "Quick Fix: %s"
+msgstr "クイック修正: %s"
+
+#: inc/requirements.php:368
+msgid "Review"
+msgstr "確認"
+
+#: inc/requirements.php:368
+msgid "Proceed"
+msgstr "続行"
+
+#: inc/requirements.php:373
+msgid "UnSkip"
+msgstr "スキップを解除"
+
+#. translators: 1: requirement status (Done or Required), 2: date and time of last update
+#: inc/requirements.php:376
+#: inc/requirements.php:382
+msgid "Done"
+msgstr "完了"
+
+#: inc/requirements.php:378
+msgid "Check Again"
+msgstr "再チェック"
+
+#. translators: 1: requirement status (Done or Required), 2: date and time of last update
+#: inc/requirements.php:382
+#, php-format
+msgid "Status: %1$s Updated: %2$s"
+msgstr "ステータス: %1$s 更新: %2$s"
+
+#. translators: 1: requirement status (Done or Required), 2: date and time of last update
+#: inc/requirements.php:382
+msgid "Required"
+msgstr "必須"
+
+#: inc/requirements.php:384
+msgid "Checked."
+msgstr "確認済み。"
+
+#: inc/streaming-security.php:185
+msgid "Login callbacks are configured. Private restream callback setup can be completed in Restream settings when you add a source."
+msgstr "ログインのコールバックを設定しました。非公開リストリームのコールバック設定は、ソースの追加時にリストリーム設定で完了できます。"
+
+#: inc/streaming-security.php:188
+msgid "Callback URLs are up to date."
+msgstr "コールバック URL は最新の状態です。"
+
+#. translators: %s: comma-separated callback property names still needing provider configuration.
+#: inc/streaming-security.php:189
+#, php-format
+msgid "CRM did not confirm: %s. Ask the provider to allow these exact property names in Remote Connect accepted properties, then retry; alternatively have the provider copy the generated URLs from plugin settings and reload account configuration."
+msgstr "CRM が確認できませんでした: %s。プロバイダーに、これらのプロパティ名を Remote Connect の許可プロパティに追加するよう依頼してから再試行してください。または、プロバイダーにプラグイン設定から生成された URL をコピーしてもらい、アカウント設定を再読み込みしてください。"
+
+#. translators: %s: comma-separated callback property names still needing provider configuration.
+#: inc/streaming-security.php:190
+msgid "This account is configured for another plugin/site, or its shared callback selection could not be confirmed. This may prevent the features of this plugin from working. Use Update Settings or Sync Account in the VideoWhisper settings for this plugin to apply its callbacks. Automatic updates leave the existing selection unchanged."
+msgstr "このアカウントは別のプラグインまたはサイト用に設定されているか、共有コールバックの選択を確認できませんでした。このプラグインの機能が動作しない可能性があります。このプラグイン用の VideoWhisper 設定で「設定を更新」または「アカウントを同期」を使用して、コールバックを適用してください。自動更新では、既存の選択は変更されません。"
+
+#. translators: %s: comma-separated callback property names still needing provider configuration.
+#: inc/streaming-security.php:191
+#, php-format
+msgid "Callback settings still need attention: %s. For private restream setup, ask the provider to update its CRM or configure the Restream URL from these settings directly. Allow any other missing callback properties, then check callbacks again."
+msgstr "コールバック設定にまだ対応が必要です: %s。非公開リストリームを設定するには、プロバイダーに CRM の更新を依頼するか、これらの設定から直接リストリーム URL を設定してください。その他の不足しているコールバックプロパティも許可してから、もう一度コールバックを確認してください。"
+
+#. translators: %s: comma-separated callback property names still needing provider configuration.
+#: inc/streaming-security.php:192
+msgid "The CRM returned a different account name. Reconnect/reselect the intended account before applying callbacks."
+msgstr "CRM から別のアカウント名が返されました。コールバックを適用する前に、目的のアカウントに再接続または再選択してください。"
+
+#: inc/streaming-security.php:193
+msgid "The local streaming token and connected-account token differ. Reconnect/reselect the account to import its current token, then retry callback setup."
+msgstr "ローカルのストリーミングトークンと接続済みアカウントのトークンが異なります。アカウントに再接続または再選択して現在のトークンをインポートしてから、コールバックのセットアップを再試行してください。"
+
+#: inc/streaming-security.php:194
+msgid "Automatic callback setup requires an HTTPS CRM URL. Correct the connection URL or ask the provider to configure callbacks manually."
+msgstr "コールバックの自動セットアップには、HTTPS の CRM URL が必要です。接続 URL を修正するか、プロバイダーにコールバックの手動設定を依頼してください。"
+
+#: inc/streaming-security.php:195
+msgid "This account uses manual configuration. Connected accounts can update callbacks automatically; manual accounts can use the URLs provided in these settings."
+msgstr "このアカウントは手動設定を使用しています。接続済みアカウントはコールバックを自動更新できます。手動アカウントでは、これらの設定に表示されている URL を使用できます。"
+
+#: inc/streaming-security.php:196
+msgid "Callback setup could not be verified. Check the connection and retry. If it still fails, ask the provider to check the account callbacks and reload account configuration."
+msgstr "コールバックのセットアップを確認できませんでした。接続を確認して再試行してください。それでも失敗する場合は、プロバイダーにアカウントのコールバックを確認してもらい、アカウント設定を再読み込みしてください。"
+
+#: inc/streaming-security.php:197
+msgid "Callback setup has not been checked. Use Update Settings in the VideoWhisper section for a connected account, or configure the supplied URLs manually."
+msgstr "コールバックのセットアップはまだ確認されていません。接続済みアカウントの場合は VideoWhisper セクションの「設定を更新」を使用するか、提供された URL を手動で設定してください。"
+
+#: inc/streaming-security.php:202
+#: inc/webcamapp.php:1325
+msgid "POST required."
+msgstr "POST が必要です。"
+
+#: inc/streaming-security.php:204
+#: inc/webcamapp.php:1329
+msgid "Permission denied."
+msgstr "権限がありません。"
+
+#: inc/streaming-security.php:216
+msgid "Connect an account before syncing."
+msgstr "同期する前にアカウントを接続してください。"
+
+#: inc/streaming-security.php:219
+msgid "Use an HTTPS CRM URL before syncing."
+msgstr "同期する前に HTTPS の CRM URL を使用してください。"
+
+#: inc/streaming-security.php:224
+msgid "Account settings could not be retrieved. Check the connection or sign in again, then retry."
+msgstr "アカウント設定を取得できませんでした。接続を確認するか、もう一度サインインしてから再試行してください。"
+
+#: inc/streaming-security.php:280
+msgid "Callback setup needs attention"
+msgstr "コールバックのセットアップに対応が必要です"
+
+#: inc/streaming-security.php:280
+msgid "Open connection settings"
+msgstr "接続設定を開く"
+
+#: inc/streaming-security.php:292
+msgid "Streaming callbacks"
+msgstr "ストリーミングコールバック"
+
+#: inc/streaming-security.php:294
+msgid "Login validation settings"
+msgstr "ログイン検証の設定"
+
+#: inc/streaming-security.php:296
+msgid "Restream settings"
+msgstr "リストリーム設定"
+
+#: inc/streaming-security.php:301
+msgid "Apply this plugin configuration"
+msgstr "このプラグインの設定を適用"
+
+#: inc/streaming-security.php:301
+msgid "Replaces callback URLs for the connected account with this plugin configuration. Other plugins/sites sharing the account may need their callbacks selected again when reused."
+msgstr "接続済みアカウントのコールバック URL を、このプラグインの設定で置き換えます。アカウントを共有している他のプラグインやサイトは、再利用する際にコールバックを選択し直す必要がある場合があります。"
+
+#: inc/streaming-security.php:304
+msgid "The callback update needs attention. See the status above."
+msgstr "コールバックの更新に対応が必要です。上のステータスをご確認ください。"
+
+#: inc/streaming-security.php:304
+msgid "The operation could not be completed. Reload this page and retry, or reconnect the account."
+msgstr "操作を完了できませんでした。このページを再読み込みして再試行するか、アカウントに再接続してください。"
+
+#: inc/streaming-security.php:305
+msgid "Updating…"
+msgstr "更新中…"
+
+#: inc/streaming-security.php:305
+msgid "Callback update completed. Local server settings were not imported."
+msgstr "コールバックの更新が完了しました。ローカルのサーバー設定はインポートされていません。"
+
+#: inc/streaming-security.php:306
+msgid "Account settings imported and callback update completed. Reload the page to view imported values."
+msgstr "アカウント設定をインポートし、コールバックの更新が完了しました。インポートされた値を表示するには、ページを再読み込みしてください。"
+
+#: inc/streaming-security.php:307
+msgid "Retrieved"
+msgstr "取得済み"
+
+#: inc/streaming-security.php:307
+msgid "Imported locally"
+msgstr "ローカルにインポート済み"
+
+#: inc/streaming-security.php:307
+msgid "Pushed to CRM"
+msgstr "CRM に送信済み"
+
+#: inc/streaming-security.php:308
+msgid "none"
+msgstr "なし"
+
+#: inc/streaming-security.php:308
+msgid "settings"
+msgstr "設定"
+
+#: inc/streaming-security.php:308
+msgid "Show setting names"
+msgstr "設定名を表示"
+
+#: inc/webcamapp.php:184
+#: inc/webcamapp.php:1485
+msgid "Webcam App is disabled in VideoCalls settings."
+msgstr "Webカメラアプリは VideoCalls の設定で無効になっています。"
+
+#: inc/webcamapp.php:200
+msgid "VideoWhisper WebRTC server address and account are required for Webcam App."
+msgstr "Webカメラアプリには、VideoWhisper WebRTC サーバーのアドレスとアカウントが必要です。"
+
+#: inc/webcamapp.php:311
+#: inc/webcamapp.php:354
+#: inc/webcamapp.php:355
+#: inc/webcamapp.php:362
+msgid "Authentication failed"
+msgstr "認証に失敗しました"
+
+#: inc/webcamapp.php:321
+msgid "Webcam App is disabled"
+msgstr "Webカメラアプリは無効です"
+
+#: inc/webcamapp.php:354
+msgid "Login accepted"
+msgstr "ログインが承認されました"
+
+#: inc/webcamapp.php:611
+#: inc/webcamapp.php:739
+msgid "Connect"
+msgstr "接続"
+
+#: inc/webcamapp.php:612
+msgid "Connecting..."
+msgstr "接続中..."
+
+#. translators: %1$s: URL of the Remote Connect service
+#: inc/webcamapp.php:614
+#, php-format
+msgid "<strong>Remote Connect API is not available</strong> at <code>%1$s</code>."
+msgstr "<code>%1$s</code> の <strong>Remote Connect API は利用できません</strong>。"
+
+#. translators: %1$s: error detail returned by the server
+#: inc/webcamapp.php:616
+#, php-format
+msgid "Server: %1$s"
+msgstr "サーバー: %1$s"
+
+#: inc/webcamapp.php:617
+msgid "Hold Ctrl/Cmd to select multiple."
+msgstr "複数選択するには Ctrl/Cmd キーを押しながら選択してください。"
+
+#. translators: %1$s: URL of the terms of service
+#: inc/webcamapp.php:619
+#, php-format
+msgid "I agree to the <a href=\"%1$s\" target=\"_blank\">terms of service</a>"
+msgstr "<a href=\"%1$s\" target=\"_blank\">利用規約</a>に同意します"
+
+#: inc/webcamapp.php:620
+msgid "Enter the PIN from your email and click <strong>Login</strong>."
+msgstr "メールに記載された PIN を入力して、<strong>ログイン</strong>をクリックしてください。"
+
+#: inc/webcamapp.php:621
+msgid "Please agree to the terms of service."
+msgstr "利用規約に同意してください。"
+
+#: inc/webcamapp.php:622
+msgid "Request failed"
+msgstr "リクエストに失敗しました"
+
+#. translators: %1$s: website domain name
+#: inc/webcamapp.php:624
+#, php-format
+msgid "Request Reminder for %1$s"
+msgstr "%1$s のリマインダーをリクエスト"
+
+#: inc/webcamapp.php:625
+msgid "This sends a login PIN to the original email used for this domain."
+msgstr "このドメインに最初に使用したメールアドレスに、ログイン用の PIN を送信します。"
+
+#: inc/webcamapp.php:626
+msgid "Sending..."
+msgstr "送信中..."
+
+#: inc/webcamapp.php:627
+msgid "Reminder sent."
+msgstr "リマインダーを送信しました。"
+
+#: inc/webcamapp.php:628
+msgid "Login with the original email to access the account for this domain."
+msgstr "このドメインのアカウントにアクセスするには、最初に使用したメールアドレスでログインしてください。"
+
+#: inc/webcamapp.php:629
+msgid "Login Now"
+msgstr "今すぐログイン"
+
+#: inc/webcamapp.php:630
+msgid "Reminder request failed."
+msgstr "リマインダーのリクエストに失敗しました。"
+
+#: inc/webcamapp.php:631
+msgid "Please enter your email address."
+msgstr "メールアドレスを入力してください。"
+
+#: inc/webcamapp.php:632
+msgid "PIN sent! Check your email."
+msgstr "PIN を送信しました。メールをご確認ください。"
+
+#: inc/webcamapp.php:633
+#: inc/webcamapp.php:769
+msgid "Send PIN"
+msgstr "PIN を送信"
+
+#: inc/webcamapp.php:634
+msgid "Please enter your email and PIN."
+msgstr "メールアドレスと PIN を入力してください。"
+
+#: inc/webcamapp.php:635
+msgid "Logging in..."
+msgstr "ログイン中..."
+
+#: inc/webcamapp.php:636
+#: inc/webcamapp.php:772
+msgid "Login"
+msgstr "ログイン"
+
+#: inc/webcamapp.php:637
+msgid "PIN verification failed"
+msgstr "PIN の確認に失敗しました"
+
+#. translators: %1$s: website domain name
+#: inc/webcamapp.php:639
+#, php-format
+msgid "An account for <strong>%1$s</strong> already exists under a different contact."
+msgstr "<strong>%1$s</strong> のアカウントは、すでに別の連絡先で登録されています。"
+
+#: inc/webcamapp.php:640
+msgid "Request Reminder"
+msgstr "リマインダーをリクエスト"
+
+#: inc/webcamapp.php:641
+msgid "Connect Other Email"
+msgstr "別のメールアドレスを接続"
+
+#: inc/webcamapp.php:642
+msgid "Confirmation failed"
+msgstr "確認に失敗しました"
+
+#: inc/webcamapp.php:643
+msgid "Account"
+msgstr "アカウント"
+
+#: inc/webcamapp.php:644
+msgid "Token"
+msgstr "トークン"
+
+#: inc/webcamapp.php:645
+msgid "Action"
+msgstr "操作"
+
+#: inc/webcamapp.php:646
+msgid "Recommended"
+msgstr "推奨"
+
+#: inc/webcamapp.php:647
+msgid "Use This Account (Recommended)"
+msgstr "このアカウントを使用 (推奨)"
+
+#: inc/webcamapp.php:648
+msgid "Use This Account"
+msgstr "このアカウントを使用"
+
+#: inc/webcamapp.php:649
+msgid "No accounts found for this contact. Create a new account below."
+msgstr "この連絡先のアカウントが見つかりません。下から新しいアカウントを作成してください。"
+
+#. translators: 1: number of accounts in use, 2: maximum number of accounts allowed
+#: inc/webcamapp.php:651
+#, php-format
+msgid "<strong>Account limit reached</strong> (%1$s/%2$s)."
+msgstr "<strong>アカウント数の上限に達しました</strong> (%1$s/%2$s)。"
+
+#: inc/webcamapp.php:652
+msgid "Create New Account"
+msgstr "新しいアカウントを作成"
+
+#: inc/webcamapp.php:653
+msgid "Website / Domain:"
+msgstr "Webサイト / ドメイン:"
+
+#: inc/webcamapp.php:654
+msgid "Create Account"
+msgstr "アカウントを作成"
+
+#: inc/webcamapp.php:655
+#: webcam-2way-videochat.php:1163
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: inc/webcamapp.php:656
+msgid "Loading..."
+msgstr "読み込み中..."
+
+#: inc/webcamapp.php:657
+msgid "Failed to retrieve settings."
+msgstr "設定を取得できませんでした。"
+
+#: inc/webcamapp.php:658
+msgid "Please enter a website / domain."
+msgstr "Webサイト / ドメインを入力してください。"
+
+#: inc/webcamapp.php:659
+msgid "Creating..."
+msgstr "作成中..."
+
+#: inc/webcamapp.php:660
+msgid "Account created!"
+msgstr "アカウントを作成しました。"
+
+#: inc/webcamapp.php:661
+msgid "Account creation failed"
+msgstr "アカウントの作成に失敗しました"
+
+#: inc/webcamapp.php:662
+#: inc/webcamapp.php:795
+msgid "Connected successfully."
+msgstr "接続しました。"
+
+#: inc/webcamapp.php:663
+#: inc/webcamapp.php:796
+msgid "Streaming settings have been imported and the linked account details have been updated on VideoWhisper."
+msgstr "ストリーミング設定をインポートし、リンクされたアカウントの詳細を VideoWhisper 上で更新しました。"
+
+#: inc/webcamapp.php:664
+msgid "Connected with warning."
+msgstr "警告付きで接続しました。"
+
+#: inc/webcamapp.php:665
+msgid "Use Sync Account after correcting the CRM allow-list or endpoint settings."
+msgstr "CRM の許可リストまたはエンドポイント設定を修正してから、「アカウントを同期」を使用してください。"
+
+#: inc/webcamapp.php:666
+msgid "Failed to save settings locally."
+msgstr "設定をローカルに保存できませんでした。"
+
+#: inc/webcamapp.php:667
+msgid "Disconnect from VideoWhisper? Server settings will be kept but connection state will be cleared."
+msgstr "VideoWhisper との接続を解除しますか ? サーバー設定は保持されますが、接続状態はクリアされます。"
+
+#: inc/webcamapp.php:670
+msgid "VideoWhisper Account Services"
+msgstr "VideoWhisper アカウントサービス"
+
+#. translators: %s: URL of the VideoWhisper account service
+#: inc/webcamapp.php:675
+#, php-format
+msgid "Connect to <a href=\"%s\" target=\"_blank\">VideoWhisper</a> to register for a free streaming account, import server settings, and sync the linked account details from this page."
+msgstr "<a href=\"%s\" target=\"_blank\">VideoWhisper</a> に接続すると、無料のストリーミングアカウントの登録、サーバー設定のインポート、リンクされたアカウントの詳細の同期をこのページから行えます。"
+
+#: inc/webcamapp.php:683
+msgid "Connected Account"
+msgstr "接続済みアカウント"
+
+#: inc/webcamapp.php:686
+msgid "Account Name"
+msgstr "アカウント名"
+
+#: inc/webcamapp.php:687
+msgid "Account Token"
+msgstr "アカウントトークン"
+
+#: inc/webcamapp.php:692
+msgid "Plan"
+msgstr "プラン"
+
+#: inc/webcamapp.php:695
+msgid "Plan Properties"
+msgstr "プランのプロパティ"
+
+#: inc/webcamapp.php:704
+msgid "Created"
+msgstr "作成日"
+
+#: inc/webcamapp.php:707
+msgid "Last Sync"
+msgstr "最終同期"
+
+#: inc/webcamapp.php:710
+#: inc/webcamapp.php:717
+msgid "Session Expires"
+msgstr "セッションの有効期限"
+
+#: inc/webcamapp.php:713
+msgid "Expired"
+msgstr "期限切れ"
+
+#: inc/webcamapp.php:717
+msgid "Never"
+msgstr "なし"
+
+#: inc/webcamapp.php:721
+msgid "Update Settings pushes this plugin’s callback URLs to the connected account without importing local server settings. Sync Account retrieves/imports the latest account, server and plan settings, then pushes this plugin’s callbacks. Both actions intentionally replace another plugin/site’s callback selection for this account; other apps sharing it may need reconfiguration when reused."
+msgstr "「設定を更新」は、ローカルのサーバー設定をインポートせずに、このプラグインのコールバック URL を接続済みアカウントに送信します。「アカウントを同期」は、最新のアカウント、サーバー、プランの設定を取得してインポートし、このプラグインのコールバックを送信します。どちらの操作も、このアカウントに設定されている別のプラグインやサイトのコールバックの選択を意図的に置き換えます。アカウントを共有している他のアプリは、再利用する際に再設定が必要になる場合があります。"
+
+#: inc/webcamapp.php:723
+msgid "Sync Account"
+msgstr "アカウントを同期"
+
+#: inc/webcamapp.php:724
+msgid "Update Settings"
+msgstr "設定を更新"
+
+#: inc/webcamapp.php:725
+msgid "Disconnect"
+msgstr "接続を解除"
+
+#: inc/webcamapp.php:732
+msgid "Not connected."
+msgstr "未接続です。"
+
+#: inc/webcamapp.php:732
+msgid "Register or login below to connect your VideoWhisper account."
+msgstr "VideoWhisper アカウントに接続するには、下から登録またはログインしてください。"
+
+#: inc/webcamapp.php:737
+msgid "Reconnect or Change Account"
+msgstr "再接続またはアカウントを変更"
+
+#: inc/webcamapp.php:737
+msgid "Connect to VideoWhisper"
+msgstr "VideoWhisper に接続"
+
+#: inc/webcamapp.php:740
+msgid "Show the registration and login form provided by the Remote Connect service."
+msgstr "Remote Connect サービスが提供する登録・ログインフォームを表示します。"
+
+#: inc/webcamapp.php:746
+msgid "New Contact (Register)"
+msgstr "新規 (登録)"
+
+#: inc/webcamapp.php:747
+msgid "Existing Contact (Login)"
+msgstr "既存 (ログイン)"
+
+#: inc/webcamapp.php:751
+msgid "Step 1: Register"
+msgstr "ステップ 1: 登録"
+
+#: inc/webcamapp.php:753
+msgid "Name"
+msgstr "名前"
+
+#: inc/webcamapp.php:754
+#: inc/webcamapp.php:766
+msgid "Email"
+msgstr "メールアドレス"
+
+#: inc/webcamapp.php:754
+msgid "A confirmation code will be sent to this email address — it is required to complete registration."
+msgstr "このメールアドレスに確認コードが送信されます。登録を完了するために必要です。"
+
+#: inc/webcamapp.php:758
+msgid "Register"
+msgstr "登録"
+
+#: inc/webcamapp.php:763
+msgid "Step 1: Login"
+msgstr "ステップ 1: ログイン"
+
+#: inc/webcamapp.php:764
+msgid "Enter your email and request a login PIN. If you already have a PIN, enter it directly and click <strong>Login</strong>."
+msgstr "メールアドレスを入力して、ログイン用の PIN をリクエストしてください。すでに PIN をお持ちの場合は、そのまま入力して<strong>ログイン</strong>をクリックします。"
+
+#: inc/webcamapp.php:767
+msgid "PIN"
+msgstr "PIN"
+
+#: inc/webcamapp.php:777
+msgid "Step 2: Confirm Email"
+msgstr "ステップ 2: メールの確認"
+
+#: inc/webcamapp.php:778
+msgid "A confirmation PIN has been sent to your email. Check your inbox (and spam folder)."
+msgstr "確認用の PIN をメールで送信しました。受信トレイ (および迷惑メールフォルダー) をご確認ください。"
+
+#: inc/webcamapp.php:779
+msgid "Can't find it? Also check other categories like <em>Updates</em> in your email client. Confirmation emails can sometimes take a while to arrive, especially when using email forwarders."
+msgstr "見つからない場合は、メールクライアントの<em>更新</em>などの他のカテゴリーもご確認ください。確認メールは、特にメール転送サービスを使用している場合、届くまでに時間がかかることがあります。"
+
+#: inc/webcamapp.php:781
+msgid "Confirmation PIN"
+msgstr "確認用 PIN"
+
+#: inc/webcamapp.php:783
+msgid "Confirm"
+msgstr "確認"
+
+#: inc/webcamapp.php:788
+msgid "Step 3: Select Account"
+msgstr "ステップ 3: アカウントを選択"
+
+#: inc/webcamapp.php:803
+msgid "Advanced Settings: Custom Connect CRM"
+msgstr "詳細設定: カスタム Connect CRM"
+
+#: inc/webcamapp.php:804
+msgid "Remote Connect URL"
+msgstr "Remote Connect URL"
+
+#: inc/webcamapp.php:806
+msgid "The VideoWhisper CRM site that provides free accounts and streaming services. Change this only when deploying a separate CRM and streaming server to share accounts."
+msgstr "無料アカウントとストリーミングサービスを提供する VideoWhisper の CRM サイトです。アカウントを共有する別の CRM とストリーミングサーバーをデプロイする場合にのみ変更してください。"
+
+#: inc/webcamapp.php:807
+msgid "Save Changes"
+msgstr "変更を保存"
+
+#: inc/webcamapp.php:1347
+msgid "Disconnected."
+msgstr "接続を解除しました。"
+
+#: inc/webcamapp.php:1469
+msgid "Settings saved."
+msgstr "設定を保存しました。"
+
+#. translators: %s: Room name.
+#: webcam-2way-videochat.php:447
+#, php-format
+msgid "Room %s is not available!"
+msgstr "ルーム %s は利用できません。"
+
+#. translators: %s: Room name.
+#: webcam-2way-videochat.php:453
+#, php-format
+msgid "Access is not permitted in this room (%s)!"
+msgstr "このルーム (%s) へのアクセスは許可されていません。"
+
+#. translators: 1: Username of the client already present, 2: Date and time of last activity.
+#: webcam-2way-videochat.php:501
+#, php-format
+msgid "Call is Busy. Another client is already present: %1$s Last: %2$s"
+msgstr "通話中です。別のクライアントがすでに入室しています: %1$s 最終: %2$s"
+
+#. translators: %s: Current username.
+#: webcam-2way-videochat.php:503
+#, php-format
+msgid "Your username: %s"
+msgstr "あなたのユーザー名: %s"
+
+#: webcam-2way-videochat.php:669
+msgid "Call URL"
+msgstr "通話 URL"
+
+#. translators: 1: URL of VideoWhisper website, 2: URL of HTML5 Videochat page
+#: webcam-2way-videochat.php:676
+#, php-format
+msgid "Powered by <a href=\"%1$s\">VideoWhisper Live Video Site Builder</a> / <a href=\"%2$s\">HTML5 Videochat</a>."
+msgstr "提供: <a href=\"%1$s\">VideoWhisper Live Video Site Builder</a> / <a href=\"%2$s\">HTML5 ビデオチャット</a>。"
+
+#: webcam-2way-videochat.php:996
+#: webcam-2way-videochat.php:1295
+msgid "You are not allowed to setup rooms!"
+msgstr "ルームをセットアップする権限がありません。"
+
+#: webcam-2way-videochat.php:997
+#: webcam-2way-videochat.php:1296
+msgid "Please login first or register an username if you do not have one!"
+msgstr "先にログインしてください。ユーザー名をお持ちでない場合は登録してください。"
+
+#: webcam-2way-videochat.php:1005
+msgid "Room management is restricted."
+msgstr "ルーム管理は制限されています。"
+
+#: webcam-2way-videochat.php:1007
+msgid "This page allows creating and managing video chat rooms for registered members that have broadcasting enabled."
+msgstr "このページでは、配信が有効になっている登録メンバー向けのビデオチャットルームを作成・管理できます。"
+
+#. translators: %d: Deleted room ID.
+#: webcam-2way-videochat.php:1032
+#, php-format
+msgid "Room #%d was deleted."
+msgstr "ルーム #%d を削除しました。"
+
+#: webcam-2way-videochat.php:1052
+msgid "Room access updated."
+msgstr "ルームのアクセス設定を更新しました。"
+
+#: webcam-2way-videochat.php:1094
+msgid "My Video Calls"
+msgstr "マイビデオ通話"
+
+#: webcam-2way-videochat.php:1094
+msgid "Create rooms, share links, and enter the selected call interface from one place."
+msgstr "ルームの作成、リンクの共有、選択した通話インターフェースへの入室を1か所で行えます。"
+
+#: webcam-2way-videochat.php:1099
+msgid "Rooms"
+msgstr "ルーム"
+
+#: webcam-2way-videochat.php:1100
+#: webcam-2way-videochat.php:1125
+msgid "Online"
+msgstr "オンライン"
+
+#: webcam-2way-videochat.php:1101
+msgid "Interface"
+msgstr "インターフェース"
+
+#: webcam-2way-videochat.php:1109
+msgid "Existing Rooms"
+msgstr "既存のルーム"
+
+#: webcam-2way-videochat.php:1110
+msgid "Room links follow the URL mode selected on the Integration tab."
+msgstr "ルームのリンクは、「連携」タブで選択した URL モードに従います。"
+
+#: webcam-2way-videochat.php:1125
+msgid "Call Booth"
+msgstr "通話ブース"
+
+#: webcam-2way-videochat.php:1125
+msgid "Share Link"
+msgstr "共有リンク"
+
+#: webcam-2way-videochat.php:1125
+msgid "Access"
+msgstr "アクセス"
+
+#: webcam-2way-videochat.php:1125
+msgid "Actions"
+msgstr "操作"
+
+#: webcam-2way-videochat.php:1138
+msgid "Copy"
+msgstr "コピー"
+
+#: webcam-2way-videochat.php:1143
+msgid "online"
+msgstr "オンライン"
+
+#: webcam-2way-videochat.php:1149
+msgid "Enter"
+msgstr "入室"
+
+#: webcam-2way-videochat.php:1149
+msgid "Copy Link"
+msgstr "リンクをコピー"
+
+#: webcam-2way-videochat.php:1149
+msgid "Edit Access"
+msgstr "アクセスを編集"
+
+#: webcam-2way-videochat.php:1149
+msgid "Delete"
+msgstr "削除"
+
+#. translators: %s: Room name.
+#: webcam-2way-videochat.php:1158
+#, php-format
+msgid "Edit Access for %s"
+msgstr "%s のアクセスを編集"
+
+#: webcam-2way-videochat.php:1159
+#: webcam-2way-videochat.php:1184
+msgid "Access List"
+msgstr "アクセスリスト"
+
+#: webcam-2way-videochat.php:1160
+#: webcam-2way-videochat.php:1186
+msgid "Use comma separated usernames, roles, emails, or IDs to restrict access. Leave as all for an open room."
+msgstr "アクセスを制限するには、ユーザー名、権限グループ、メールアドレス、ID をカンマ区切りで入力してください。誰でも入室できるルームにするには、all のままにします。"
+
+#: webcam-2way-videochat.php:1163
+msgid "Save Access"
+msgstr "アクセス設定を保存"
+
+#: webcam-2way-videochat.php:1169
+msgid "No rooms yet"
+msgstr "ルームはまだありません"
+
+#: webcam-2way-videochat.php:1169
+msgid "Create your first call room below. A share link will be generated automatically."
+msgstr "下で最初の通話ルームを作成してください。共有リンクは自動的に生成されます。"
+
+#: webcam-2way-videochat.php:1179
+msgid "Create a New Call"
+msgstr "新しい通話を作成"
+
+#: webcam-2way-videochat.php:1183
+msgid "Room Name"
+msgstr "ルーム名"
+
+#: webcam-2way-videochat.php:1188
+msgid "Create Room"
+msgstr "ルームを作成"
+
+#: webcam-2way-videochat.php:1193
+msgid "The maximum number of rooms has been reached for this account."
+msgstr "このアカウントで作成できるルームの上限に達しました。"
+
+#. translators: %s: URL of VideoWhisper website
+#: webcam-2way-videochat.php:1200
+#, php-format
+msgid "Powered by <a href=\"%s\">VideoWhisper - Turnkey Live Video Sites</a>."
+msgstr "提供: <a href=\"%s\">VideoWhisper - Turnkey Live Video Sites</a>。"
+
+#: webcam-2way-videochat.php:1215
+msgid "No room name. Use valid characters!"
+msgstr "ルーム名がありません。有効な文字を使用してください。"
+
+#. translators: %s: Room name.
+#: webcam-2way-videochat.php:1246
+#, php-format
+msgid "Room \"%s\" was created."
+msgstr "ルーム「%s」を作成しました。"
+
+#. translators: %s: Room name.
+#: webcam-2way-videochat.php:1251
+#, php-format
+msgid "Room name \"%s\" is already in use. Please choose another name!"
+msgstr "ルーム名「%s」はすでに使用されています。別の名前を選択してください。"
+

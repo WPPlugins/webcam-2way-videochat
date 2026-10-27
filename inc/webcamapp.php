@@ -181,7 +181,7 @@ trait WebcamApp {
 		if ( empty( $options['webcamAppEnabled'] ) ) {
 			wp_send_json(
 				array(
-					'deny' => 'Webcam App is disabled in VideoCalls settings.',
+					'deny' => __( 'Webcam App is disabled in VideoCalls settings.', 'webcam-2way-videochat' ),
 				)
 			);
 			return;
@@ -197,7 +197,7 @@ trait WebcamApp {
 		if ( empty( $options['vwsSocket'] ) || empty( $options['vwsAccount'] ) ) {
 			wp_send_json(
 				array(
-					'deny' => 'VideoWhisper WebRTC server address and account are required for Webcam App.',
+					'deny' => __( 'VideoWhisper WebRTC server address and account are required for Webcam App.', 'webcam-2way-videochat' ),
 				)
 			);
 			return;
@@ -268,24 +268,24 @@ trait WebcamApp {
 				'roomPrefix' => 'Call',
 				'filters' => array(
 					array(
-						'label' => 'I am',
+						'label' => __( 'I am', 'webcam-2way-videochat' ),
 						'key' => 'gender',
 						'options' => implode( '|', $genders ),
 						'mirror' => 'looking_for',
 					),
 					array(
-						'label' => 'Looking for',
+						'label' => __( 'Looking for', 'webcam-2way-videochat' ),
 						'key' => 'looking_for',
 						'options' => implode( '|', $genders ),
 					),
 					array(
-						'label' => 'From',
+						'label' => __( 'From', 'webcam-2way-videochat' ),
 						'key' => 'country',
 						'options' => implode( '|', $countries ),
 						'mirror' => 'in_country',
 					),
 					array(
-						'label' => 'In',
+						'label' => __( 'In', 'webcam-2way-videochat' ),
 						'key' => 'in_country',
 						'options' => implode( '|', $countries ),
 					),
@@ -308,7 +308,7 @@ trait WebcamApp {
 			'' === $expected_token
 			|| ! hash_equals( $expected_token, $token )
 		) {
-			self::webcamAppSendLoginFailure( 'Authentication failed', 403 );
+			self::webcamAppSendLoginFailure( __( 'Authentication failed', 'webcam-2way-videochat' ), 403 );
 			return;
 		}
 
@@ -318,7 +318,7 @@ trait WebcamApp {
 		}
 
 		if ( empty( $options['webcamAppEnabled'] ) ) {
-			wp_send_json( array( 'login' => false, 'error' => 'Webcam App is disabled', 'message' => 'Webcam App is disabled' ) );
+			wp_send_json( array( 'login' => false, 'error' => __( 'Webcam App is disabled', 'webcam-2way-videochat' ), 'message' => __( 'Webcam App is disabled', 'webcam-2way-videochat' ) ) );
 			return;
 		}
 
@@ -351,13 +351,16 @@ trait WebcamApp {
 		wp_send_json(
 			array(
 				'login' => $login_valid,
-				'message' => $login_valid ? 'Login accepted' : 'Authentication failed',
-				'error' => $login_valid ? '' : 'Authentication failed',
+				'message' => $login_valid ? __( 'Login accepted', 'webcam-2way-videochat' ) : __( 'Authentication failed', 'webcam-2way-videochat' ),
+				'error' => $login_valid ? '' : __( 'Authentication failed', 'webcam-2way-videochat' ),
 			)
 		);
 	}
 
-	static function webcamAppSendLoginFailure( $message = 'Authentication failed', $status_code = 200 ) {
+	static function webcamAppSendLoginFailure( $message = null, $status_code = 200 ) {
+		if ( null === $message ) {
+			$message = __( 'Authentication failed', 'webcam-2way-videochat' );
+		}
 		wp_send_json(
 			array(
 				'login'   => false,
@@ -604,25 +607,92 @@ trait WebcamApp {
 		$vws_plan_items = $vws_plan_properties ? json_decode( $vws_plan_properties, true ) : null;
 		$vws_token_expires = intval( $options['vwsRemoteTokenExpires'] ?? 0 );
 		$vws_token_expired = $vws_token_expires > 0 && time() > $vws_token_expires;
+		$vws_i18n = array(
+			'connect'          => __( 'Connect', 'webcam-2way-videochat' ),
+			'connecting'       => __( 'Connecting...', 'webcam-2way-videochat' ),
+			/* translators: %1$s: URL of the Remote Connect service */
+			'apiUnavailable'   => __( '<strong>Remote Connect API is not available</strong> at <code>%1$s</code>.', 'webcam-2way-videochat' ),
+			/* translators: %1$s: error detail returned by the server */
+			'serverDetail'     => __( 'Server: %1$s', 'webcam-2way-videochat' ),
+			'holdMulti'        => __( 'Hold Ctrl/Cmd to select multiple.', 'webcam-2way-videochat' ),
+			/* translators: %1$s: URL of the terms of service */
+			'agreeTermsLink'   => __( 'I agree to the <a href="%1$s" target="_blank">terms of service</a>', 'webcam-2way-videochat' ),
+			'enterPin'         => __( 'Enter the PIN from your email and click <strong>Login</strong>.', 'webcam-2way-videochat' ),
+			'agreeTerms'       => __( 'Please agree to the terms of service.', 'webcam-2way-videochat' ),
+			'requestFailed'    => __( 'Request failed', 'webcam-2way-videochat' ),
+			/* translators: %1$s: website domain name */
+			'requestReminderFor' => __( 'Request Reminder for %1$s', 'webcam-2way-videochat' ),
+			'reminderInfo'     => __( 'This sends a login PIN to the original email used for this domain.', 'webcam-2way-videochat' ),
+			'sending'          => __( 'Sending...', 'webcam-2way-videochat' ),
+			'reminderSent'     => __( 'Reminder sent.', 'webcam-2way-videochat' ),
+			'reminderLogin'    => __( 'Login with the original email to access the account for this domain.', 'webcam-2way-videochat' ),
+			'loginNow'         => __( 'Login Now', 'webcam-2way-videochat' ),
+			'reminderFailed'   => __( 'Reminder request failed.', 'webcam-2way-videochat' ),
+			'enterEmail'       => __( 'Please enter your email address.', 'webcam-2way-videochat' ),
+			'pinSent'          => __( 'PIN sent! Check your email.', 'webcam-2way-videochat' ),
+			'sendPin'          => __( 'Send PIN', 'webcam-2way-videochat' ),
+			'enterEmailPin'    => __( 'Please enter your email and PIN.', 'webcam-2way-videochat' ),
+			'loggingIn'        => __( 'Logging in...', 'webcam-2way-videochat' ),
+			'login'            => __( 'Login', 'webcam-2way-videochat' ),
+			'pinFailed'        => __( 'PIN verification failed', 'webcam-2way-videochat' ),
+			/* translators: %1$s: website domain name */
+			'accountExists'    => __( 'An account for <strong>%1$s</strong> already exists under a different contact.', 'webcam-2way-videochat' ),
+			'requestReminder'  => __( 'Request Reminder', 'webcam-2way-videochat' ),
+			'connectOther'     => __( 'Connect Other Email', 'webcam-2way-videochat' ),
+			'confirmFailed'    => __( 'Confirmation failed', 'webcam-2way-videochat' ),
+			'account'          => __( 'Account', 'webcam-2way-videochat' ),
+			'token'            => __( 'Token', 'webcam-2way-videochat' ),
+			'action'           => __( 'Action', 'webcam-2way-videochat' ),
+			'recommended'      => __( 'Recommended', 'webcam-2way-videochat' ),
+			'useAccountRec'    => __( 'Use This Account (Recommended)', 'webcam-2way-videochat' ),
+			'useAccount'       => __( 'Use This Account', 'webcam-2way-videochat' ),
+			'noAccounts'       => __( 'No accounts found for this contact. Create a new account below.', 'webcam-2way-videochat' ),
+			/* translators: 1: number of accounts in use, 2: maximum number of accounts allowed */
+			'accountLimit'     => __( '<strong>Account limit reached</strong> (%1$s/%2$s).', 'webcam-2way-videochat' ),
+			'createNewAccount' => __( 'Create New Account', 'webcam-2way-videochat' ),
+			'websiteDomain'    => __( 'Website / Domain:', 'webcam-2way-videochat' ),
+			'createAccount'    => __( 'Create Account', 'webcam-2way-videochat' ),
+			'cancel'           => __( 'Cancel', 'webcam-2way-videochat' ),
+			'loading'          => __( 'Loading...', 'webcam-2way-videochat' ),
+			'settingsFailed'   => __( 'Failed to retrieve settings.', 'webcam-2way-videochat' ),
+			'enterWebsite'     => __( 'Please enter a website / domain.', 'webcam-2way-videochat' ),
+			'creating'         => __( 'Creating...', 'webcam-2way-videochat' ),
+			'accountCreated'   => __( 'Account created!', 'webcam-2way-videochat' ),
+			'accountCreateFailed' => __( 'Account creation failed', 'webcam-2way-videochat' ),
+			'connectedOk'      => __( 'Connected successfully.', 'webcam-2way-videochat' ),
+			'importedInfo'     => __( 'Streaming settings have been imported and the linked account details have been updated on VideoWhisper.', 'webcam-2way-videochat' ),
+			'connectedWarn'    => __( 'Connected with warning.', 'webcam-2way-videochat' ),
+			'useSyncAfter'     => __( 'Use Sync Account after correcting the CRM allow-list or endpoint settings.', 'webcam-2way-videochat' ),
+			'saveFailed'       => __( 'Failed to save settings locally.', 'webcam-2way-videochat' ),
+			'confirmDisconnect' => __( 'Disconnect from VideoWhisper? Server settings will be kept but connection state will be cleared.', 'webcam-2way-videochat' ),
+		);
 		?>
-<h4>VideoWhisper Account Services</h4>
-<p>Connect to <a href="https://consult.videowhisper.com" target="_blank">VideoWhisper</a> to register for a free streaming account, import server settings, and sync the linked account details from this page.</p>
+<h4><?php esc_html_e( 'VideoWhisper Account Services', 'webcam-2way-videochat' ); ?></h4>
+<p><?php
+	echo wp_kses_post(
+		sprintf(
+			/* translators: %s: URL of the VideoWhisper account service */
+			__( 'Connect to <a href="%s" target="_blank">VideoWhisper</a> to register for a free streaming account, import server settings, and sync the linked account details from this page.', 'webcam-2way-videochat' ),
+			esc_url( 'https://consult.videowhisper.com' )
+		)
+	);
+?></p>
 
 <?php if ( $vws_connected ) : ?>
 <div id="vws-account-info" style="margin: 15px 0; padding: 16px 20px; border-left: 4px solid #00a32a; background: #f0f6f0; border-radius: 0 4px 4px 0;">
-	<h4 style="margin: 0 0 12px 0; color: #1d2327;">Connected Account</h4>
+	<h4 style="margin: 0 0 12px 0; color: #1d2327;"><?php esc_html_e( 'Connected Account', 'webcam-2way-videochat' ); ?></h4>
 	<table class="widefat fixed" style="max-width: 600px; background: transparent; border: none;">
 		<tbody>
-			<tr><th style="width: 140px; padding: 6px 10px; border-bottom: 1px solid #c3c4c7;">Account Name</th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><code><?php echo esc_html( $options['vwsAccount'] ?? '—' ); ?></code></td></tr>
-			<tr><th style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;">Account Token</th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><code><?php echo esc_html( substr( $options['vwsAccountToken'] ?? '', 0, 20 ) . '...' ); ?></code></td></tr>
+			<tr><th style="width: 140px; padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><?php echo esc_html__( 'Account Name', 'webcam-2way-videochat' ); ?></th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><code><?php echo esc_html( $options['vwsAccount'] ?? '—' ); ?></code></td></tr>
+			<tr><th style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><?php echo esc_html__( 'Account Token', 'webcam-2way-videochat' ); ?></th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><code><?php echo esc_html( substr( $options['vwsAccountToken'] ?? '', 0, 20 ) . '...' ); ?></code></td></tr>
 			<?php if ( ! empty( $options['vwsContactName'] ) || ! empty( $options['vwsContactEmail'] ) ) : ?>
-			<tr><th style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;">Contact</th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><?php echo esc_html( trim( ( $options['vwsContactName'] ?? '' ) . ( ! empty( $options['vwsContactName'] ) && ! empty( $options['vwsContactEmail'] ) ? ' — ' : '' ) . ( $options['vwsContactEmail'] ?? '' ) ) ); ?></td></tr>
+			<tr><th style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><?php echo esc_html__( 'Contact', 'webcam-2way-videochat' ); ?></th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><?php echo esc_html( trim( ( $options['vwsContactName'] ?? '' ) . ( ! empty( $options['vwsContactName'] ) && ! empty( $options['vwsContactEmail'] ) ? ' — ' : '' ) . ( $options['vwsContactEmail'] ?? '' ) ) ); ?></td></tr>
 			<?php endif; ?>
 			<?php if ( ! empty( $options['vwsPlanName'] ) ) : ?>
-			<tr><th style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;">Plan</th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><strong><?php echo esc_html( $options['vwsPlanName'] ); ?></strong></td></tr>
+			<tr><th style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><?php echo esc_html__( 'Plan', 'webcam-2way-videochat' ); ?></th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><strong><?php echo esc_html( $options['vwsPlanName'] ); ?></strong></td></tr>
 			<?php endif; ?>
 			<?php if ( is_array( $vws_plan_items ) && ! empty( $vws_plan_items ) ) : ?>
-			<tr><th style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;">Plan Properties</th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><?php
+			<tr><th style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><?php echo esc_html__( 'Plan Properties', 'webcam-2way-videochat' ); ?></th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><?php
 				$plan_bits = array();
 				foreach ( $vws_plan_items as $plan_key => $plan_value ) {
 					$plan_bits[] = '<strong>' . esc_html( $plan_key ) . ':</strong> ' . esc_html( $plan_value );
@@ -631,109 +701,109 @@ trait WebcamApp {
 			?></td></tr>
 			<?php endif; ?>
 			<?php if ( ! empty( $options['vwsAccountCreated'] ) ) : ?>
-			<tr><th style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;">Created</th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><?php echo esc_html( $options['vwsAccountCreated'] ); ?></td></tr>
+			<tr><th style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><?php echo esc_html__( 'Created', 'webcam-2way-videochat' ); ?></th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><?php echo esc_html( $options['vwsAccountCreated'] ); ?></td></tr>
 			<?php endif; ?>
 			<?php if ( ! empty( $options['vwsLastSyncTime'] ) ) : ?>
-			<tr><th style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;">Last Sync</th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><?php echo esc_html( date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), intval( $options['vwsLastSyncTime'] ) + ( get_option( 'gmt_offset', 0 ) * HOUR_IN_SECONDS ) ) ); ?></td></tr>
+			<tr><th style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><?php echo esc_html__( 'Last Sync', 'webcam-2way-videochat' ); ?></th><td style="padding: 6px 10px; border-bottom: 1px solid #c3c4c7;"><?php echo esc_html( date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), intval( $options['vwsLastSyncTime'] ) + ( get_option( 'gmt_offset', 0 ) * HOUR_IN_SECONDS ) ) ); ?></td></tr>
 			<?php endif; ?>
 			<?php if ( $vws_token_expires > 0 ) : ?>
-			<tr><th style="padding: 6px 10px;">Session Expires</th><td style="padding: 6px 10px;"><?php
+			<tr><th style="padding: 6px 10px;"><?php echo esc_html__( 'Session Expires', 'webcam-2way-videochat' ); ?></th><td style="padding: 6px 10px;"><?php
 				echo esc_html( date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), $vws_token_expires + ( get_option( 'gmt_offset', 0 ) * HOUR_IN_SECONDS ) ) );
 				if ( $vws_token_expired ) {
-					echo ' <span style="color:#b32d2e;font-weight:bold;">- Expired</span>';
+					echo ' <span style="color:#b32d2e;font-weight:bold;">- ' . esc_html__( 'Expired', 'webcam-2way-videochat' ) . '</span>';
 				}
 			?></td></tr>
 			<?php elseif ( ! empty( $options['vwsRemoteToken'] ) ) : ?>
-			<tr><th style="padding: 6px 10px;">Session Expires</th><td style="padding: 6px 10px;">Never</td></tr>
+			<tr><th style="padding: 6px 10px;"><?php echo esc_html__( 'Session Expires', 'webcam-2way-videochat' ); ?></th><td style="padding: 6px 10px;"><?php echo esc_html__( 'Never', 'webcam-2way-videochat' ); ?></td></tr>
 			<?php endif; ?>
 		</tbody>
 	</table>
 		<p id="vws-account-actions" class="description"><?php esc_html_e( 'Update Settings pushes this plugin’s callback URLs to the connected account without importing local server settings. Sync Account retrieves/imports the latest account, server and plan settings, then pushes this plugin’s callbacks. Both actions intentionally replace another plugin/site’s callback selection for this account; other apps sharing it may need reconfiguration when reused.', 'webcam-2way-videochat' ); ?></p>
 <div style="margin-top: 12px;">
-			<button type="button" class="button button-primary" id="vws-sync-btn">Sync Account</button>
-			<button type="button" class="button" id="vws-update-settings-btn" style="margin-left: 8px;">Update Settings</button>
-			<button type="button" class="button" id="vws-disconnect-btn" style="margin-left: 8px;">Disconnect</button>
+			<button type="button" class="button button-primary" id="vws-sync-btn"><?php echo esc_html__( 'Sync Account', 'webcam-2way-videochat' ); ?></button>
+			<button type="button" class="button" id="vws-update-settings-btn" style="margin-left: 8px;"><?php echo esc_html__( 'Update Settings', 'webcam-2way-videochat' ); ?></button>
+			<button type="button" class="button" id="vws-disconnect-btn" style="margin-left: 8px;"><?php echo esc_html__( 'Disconnect', 'webcam-2way-videochat' ); ?></button>
 		</div>
 	
 <div id="vws-sync-result" style="margin-top: 10px;"></div>
 </div>
 <?php else : ?>
 <div style="margin: 15px 0; padding: 12px 16px; border-left: 4px solid #dba617; background: #fff8e5;">
-	<strong>Not connected.</strong> Register or login below to connect your VideoWhisper account.
+	<strong><?php esc_html_e( 'Not connected.', 'webcam-2way-videochat' ); ?></strong> <?php esc_html_e( 'Register or login below to connect your VideoWhisper account.', 'webcam-2way-videochat' ); ?>
 </div>
 <?php endif; ?>
 
 <div id="vws-wizard" style="max-width: 700px; margin-top: 16px;">
-	<h4 id="vws-wizard-title"><?php echo $vws_connected ? 'Reconnect or Change Account' : 'Connect to VideoWhisper'; ?></h4>
+	<h4 id="vws-wizard-title"><?php echo $vws_connected ? esc_html__( 'Reconnect or Change Account', 'webcam-2way-videochat' ) : esc_html__( 'Connect to VideoWhisper', 'webcam-2way-videochat' ); ?></h4>
 	<div id="vws-step-connect">
-		<button type="button" class="button button-primary" id="vws-connect-btn">Connect</button>
-		<span class="description" style="margin-left: 8px;">Show the registration and login form provided by the Remote Connect service.</span>
+		<button type="button" class="button button-primary" id="vws-connect-btn"><?php echo esc_html__( 'Connect', 'webcam-2way-videochat' ); ?></button>
+		<span class="description" style="margin-left: 8px;"><?php esc_html_e( 'Show the registration and login form provided by the Remote Connect service.', 'webcam-2way-videochat' ); ?></span>
 		<div id="vws-connect-result" style="margin-top: 8px;"></div>
 	</div>
 
 	<div id="vws-wizard-steps" style="display:none;">
 		<div style="margin-bottom: 12px;">
-			<label><input type="radio" name="vws_mode" value="register" checked> New Contact (Register)</label>&nbsp;&nbsp;
-			<label><input type="radio" name="vws_mode" value="login"> Existing Contact (Login)</label>
+			<label><input type="radio" name="vws_mode" value="register" checked> <?php echo esc_html__( 'New Contact (Register)', 'webcam-2way-videochat' ); ?></label>&nbsp;&nbsp;
+			<label><input type="radio" name="vws_mode" value="login"> <?php echo esc_html__( 'Existing Contact (Login)', 'webcam-2way-videochat' ); ?></label>
 		</div>
 
 		<div id="vws-step-register">
-			<h5>Step 1: Register</h5>
+			<h5><?php esc_html_e( 'Step 1: Register', 'webcam-2way-videochat' ); ?></h5>
 			<table class="form-table">
-				<tr><th>Name</th><td><input type="text" id="vws-name" size="40" value="<?php echo esc_attr( wp_get_current_user()->display_name ); ?>"/></td></tr>
-				<tr><th>Email</th><td><input type="email" id="vws-email" size="40" value="<?php echo esc_attr( wp_get_current_user()->user_email ); ?>"/><br><small>A confirmation code will be sent to this email address — it is required to complete registration.</small></td></tr>
+				<tr><th><?php echo esc_html__( 'Name', 'webcam-2way-videochat' ); ?></th><td><input type="text" id="vws-name" size="40" value="<?php echo esc_attr( wp_get_current_user()->display_name ); ?>"/></td></tr>
+				<tr><th><?php echo esc_html__( 'Email', 'webcam-2way-videochat' ); ?></th><td><input type="email" id="vws-email" size="40" value="<?php echo esc_attr( wp_get_current_user()->user_email ); ?>"/><br><small><?php echo esc_html__( 'A confirmation code will be sent to this email address — it is required to complete registration.', 'webcam-2way-videochat' ); ?></small></td></tr>
 			</table>
 			<div id="vws-form-fields"></div>
 			<div id="vws-form-terms" style="margin: 8px 0;"></div>
-			<button type="button" class="button button-primary" id="vws-register-btn">Register</button>
+			<button type="button" class="button button-primary" id="vws-register-btn"><?php echo esc_html__( 'Register', 'webcam-2way-videochat' ); ?></button>
 			<div id="vws-register-result" style="margin-top: 8px;"></div>
 		</div>
 
 		<div id="vws-step-login" style="display:none;">
-			<h5>Step 1: Login</h5>
-			<p>Enter your email and request a login PIN. If you already have a PIN, enter it directly and click <strong>Login</strong>.</p>
+			<h5><?php esc_html_e( 'Step 1: Login', 'webcam-2way-videochat' ); ?></h5>
+			<p><?php echo wp_kses_post( __( 'Enter your email and request a login PIN. If you already have a PIN, enter it directly and click <strong>Login</strong>.', 'webcam-2way-videochat' ) ); ?></p>
 			<table class="form-table">
-				<tr><th>Email</th><td><input type="email" id="vws-login-email" size="40" value="<?php echo esc_attr( wp_get_current_user()->user_email ); ?>"/></td></tr>
-				<tr><th>PIN</th><td>
+				<tr><th><?php echo esc_html__( 'Email', 'webcam-2way-videochat' ); ?></th><td><input type="email" id="vws-login-email" size="40" value="<?php echo esc_attr( wp_get_current_user()->user_email ); ?>"/></td></tr>
+				<tr><th><?php echo esc_html__( 'PIN', 'webcam-2way-videochat' ); ?></th><td>
 					<input type="text" id="vws-login-pin" size="10" maxlength="6" style="font-size:16px; letter-spacing:3px;" placeholder="______"/>
-					<button type="button" class="button" id="vws-login-sendpin-btn" style="margin-left: 8px;">Send PIN</button>
+					<button type="button" class="button" id="vws-login-sendpin-btn" style="margin-left: 8px;"><?php echo esc_html__( 'Send PIN', 'webcam-2way-videochat' ); ?></button>
 				</td></tr>
 			</table>
-			<button type="button" class="button button-primary" id="vws-login-btn">Login</button>
+			<button type="button" class="button button-primary" id="vws-login-btn"><?php echo esc_html__( 'Login', 'webcam-2way-videochat' ); ?></button>
 			<div id="vws-login-result" style="margin-top: 8px;"></div>
 		</div>
 
 		<div id="vws-step-confirm" style="display:none;">
-			<h5>Step 2: Confirm Email</h5>
-			<p>A confirmation PIN has been sent to your email. Check your inbox (and spam folder).</p>
-			<p><small>Can't find it? Also check other categories like <em>Updates</em> in your email client. Confirmation emails can sometimes take a while to arrive, especially when using email forwarders.</small></p>
+			<h5><?php esc_html_e( 'Step 2: Confirm Email', 'webcam-2way-videochat' ); ?></h5>
+			<p><?php esc_html_e( 'A confirmation PIN has been sent to your email. Check your inbox (and spam folder).', 'webcam-2way-videochat' ); ?></p>
+			<p><small><?php echo wp_kses_post( __( "Can't find it? Also check other categories like <em>Updates</em> in your email client. Confirmation emails can sometimes take a while to arrive, especially when using email forwarders.", 'webcam-2way-videochat' ) ); ?></small></p>
 			<table class="form-table">
-				<tr><th>Confirmation PIN</th><td><input type="text" id="vws-pin" size="10" maxlength="6" style="font-size:16px; letter-spacing:3px;"/></td></tr>
+				<tr><th><?php echo esc_html__( 'Confirmation PIN', 'webcam-2way-videochat' ); ?></th><td><input type="text" id="vws-pin" size="10" maxlength="6" style="font-size:16px; letter-spacing:3px;"/></td></tr>
 			</table>
-			<button type="button" class="button button-primary" id="vws-confirm-btn">Confirm</button>
+			<button type="button" class="button button-primary" id="vws-confirm-btn"><?php echo esc_html__( 'Confirm', 'webcam-2way-videochat' ); ?></button>
 			<div id="vws-confirm-result" style="margin-top: 8px;"></div>
 		</div>
 
 		<div id="vws-step-accounts" style="display:none;">
-			<h5>Step 3: Select Account</h5>
+			<h5><?php esc_html_e( 'Step 3: Select Account', 'webcam-2way-videochat' ); ?></h5>
 			<div id="vws-accounts-list"></div>
 			<div id="vws-accounts-result" style="margin-top: 8px;"></div>
 		</div>
 
 		<div id="vws-step-done" style="display:none;">
 			<div style="padding: 16px; background: #f0f6f0; border-left: 4px solid #00a32a; margin: 10px 0;">
-				<strong>Connected successfully.</strong>
-				<p>Streaming settings have been imported and the linked account details have been updated on VideoWhisper.</p>
+				<strong><?php esc_html_e( 'Connected successfully.', 'webcam-2way-videochat' ); ?></strong>
+				<p><?php esc_html_e( 'Streaming settings have been imported and the linked account details have been updated on VideoWhisper.', 'webcam-2way-videochat' ); ?></p>
 			</div>
 		</div>
 	</div>
 </div>
 
 <details style="max-width:700px; margin-top:18px;">
-	<summary style="cursor:pointer; font-weight:600;">Advanced Settings: Custom Connect CRM</summary>
-	<h4>Remote Connect URL</h4>
+	<summary style="cursor:pointer; font-weight:600;"><?php echo esc_html__( 'Advanced Settings: Custom Connect CRM', 'webcam-2way-videochat' ); ?></summary>
+	<h4><?php esc_html_e( 'Remote Connect URL', 'webcam-2way-videochat' ); ?></h4>
 	<input name="vwsRemoteURL" type="text" id="vwsRemoteURL" size="80" maxlength="256" value="<?php echo esc_attr( $vws_remote_url ); ?>"/>
-	<br>The VideoWhisper CRM site that provides free accounts and streaming services. Change this only when deploying a separate CRM and streaming server to share accounts.
+	<br><?php esc_html_e( 'The VideoWhisper CRM site that provides free accounts and streaming services. Change this only when deploying a separate CRM and streaming server to share accounts.', 'webcam-2way-videochat' ); ?>
 	<?php submit_button( __( 'Save Changes', 'webcam-2way-videochat' ) ); ?>
 </details>
 
@@ -741,6 +811,8 @@ trait WebcamApp {
 (function($) {
 	var remoteURL = <?php echo wp_json_encode( $vws_remote_url ); ?>;
 	var defaultRemoteURL = 'https://consult.videowhisper.com';
+	var L = <?php echo wp_json_encode( $vws_i18n ); ?>;
+	function fmt(str) { var args = Array.prototype.slice.call(arguments, 1); return String(str).replace(/%(\d+)\$s/g, function(m, i) { return args[i - 1]; }); }
 	var apiBase = remoteURL + '/wp-json/video-live-support/v1/remote/';
 	var ajaxURL = <?php echo wp_json_encode( admin_url( 'admin-ajax.php' ) ); ?>;
 	var nonce = <?php echo wp_json_encode( wp_create_nonce( 'vws_remote_connect' ) ); ?>;
@@ -782,7 +854,7 @@ trait WebcamApp {
 
 	function loadConfig() {
 		var btn = $('#vws-connect-btn');
-		btn.prop('disabled', true).text('Connecting...');
+		btn.prop('disabled', true).text(L.connecting);
 		$('#vws-connect-result').html('');
 		remoteURL = ($('#vwsRemoteURL').val() || defaultRemoteURL).replace(/\/+$/, '') || defaultRemoteURL;
 		$('#vwsRemoteURL').val(remoteURL);
@@ -790,8 +862,8 @@ trait WebcamApp {
 
 		$.get(apiBase + 'config').done(function(data) {
 			if (data.error) {
-				$('#vws-connect-result').html('<div style="padding:12px 16px; border-left:4px solid #b32d2e; background:#fef0f0; margin-top:8px;"><strong>Remote Connect API is not available</strong> at <code>' + escHtml(remoteURL) + '</code>.</div>');
-				btn.prop('disabled', false).text('Connect');
+				$('#vws-connect-result').html('<div style="padding:12px 16px; border-left:4px solid #b32d2e; background:#fef0f0; margin-top:8px;">' + fmt(L.apiUnavailable, escHtml(remoteURL)) + '</div>');
+				btn.prop('disabled', false).text(L.connect);
 				return;
 			}
 			enforceReferrerMatch = !!data.enforce_referrer_match;
@@ -815,7 +887,7 @@ trait WebcamApp {
 							if (!isMulti) html += '<option value="">-</option>';
 							f.options.forEach(function(o) { html += '<option value="' + escAttr(o) + '">' + escHtml(o) + '</option>'; });
 							html += '</select>';
-							if (isMulti) html += '<br><small>Hold Ctrl/Cmd to select multiple.</small>';
+							if (isMulti) html += '<br><small>' + escHtml(L.holdMulti) + '</small>';
 						}
 					} else if (f.type === 'textarea') {
 						html += '<textarea id="vws-field-' + escAttr(f.name) + '" rows="3" cols="40"></textarea>';
@@ -833,7 +905,7 @@ trait WebcamApp {
 
 				if (data.form.terms) {
 					var termsHtml = '<label><input type="checkbox" id="vws-agree-terms"> ';
-					termsHtml += data.form.termsUrl ? 'I agree to the <a href="' + escAttr(data.form.termsUrl) + '" target="_blank">terms of service</a>' : escHtml(data.form.terms);
+					termsHtml += data.form.termsUrl ? fmt(L.agreeTermsLink, escAttr(data.form.termsUrl)) : escHtml(data.form.terms);
 					termsHtml += '</label>';
 					$('#vws-form-terms').html(termsHtml);
 				}
@@ -842,8 +914,8 @@ trait WebcamApp {
 			$('#vws-wizard-steps').show();
 		}).fail(function(xhr) {
 			var detail = (xhr.responseJSON && xhr.responseJSON.error) ? xhr.responseJSON.error : '';
-			$('#vws-connect-result').html('<div style="padding:12px 16px; border-left:4px solid #b32d2e; background:#fef0f0; margin-top:8px;"><strong>Remote Connect API is not available</strong> at <code>' + escHtml(remoteURL) + '</code>.' + (detail ? ' Server: ' + escHtml(detail) : '') + '</div>');
-			btn.prop('disabled', false).text('Connect');
+			$('#vws-connect-result').html('<div style="padding:12px 16px; border-left:4px solid #b32d2e; background:#fef0f0; margin-top:8px;">' + fmt(L.apiUnavailable, escHtml(remoteURL)) + (detail ? ' ' + fmt(L.serverDetail, escHtml(detail)) : '') + '</div>');
+			btn.prop('disabled', false).text(L.connect);
 		});
 	}
 
@@ -878,7 +950,7 @@ trait WebcamApp {
 		if (email) {
 			$('#vws-login-email').val(email);
 		}
-		$('#vws-login-result').html('<span style="color:#00a32a;">Enter the PIN from your email and click <strong>Login</strong>.</span>');
+		$('#vws-login-result').html('<span style="color:#00a32a;">' + L.enterPin + '</span>');
 	}
 
 	$('#vws-register-btn').on('click', function() {
@@ -905,7 +977,7 @@ trait WebcamApp {
 		});
 
 		if ($('#vws-agree-terms').length && !$('#vws-agree-terms').is(':checked')) {
-			$('#vws-register-result').html('<span style="color:#b32d2e;">Please agree to the terms of service.</span>');
+			$('#vws-register-result').html('<span style="color:#b32d2e;">' + escHtml(L.agreeTerms) + '</span>');
 			btn.prop('disabled', false);
 			return;
 		}
@@ -931,13 +1003,13 @@ trait WebcamApp {
 			}
 			btn.prop('disabled', false);
 		}).fail(function(xhr) {
-			var msg = xhr.responseJSON ? xhr.responseJSON.error || 'Request failed' : 'Request failed';
+			var msg = xhr.responseJSON ? xhr.responseJSON.error || L.requestFailed : L.requestFailed;
 			var resultHtml = '<span style="color:#b32d2e;">' + escHtml(msg) + '</span>';
 
 			if (xhr.status === 409 && msg.indexOf('already exists for domain') !== -1) {
 				var domainForReminder = siteUrl.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
-				resultHtml += '<br><button type="button" class="button" id="vws-register-reminder" style="margin-top:8px;">Request Reminder for ' + escHtml(domainForReminder) + '</button>';
-				resultHtml += '<br><small style="color:#666;">This sends a login PIN to the original email used for this domain.</small>';
+				resultHtml += '<br><button type="button" class="button" id="vws-register-reminder" style="margin-top:8px;">' + escHtml(fmt(L.requestReminderFor, domainForReminder)) + '</button>';
+				resultHtml += '<br><small style="color:#666;">' + escHtml(L.reminderInfo) + '</small>';
 			}
 
 			$('#vws-register-result').html(resultHtml);
@@ -945,17 +1017,17 @@ trait WebcamApp {
 			$('#vws-register-reminder').on('click', function() {
 				var reminderButton = $(this);
 				var domainForReminder = siteUrl.replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/.*$/, '');
-				reminderButton.prop('disabled', true).text('Sending...');
+				reminderButton.prop('disabled', true).text(L.sending);
 					remotePost('reminder', {
 						account_name: domainForReminder,
 						client_return_url: clientReturnUrl
 					}).done(function(reminderData) {
-					$('#vws-register-result').html('<span style="color:#00a32a;">' + escHtml(reminderData.message || 'Reminder sent.') + '</span>' +
-						'<br><small>Login with the original email to access the account for this domain.</small>' +
-						'<br><button type="button" class="button button-primary" id="vws-goto-login-from-register" style="margin-top:8px;">Login Now</button>');
+					$('#vws-register-result').html('<span style="color:#00a32a;">' + escHtml(reminderData.message || L.reminderSent) + '</span>' +
+						'<br><small>' + escHtml(L.reminderLogin) + '</small>' +
+						'<br><button type="button" class="button button-primary" id="vws-goto-login-from-register" style="margin-top:8px;">' + escHtml(L.loginNow) + '</button>');
 					$('#vws-goto-login-from-register').on('click', function() { switchToLogin(''); });
 				}).fail(function(reminderXhr) {
-					var reminderMsg = reminderXhr.responseJSON ? reminderXhr.responseJSON.error || 'Reminder request failed.' : 'Reminder request failed.';
+					var reminderMsg = reminderXhr.responseJSON ? reminderXhr.responseJSON.error || L.reminderFailed : L.reminderFailed;
 					$('#vws-register-result').html('<span style="color:#b32d2e;">' + escHtml(reminderMsg) + '</span>');
 				});
 			});
@@ -972,21 +1044,21 @@ trait WebcamApp {
 		var btn = $(this);
 		var email = $('#vws-login-email').val().trim();
 		if (!email) {
-			$('#vws-login-result').html('<span style="color:#b32d2e;">Please enter your email address.</span>');
+			$('#vws-login-result').html('<span style="color:#b32d2e;">' + escHtml(L.enterEmail) + '</span>');
 			return;
 		}
-		btn.prop('disabled', true).text('Sending...');
+		btn.prop('disabled', true).text(L.sending);
 			remotePost('login', {
 				email: email,
 				client_return_url: clientReturnUrl
 			}).done(function(data) {
 			state.contact_id = data.contact_id || 0;
-			$('#vws-login-result').html('<span style="color:#00a32a;">' + escHtml(data.message || 'PIN sent! Check your email.') + '</span>');
-			btn.prop('disabled', false).text('Send PIN');
+			$('#vws-login-result').html('<span style="color:#00a32a;">' + escHtml(data.message || L.pinSent) + '</span>');
+			btn.prop('disabled', false).text(L.sendPin);
 		}).fail(function(xhr) {
-			var msg = xhr.responseJSON ? xhr.responseJSON.error || 'Request failed' : 'Request failed';
+			var msg = xhr.responseJSON ? xhr.responseJSON.error || L.requestFailed : L.requestFailed;
 			$('#vws-login-result').html('<span style="color:#b32d2e;">' + escHtml(msg) + '</span>');
-			btn.prop('disabled', false).text('Send PIN');
+			btn.prop('disabled', false).text(L.sendPin);
 		});
 	});
 
@@ -995,14 +1067,14 @@ trait WebcamApp {
 		var email = $('#vws-login-email').val().trim();
 		var pin = $('#vws-login-pin').val().trim();
 		if (!email || !pin) {
-			$('#vws-login-result').html('<span style="color:#b32d2e;">Please enter your email and PIN.</span>');
+			$('#vws-login-result').html('<span style="color:#b32d2e;">' + escHtml(L.enterEmailPin) + '</span>');
 			return;
 		}
-		btn.prop('disabled', true).text('Logging in...');
+		btn.prop('disabled', true).text(L.loggingIn);
 			remotePost('confirm', { email: email, pin: pin }).done(function(data) {
 			if (data.error) {
 				$('#vws-login-result').html('<span style="color:#b32d2e;">' + escHtml(data.error) + '</span>');
-				btn.prop('disabled', false).text('Login');
+				btn.prop('disabled', false).text(L.login);
 				return;
 			}
 			state.contact_id = data.contact_id || 0;
@@ -1014,11 +1086,11 @@ trait WebcamApp {
 			if (data.settings && data.accounts && data.accounts.length === 1) {
 				importSettings(data.accounts[0].token, data.settings, data.account || null);
 			}
-			btn.prop('disabled', false).text('Login');
+			btn.prop('disabled', false).text(L.login);
 		}).fail(function(xhr) {
-			var msg = xhr.responseJSON ? xhr.responseJSON.error || 'PIN verification failed' : 'PIN verification failed';
+			var msg = xhr.responseJSON ? xhr.responseJSON.error || L.pinFailed : L.pinFailed;
 			$('#vws-login-result').html('<span style="color:#b32d2e;">' + escHtml(msg) + '</span>');
-			btn.prop('disabled', false).text('Login');
+			btn.prop('disabled', false).text(L.login);
 		});
 	});
 
@@ -1039,26 +1111,26 @@ trait WebcamApp {
 				if (data.settings && data.accounts && data.accounts.length === 1) {
 					importSettings(data.accounts[0].token, data.settings, data.account || null);
 				} else if ((!data.accounts || !data.accounts.length) && data.account_exists_domain) {
-					var reminderHtml = '<span style="color:#dba617;">An account for <strong>' + escHtml(data.account_exists_domain) + '</strong> already exists under a different contact.</span>';
-					reminderHtml += ' <button type="button" class="button" id="vws-request-reminder" style="margin-top:8px;">Request Reminder</button>';
-					reminderHtml += ' <button type="button" class="button" id="vws-connect-other-email" style="margin-top:8px;">Connect Other Email</button>';
+					var reminderHtml = '<span style="color:#dba617;">' + fmt(L.accountExists, escHtml(data.account_exists_domain)) + '</span>';
+					reminderHtml += ' <button type="button" class="button" id="vws-request-reminder" style="margin-top:8px;">' + escHtml(L.requestReminder) + '</button>';
+					reminderHtml += ' <button type="button" class="button" id="vws-connect-other-email" style="margin-top:8px;">' + escHtml(L.connectOther) + '</button>';
 					$('#vws-confirm-result').html(reminderHtml);
 
 					$('#vws-connect-other-email').on('click', function() { switchToLogin(''); });
 
 					$('#vws-request-reminder').on('click', function() {
 						var reminderButton = $(this);
-						reminderButton.prop('disabled', true).text('Sending...');
+						reminderButton.prop('disabled', true).text(L.sending);
 							remotePost('reminder', {
 								account_name: data.account_exists_domain,
 								client_return_url: clientReturnUrl
 							}).done(function(reminderData) {
-							$('#vws-confirm-result').html('<span style="color:#00a32a;">' + escHtml(reminderData.message || 'Reminder sent.') + '</span>' +
-								'<br><small>Login with the original email to access the account for this domain.</small>' +
-								'<br><button type="button" class="button button-primary" id="vws-goto-login-from-confirm" style="margin-top:8px;">Login Now</button>');
+							$('#vws-confirm-result').html('<span style="color:#00a32a;">' + escHtml(reminderData.message || L.reminderSent) + '</span>' +
+								'<br><small>' + escHtml(L.reminderLogin) + '</small>' +
+								'<br><button type="button" class="button button-primary" id="vws-goto-login-from-confirm" style="margin-top:8px;">' + escHtml(L.loginNow) + '</button>');
 							$('#vws-goto-login-from-confirm').on('click', function() { switchToLogin(''); });
 						}).fail(function(reminderXhr) {
-							var reminderMsg = reminderXhr.responseJSON ? reminderXhr.responseJSON.error || 'Reminder request failed.' : 'Reminder request failed.';
+							var reminderMsg = reminderXhr.responseJSON ? reminderXhr.responseJSON.error || L.reminderFailed : L.reminderFailed;
 							$('#vws-confirm-result').html('<span style="color:#b32d2e;">' + escHtml(reminderMsg) + '</span>');
 						});
 					});
@@ -1066,7 +1138,7 @@ trait WebcamApp {
 			}
 			btn.prop('disabled', false);
 		}).fail(function(xhr) {
-			var msg = xhr.responseJSON ? xhr.responseJSON.error || 'Confirmation failed' : 'Confirmation failed';
+			var msg = xhr.responseJSON ? xhr.responseJSON.error || L.confirmFailed : L.confirmFailed;
 			$('#vws-confirm-result').html('<span style="color:#b32d2e;">' + escHtml(msg) + '</span>');
 			btn.prop('disabled', false);
 		});
@@ -1085,32 +1157,32 @@ trait WebcamApp {
 		});
 		var html = '';
 		if (orderedAccounts.length > 0) {
-			html += '<table class="widefat fixed striped"><thead><tr><th>Account</th><th>Token</th><th>Action</th></tr></thead><tbody>';
+			html += '<table class="widefat fixed striped"><thead><tr><th>' + escHtml(L.account) + '</th><th>' + escHtml(L.token) + '</th><th>' + escHtml(L.action) + '</th></tr></thead><tbody>';
 			orderedAccounts.forEach(function(a) {
 				var recommended = normalizeAccountName(a.name) === siteDomain;
 				html += '<tr><td>' + escHtml(a.name);
 				if (recommended) {
-					html += ' <strong style="color:#00a32a;">Recommended</strong>';
+					html += ' <strong style="color:#00a32a;">' + escHtml(L.recommended) + '</strong>';
 				}
 				html += '</td><td><code>' + escHtml((a.token || '').substring(0, 20)) + '...</code></td>';
-				html += '<td><button type="button" class="button button-primary vws-select-account" data-token="' + escAttr(a.token) + '">' + (recommended ? 'Use This Account (Recommended)' : 'Use This Account') + '</button></td></tr>';
+				html += '<td><button type="button" class="button button-primary vws-select-account" data-token="' + escAttr(a.token) + '">' + escHtml(recommended ? L.useAccountRec : L.useAccount) + '</button></td></tr>';
 			});
 			html += '</tbody></table>';
 		} else {
-			html += '<p style="color:#dba617;">No accounts found for this contact. Create a new account below.</p>';
+			html += '<p style="color:#dba617;">' + escHtml(L.noAccounts) + '</p>';
 		}
 
 		var limit = parseInt(accountsLimit, 10) || 0;
 		if (limit > 0 && orderedAccounts.length >= limit) {
-			html += '<p style="color:#b32d2e; margin-top:10px;"><strong>Account limit reached</strong> (' + orderedAccounts.length + '/' + limit + ').</p>';
+			html += '<p style="color:#b32d2e; margin-top:10px;">' + fmt(L.accountLimit, orderedAccounts.length, limit) + '</p>';
 		} else {
 			html += '<div id="vws-new-account-section" style="margin-top:12px;">';
-			html += '<button type="button" class="button" id="vws-show-new-account">Create New Account</button>';
+			html += '<button type="button" class="button" id="vws-show-new-account">' + escHtml(L.createNewAccount) + '</button>';
 			html += '<div id="vws-new-account-form" style="display:none; margin-top:10px; padding:12px; background:#f6f7f7; border:1px solid #c3c4c7; border-radius:4px;">';
-			html += '<h5 style="margin:0 0 8px;">Create New Account</h5>';
-			html += '<label>Website / Domain: <input type="text" id="vws-new-account-website" size="40" value="' + escAttr(siteUrl) + '"' + (enforceReferrerMatch ? ' readonly' : '') + '></label>';
-			html += '<br><button type="button" class="button button-primary" id="vws-create-account-btn" style="margin-top:8px;">Create Account</button>';
-			html += ' <button type="button" class="button" id="vws-cancel-new-account" style="margin-top:8px;">Cancel</button>';
+			html += '<h5 style="margin:0 0 8px;">' + escHtml(L.createNewAccount) + '</h5>';
+			html += '<label>' + escHtml(L.websiteDomain) + ' <input type="text" id="vws-new-account-website" size="40" value="' + escAttr(siteUrl) + '"' + (enforceReferrerMatch ? ' readonly' : '') + '></label>';
+			html += '<br><button type="button" class="button button-primary" id="vws-create-account-btn" style="margin-top:8px;">' + escHtml(L.createAccount) + '</button>';
+			html += ' <button type="button" class="button" id="vws-cancel-new-account" style="margin-top:8px;">' + escHtml(L.cancel) + '</button>';
 			html += '<div id="vws-new-account-result" style="margin-top:8px;"></div></div></div>';
 		}
 
@@ -1123,13 +1195,13 @@ trait WebcamApp {
 
 			$('.vws-select-account').on('click', function() {
 				var token = $(this).data('token');
-				$(this).prop('disabled', true).text('Loading...');
+				$(this).prop('disabled', true).text(L.loading);
 				remotePost('settings', { token: token }).done(function(data) {
 				if (data.settings) {
 					importSettings(token, data.settings, data.account || null);
 				}
 			}).fail(function() {
-				$('#vws-accounts-result').html('<span style="color:#b32d2e;">Failed to retrieve settings.</span>');
+				$('#vws-accounts-result').html('<span style="color:#b32d2e;">' + escHtml(L.settingsFailed) + '</span>');
 			});
 		});
 
@@ -1147,19 +1219,19 @@ trait WebcamApp {
 			var btn = $(this);
 			var website = $('#vws-new-account-website').val().trim();
 			if (!website) {
-				$('#vws-new-account-result').html('<span style="color:#b32d2e;">Please enter a website / domain.</span>');
+				$('#vws-new-account-result').html('<span style="color:#b32d2e;">' + escHtml(L.enterWebsite) + '</span>');
 				return;
 			}
-			btn.prop('disabled', true).text('Creating...');
+			btn.prop('disabled', true).text(L.creating);
 			var payload = { contact_id: state.contact_id, website: website };
 			if (state.remote_token) payload.remote_token = state.remote_token;
 			else payload.pin = state.pin;
 				remotePost('account_new', payload).done(function(data) {
 					if (data.error) {
 						$('#vws-new-account-result').html('<span style="color:#b32d2e;">' + escHtml(data.error) + '</span>');
-						btn.prop('disabled', false).text('Create Account');
+						btn.prop('disabled', false).text(L.createAccount);
 					} else {
-						$('#vws-new-account-result').html('<span style="color:#00a32a;">' + escHtml(data.message || 'Account created!') + '</span>');
+						$('#vws-new-account-result').html('<span style="color:#00a32a;">' + escHtml(data.message || L.accountCreated) + '</span>');
 						if (data.account && data.account.token && data.settings) {
 							importSettings(data.account.token, data.settings, data.account);
 						} else if (data.account && data.account.token) {
@@ -1177,28 +1249,28 @@ trait WebcamApp {
 						}
 					}
 				}).fail(function(xhr) {
-				var msg = xhr.responseJSON ? xhr.responseJSON.error || 'Account creation failed' : 'Account creation failed';
+				var msg = xhr.responseJSON ? xhr.responseJSON.error || L.accountCreateFailed : L.accountCreateFailed;
 				var errHtml = '<span style="color:#b32d2e;">' + escHtml(msg) + '</span>';
 				if (xhr.responseJSON && xhr.responseJSON.account_exists_domain) {
-					errHtml += '<br><button type="button" class="button" id="vws-acct-request-reminder" style="margin-top:8px;">Request Reminder for ' + escHtml(xhr.responseJSON.account_exists_domain) + '</button>';
-					errHtml += ' <button type="button" class="button" id="vws-acct-connect-other" style="margin-top:8px;">Connect Other Email</button>';
+					errHtml += '<br><button type="button" class="button" id="vws-acct-request-reminder" style="margin-top:8px;">' + escHtml(fmt(L.requestReminderFor, xhr.responseJSON.account_exists_domain)) + '</button>';
+					errHtml += ' <button type="button" class="button" id="vws-acct-connect-other" style="margin-top:8px;">' + escHtml(L.connectOther) + '</button>';
 				}
 				$('#vws-new-account-result').html(errHtml);
 				$('#vws-acct-request-reminder').on('click', function() {
 					var reminderButton = $(this);
-					reminderButton.prop('disabled', true).text('Sending...');
+					reminderButton.prop('disabled', true).text(L.sending);
 					remotePost('reminder', {
 						account_name: xhr.responseJSON.account_exists_domain,
 						client_return_url: clientReturnUrl
 					}).done(function(reminderData) {
-						$('#vws-new-account-result').html('<span style="color:#00a32a;">' + escHtml(reminderData.message || 'Reminder sent.') + '</span><br><small>Login with the original email to access the account for this domain.</small>');
+						$('#vws-new-account-result').html('<span style="color:#00a32a;">' + escHtml(reminderData.message || L.reminderSent) + '</span><br><small>' + escHtml(L.reminderLogin) + '</small>');
 					}).fail(function(reminderXhr) {
-						var reminderMsg = reminderXhr.responseJSON ? reminderXhr.responseJSON.error || 'Reminder request failed.' : 'Reminder request failed.';
+						var reminderMsg = reminderXhr.responseJSON ? reminderXhr.responseJSON.error || L.reminderFailed : L.reminderFailed;
 						$('#vws-new-account-result').html('<span style="color:#b32d2e;">' + escHtml(reminderMsg) + '</span>');
 					});
 				});
 				$('#vws-acct-connect-other').on('click', function() { switchToLogin(''); });
-				btn.prop('disabled', false).text('Create Account');
+				btn.prop('disabled', false).text(L.createAccount);
 			});
 		});
 	}
@@ -1220,21 +1292,21 @@ trait WebcamApp {
 		};
 		if (account) saveData.account_info = JSON.stringify(account);
 		$.post(ajaxURL, saveData).done(function(resp) {
-			var doneHtml = '<div style="padding: 16px; background: #f0f6f0; border-left: 4px solid #00a32a; margin: 10px 0;"><strong>Connected successfully.</strong><p>Streaming settings have been imported and the linked account details have been updated on VideoWhisper.</p></div>';
+			var doneHtml = '<div style="padding: 16px; background: #f0f6f0; border-left: 4px solid #00a32a; margin: 10px 0;"><strong>' + escHtml(L.connectedOk) + '</strong><p>' + escHtml(L.importedInfo) + '</p></div>';
 			if (resp && resp.success && resp.data && resp.data.push_warning) {
 				$('#vws-accounts-result').html('<span style="color:#dba617;">' + escHtml(resp.data.push_warning) + '</span>');
-				doneHtml = '<div style="padding: 16px; background: #fff8e5; border-left: 4px solid #dba617; margin: 10px 0;"><strong>Connected with warning.</strong><p>' + escHtml(resp.data.push_warning) + '</p><p>Use Sync Account after correcting the CRM allow-list or endpoint settings.</p></div>';
+				doneHtml = '<div style="padding: 16px; background: #fff8e5; border-left: 4px solid #dba617; margin: 10px 0;"><strong>' + escHtml(L.connectedWarn) + '</strong><p>' + escHtml(resp.data.push_warning) + '</p><p>' + escHtml(L.useSyncAfter) + '</p></div>';
 			}
 			$('#vws-step-done').html(doneHtml).show();
 			$('#vws-step-accounts').hide();
 			$('#vws-step-confirm').hide();
 		}).fail(function() {
-			$('#vws-accounts-result').html('<span style="color:#b32d2e;">Failed to save settings locally.</span>');
+			$('#vws-accounts-result').html('<span style="color:#b32d2e;">' + escHtml(L.saveFailed) + '</span>');
 		});
 	}
 
 	$('#vws-disconnect-btn').on('click', function() {
-		if (!confirm('Disconnect from VideoWhisper? Server settings will be kept but connection state will be cleared.')) return;
+		if (!confirm(L.confirmDisconnect)) return;
 		$.post(ajaxURL, { action: 'vw_2w_vws_remote_save', _wpnonce: nonce, disconnect: 1 }).done(function() {
 			location.reload();
 		});
@@ -1250,11 +1322,11 @@ trait WebcamApp {
 	}
 
 	static function vw_2w_vws_remote_save() {
-        if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) { wp_send_json_error( 'POST required.', 405 ); }
+        if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) { wp_send_json_error( __( 'POST required.', 'webcam-2way-videochat' ), 405 ); }
 		check_ajax_referer( 'vws_remote_connect', '_wpnonce' );
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( 'Permission denied.', 403 );
+			wp_send_json_error( __( 'Permission denied.', 'webcam-2way-videochat' ), 403 );
 		}
 
 		$options = self::getOptions();
@@ -1272,7 +1344,7 @@ trait WebcamApp {
 			$options['vwsPlanProperties'] = '';
 			$options['vwsAccountCreated'] = '';
 			update_option( 'VWvideoChatOptions', $options );
-			wp_send_json_success( array( 'message' => 'Disconnected.' ) );
+			wp_send_json_success( array( 'message' => __( 'Disconnected.', 'webcam-2way-videochat' ) ) );
 		}
 
 		if ( isset( $_POST['contact_id'] ) ) {
@@ -1394,7 +1466,7 @@ trait WebcamApp {
         update_option( 'VWvideoChatOptions', $options );
         $sync = self::streamingSecuritySync( true, true );
         $response = array(
-            'message' => 'Settings saved.',
+            'message' => __( 'Settings saved.', 'webcam-2way-videochat' ),
             'imported_keys' => array_values( array_unique( $imported_keys ) ), 'retrieved_keys' => $retrieved_keys,
             'pushed_properties' => $sync['pushed'] ?? array(),
             'needs_action' => self::streamingSecurityNeedsAction( $sync ),
@@ -1410,7 +1482,7 @@ trait WebcamApp {
 		$options = self::getOptions();
 
 		if ( empty( $options['webcamAppEnabled'] ) ) {
-			return '<div class="ui segment red">Webcam App is disabled in VideoCalls settings.</div>';
+			return '<div class="ui segment red">' . esc_html__( 'Webcam App is disabled in VideoCalls settings.', 'webcam-2way-videochat' ) . '</div>';
 		}
 
 		$args = shortcode_atts(

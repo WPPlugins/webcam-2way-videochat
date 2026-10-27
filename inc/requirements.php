@@ -19,19 +19,19 @@ trait Requirements {
 		return array(
 			'setup' => array
 			(
-				'title' => 'Start Setup',
-				'warning' => 'Plugin requires setup to configure and activate features.',
-				'info' => 'Setting up features. Setup involves multiple steps for configuring and activating videochat features.',
-				'fix' => 'Start from Setup Overview page: see backend documentation, setup tutorial',
+				'title' => __( 'Start Setup', 'webcam-2way-videochat' ),
+				'warning' => __( 'Plugin requires setup to configure and activate features.', 'webcam-2way-videochat' ),
+				'info' => __( 'Setting up features. Setup involves multiple steps for configuring and activating videochat features.', 'webcam-2way-videochat' ),
+				'fix' => __( 'Start from Setup Overview page: see backend documentation, setup tutorial', 'webcam-2way-videochat' ),
 				'url' => $adminSettings .'setup',
 			),
 
 			'setup_pages' => array
 			(
-				'title' => 'Setup Pages',
-				'warning' => 'Pages to access functionality are not setup, yet.',
-				'info' => 'Accessing main features: broadcast live channels, list channels.',
-				'fix' => 'Setup feature pages and menu from Pages tab in settings.',
+				'title' => __( 'Setup Pages', 'webcam-2way-videochat' ),
+				'warning' => __( 'Pages to access functionality are not setup, yet.', 'webcam-2way-videochat' ),
+				'info' => __( 'Accessing main features: broadcast live channels, list channels.', 'webcam-2way-videochat' ),
+				'fix' => __( 'Setup feature pages and menu from Pages tab in settings.', 'webcam-2way-videochat' ),
 				'url' => $adminSettings . 'pages',
 				'type' => 'option_configured',
 				'option' => 'p_videowhisper_videochat_manage'
@@ -40,48 +40,64 @@ trait Requirements {
 			'vwsSocket' => array(
 				'type'    => 'option_configured',
 				'option'  => 'vwsSocket',
-				'title'   => 'Configure P2P WebRTC using VideoWhisper WebRTC',
-				'warning' => 'P2P was not configured, yet. ',
-				'info'    => 'P2P in HTML5 Videochat, using VideoWhisper WebRTC',
-				'fix'     => 'Get a FREE or paid account from <a href="https://webrtchost.com/hosting-plans/#WebRTC-Only" target="_blank">WebRTC Host: P2P</a> and configure VideoWhisper WebRTC Adress & Token in settings, or install your own <a href="https://github.com/videowhisper/videowhisper-webrtc">VideoWhisper WebRTC</a> and own STUN/TURN servers. Or skip if you use Wowza SE.',
+				'title'   => __( 'Configure P2P WebRTC using VideoWhisper WebRTC', 'webcam-2way-videochat' ),
+				'warning' => __( 'P2P was not configured, yet. ', 'webcam-2way-videochat' ),
+				'info'    => __( 'P2P in HTML5 Videochat, using VideoWhisper WebRTC', 'webcam-2way-videochat' ),
+				'fix'     => sprintf(
+					/* translators: 1: URL of WebRTC Host P2P plans, 2: URL of VideoWhisper WebRTC on GitHub */
+					__( 'Get a FREE or paid account from <a href="%1$s" target="_blank">WebRTC Host: P2P</a> and configure VideoWhisper WebRTC Adress & Token in settings, or install your own <a href="%2$s">VideoWhisper WebRTC</a> and own STUN/TURN servers. Or skip if you use Wowza SE.', 'webcam-2way-videochat' ),
+					'https://webrtchost.com/hosting-plans/#WebRTC-Only',
+					'https://github.com/videowhisper/videowhisper-webrtc'
+				),
 				'url'     => $adminSettings . 'server',
 
 			),
 			'wsURLWebRTC_configure' => array(
 				'type'    => 'option_configured',
 				'option'  => 'wsURLWebRTC',
-				'title'   => 'Configure WebRTC relay using Wowza SE',
-				'warning' => 'A WebRTC relay address was not configured, yet.',
-				'info'    => 'HTML5 Videochat',
-				'fix'     => 'Deploy solution on <a href="https://webrtchost.com/hosting-plans/#Complete-Hosting" target="_blank">Complete Turnkey Streaming Hosting from WebRTChost.com</A> (recommended) for full capabilities or add only WebRTC relay streaming service using <A href="https://webrtchost.com/hosting-plans/#Streaming-Only" target="_blank">remote streaming service with RTMP/WebRTC/HLS/DASH</A>. For more details see <a href="https://videowhisper.com/?p=Requirements" target="_vwrequirements">requirements</a>. Skip if you use P2P with VideoWhisper WebRTC. Only 1 WebRTC server type is required.',
+				'title'   => __( 'Configure WebRTC relay using Wowza SE', 'webcam-2way-videochat' ),
+				'warning' => __( 'A WebRTC relay address was not configured, yet.', 'webcam-2way-videochat' ),
+				'info'    => __( 'HTML5 Videochat', 'webcam-2way-videochat' ),
+				'fix'     => sprintf(
+					/* translators: 1: URL of complete turnkey streaming hosting plans, 2: URL of streaming-only hosting plans, 3: URL of requirements page */
+					__( 'Deploy solution on <a href="%1$s" target="_blank">Complete Turnkey Streaming Hosting from WebRTChost.com</A> (recommended) for full capabilities or add only WebRTC relay streaming service using <A href="%2$s" target="_blank">remote streaming service with RTMP/WebRTC/HLS/DASH</A>. For more details see <a href="%3$s" target="_vwrequirements">requirements</a>. Skip if you use P2P with VideoWhisper WebRTC. Only 1 WebRTC server type is required.', 'webcam-2way-videochat' ),
+					'https://webrtchost.com/hosting-plans/#Complete-Hosting',
+					'https://webrtchost.com/hosting-plans/#Streaming-Only',
+					'https://videowhisper.com/?p=Requirements'
+				),
 				'url'     => $adminSettings . 'server',
 			),
 
 		'resources' => array
 			(
-				'title' => 'Review Suggested Plugins',
-				'warning' => 'You did not check suggested plugins and support resources, yet.',
-				'info' => 'Extend solution functionality and optimize security, reliability.',
-				'fix' => 'Review suggested plugins and support options on Support Resources section.',
+				'title' => __( 'Review Suggested Plugins', 'webcam-2way-videochat' ),
+				'warning' => __( 'You did not check suggested plugins and support resources, yet.', 'webcam-2way-videochat' ),
+				'info' => __( 'Extend solution functionality and optimize security, reliability.', 'webcam-2way-videochat' ),
+				'fix' => __( 'Review suggested plugins and support options on Support Resources section.', 'webcam-2way-videochat' ),
 				'url' => $adminSettings .'support#plugins',
 			),
 						
 		'review' => array
 			(
-				'title' => 'Support Developers with a Review',
-				'warning' => 'You did not review plugin, yet.',
-				'info' => 'If you have nice ideas, suggestions for further development or just want to share your experience or tips for other website owners, leave a review on WP repository. Skip this if you do not want to support the developers.',
-				'fix' => 'Leave a good review on WP repository to support plugin developers.',
+				'title' => __( 'Support Developers with a Review', 'webcam-2way-videochat' ),
+				'warning' => __( 'You did not review plugin, yet.', 'webcam-2way-videochat' ),
+				'info' => __( 'If you have nice ideas, suggestions for further development or just want to share your experience or tips for other website owners, leave a review on WP repository. Skip this if you do not want to support the developers.', 'webcam-2way-videochat' ),
+				'fix' => __( 'Leave a good review on WP repository to support plugin developers.', 'webcam-2way-videochat' ),
 				'url' => 'https://wordpress.org/plugins/webcam-2way-videochat/reviews/#new-post',
 				'manual' => 1,
 			),
 	
 			'brave' => array
 			(
-				'title' => 'Try HTML5 Brave Browser',
-				'warning' => 'You did not try Brave, yet.',
-				'info' => 'Test site in a privacy & ad blocking browser, add an extra income source, support developers. <a href="https://brave.com/pai553">Brave</a> is a special build of the popular Chrome browser, focused on privacy & speed & ad blocking and is already used by millions. You can easily test if certain site features are disabled by privacy features, cookie restrictions or common ad blocking rules. Brave users get airdrops and rewards from ads they are willing to watch and content creators (publishers) like site owners get tips and automated revenue from visitors. See the <a href="' . $adminSettings .'tips#brave">Tips options section</a> for receiving Brave tips on your own site.',
-				'fix' => 'Try the Brave Browser. Skip if you do not want to try this option, yet.',
+				'title' => __( 'Try HTML5 Brave Browser', 'webcam-2way-videochat' ),
+				'warning' => __( 'You did not try Brave, yet.', 'webcam-2way-videochat' ),
+				'info' => sprintf(
+					/* translators: 1: URL of Brave browser, 2: URL of Tips settings section */
+					__( 'Test site in a privacy & ad blocking browser, add an extra income source, support developers. <a href="%1$s">Brave</a> is a special build of the popular Chrome browser, focused on privacy & speed & ad blocking and is already used by millions. You can easily test if certain site features are disabled by privacy features, cookie restrictions or common ad blocking rules. Brave users get airdrops and rewards from ads they are willing to watch and content creators (publishers) like site owners get tips and automated revenue from visitors. See the <a href="%2$s">Tips options section</a> for receiving Brave tips on your own site.', 'webcam-2way-videochat' ),
+					'https://brave.com/pai553',
+					$adminSettings . 'tips#brave'
+				),
+				'fix' => __( 'Try the Brave Browser. Skip if you do not want to try this option, yet.', 'webcam-2way-videochat' ),
 				'url' => 'https://brave.com/pai553',
 				'manual' => 1,
 			),
@@ -143,15 +159,17 @@ trait Requirements {
 			$nonce   = wp_create_nonce( 'vw_2w_notice' );
 	?>
     <div id="vwNotice" class="notice notice-success is-dismissible">
-        <h4>VideoCalls Plugin: What to do next?</h4>Turnkey Site Setup Wizard with Requirement Checkpoints and Suggestions
+        <h4><?php echo esc_html__( 'VideoCalls Plugin: What to do next?', 'webcam-2way-videochat' ); ?></h4><?php echo esc_html__( 'Turnkey Site Setup Wizard with Requirement Checkpoints and Suggestions', 'webcam-2way-videochat' ); ?>
 
         <?php echo wp_kses_post( self::requirementRender($requirement['label'], 'overview', $requirement) ); ?>
-        <a href="<?php echo esc_url( $adminPage ); ?>setup" >Setup Overview</a>
-        | <a href="<?php echo esc_url( $adminPage ); ?>setup&skip=<?php echo esc_attr( $requirement['label'] )?>">Skip "<?php echo esc_html( $requirement['title'] )?>"</a>
+        <a href="<?php echo esc_url( $adminPage ); ?>setup" ><?php echo esc_html__( 'Setup Overview', 'webcam-2way-videochat' ); ?></a>
+        | <a href="<?php echo esc_url( $adminPage ); ?>setup&skip=<?php echo esc_attr( $requirement['label'] )?>"><?php
+		/* translators: %s: requirement title */
+		echo esc_html( sprintf( __( 'Skip "%s"', 'webcam-2way-videochat' ), $requirement['title'] ) ); ?></a>
 
-        | <a href="<?php echo esc_url( $adminPage ); ?>support" >Support Resources</a>
-        | <a target="_videowhisper" href="https://videowhisper.com/tickets_submit.php" >Contact Developers</a>
-        | <a  href="#" onclick="noticeAction('remind', '<?php echo esc_attr( $requirement['label'] )?>')" >Remind me Tomorrow</a>
+        | <a href="<?php echo esc_url( $adminPage ); ?>support" ><?php echo esc_html__( 'Support Resources', 'webcam-2way-videochat' ); ?></a>
+        | <a target="_videowhisper" href="https://videowhisper.com/tickets_submit.php" ><?php echo esc_html__( 'Contact Developers', 'webcam-2way-videochat' ); ?></a>
+        | <a  href="#" onclick="noticeAction('remind', '<?php echo esc_attr( $requirement['label'] )?>')" ><?php echo esc_html__( 'Remind me Tomorrow', 'webcam-2way-videochat' ); ?></a>
 
     </div>
 
@@ -329,35 +347,46 @@ box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 			}
 
 
-			$htmlCode = 'Requirement check: ' . $requirement['title'];
+			/* translators: %s: requirement title */
+			$htmlCode = sprintf( __( 'Requirement check: %s', 'webcam-2way-videochat' ), $requirement['title'] );
 
-			if ($isPresent) $htmlCode .= ' = Checked.';
+			if ($isPresent) $htmlCode .= ' ' . __( '= Checked.', 'webcam-2way-videochat' );
 			else
 			{
 
-				$htmlCode .= '<div class="vwInfo"><b>' . $requirement['warning'] . '</b> Required for: ' . $requirement['info'] .
-					'<br>Quick Fix: ' . $requirement['fix'] . '</div>';
+				$htmlCode .= '<div class="vwInfo"><b>' . $requirement['warning'] . '</b> ' .
+					/* translators: %s: what the requirement is needed for */
+					sprintf( __( 'Required for: %s', 'webcam-2way-videochat' ), $requirement['info'] ) .
+					'<br>' .
+					/* translators: %s: suggested fix */
+					sprintf( __( 'Quick Fix: %s', 'webcam-2way-videochat' ), $requirement['fix'] ) . '</div>';
 			}
 			break;
 
 		case 'overview':
 
-			$htmlButton = '<br><a class="button" href="' . $requirement['url'] . '">' .($isPresent?'Review':'Proceed'). '</a>';
+			$htmlButton = '<br><a class="button" href="' . $requirement['url'] . '">' .($isPresent ? esc_html__( 'Review', 'webcam-2way-videochat' ) : esc_html__( 'Proceed', 'webcam-2way-videochat' )). '</a>';
 			
 			$adminPage = 'admin.php?page=videocalls&tab=';
 
 
-			if (self::requirementStatus($requirement, 'skip')) $htmlButton .=  ' <a class="button" href="' . esc_url( $adminPage . 'setup&unskip=' . rawurlencode( $requirement['label'] ) ) . '">UnSkip</a>';
+			if (self::requirementStatus($requirement, 'skip')) $htmlButton .=  ' <a class="button" href="' . esc_url( $adminPage . 'setup&unskip=' . rawurlencode( $requirement['label'] ) ) . '">' . esc_html__( 'UnSkip', 'webcam-2way-videochat' ) . '</a>';
 			//elseif (!$isPresent) $htmlButton .=  ' <a class="button" href="' . $adminPage . 'setup&skip=' . $requirement['label'] . '">Skip</a>';
 			
-			if (!$isPresent && ( $requirement['manual'] ?? false ) ) $htmlButton .=  ' <a class="button" href="' . esc_url( $adminPage . 'setup&done=' . rawurlencode( $requirement['label'] ) ) . '">Done</a>';
+			if (!$isPresent && ( $requirement['manual'] ?? false ) ) $htmlButton .=  ' <a class="button" href="' . esc_url( $adminPage . 'setup&done=' . rawurlencode( $requirement['label'] ) ) . '">' . esc_html__( 'Done', 'webcam-2way-videochat' ) . '</a>';
 			
-			if ($isPresent) $htmlButton .=  ' <a class="button" href="' . esc_url( $adminPage . 'setup&check=' . rawurlencode( $requirement['label'] ) ) . '">Check Again</a>';
+			if ($isPresent) $htmlButton .=  ' <a class="button" href="' . esc_url( $adminPage . 'setup&check=' . rawurlencode( $requirement['label'] ) ) . '">' . esc_html__( 'Check Again', 'webcam-2way-videochat' ) . '</a>';
 
-			if ($requirement['updated'] ?? false)  $htmlButton .=  ' <small style="float:right"> Status: ' .($requirement['status']?'Done':'Required'). ' Updated: ' . wp_date("F j, Y, g:i a", $requirement['updated']) . '</small>';
+			if ($requirement['updated'] ?? false)  $htmlButton .=  ' <small style="float:right"> ' .
+				/* translators: 1: requirement status (Done or Required), 2: date and time of last update */
+				esc_html( sprintf( __( 'Status: %1$s Updated: %2$s', 'webcam-2way-videochat' ), ($requirement['status'] ? __( 'Done', 'webcam-2way-videochat' ) : __( 'Required', 'webcam-2way-videochat' )), wp_date("F j, Y, g:i a", $requirement['updated']) ) ) . '</small>';
 
-			$htmlCode = '<div class="vwInfo"><b>' . esc_html( $requirement['title'] ) . '</b>: ' . ($isPresent?'Checked. ':'<b>' . esc_html( $requirement['warning'] ) . '</b> ') .  'Required for: ' . esc_html( $requirement['info'] ) .
-				'<br>Quick Fix: ' . wp_kses_post( $requirement['fix'] ) . $htmlButton . '</div>';
+			$htmlCode = '<div class="vwInfo"><b>' . esc_html( $requirement['title'] ) . '</b>: ' . ($isPresent ? esc_html__( 'Checked.', 'webcam-2way-videochat' ) . ' ' : '<b>' . esc_html( $requirement['warning'] ) . '</b> ') .
+				/* translators: %s: what the requirement is needed for */
+				esc_html( sprintf( __( 'Required for: %s', 'webcam-2way-videochat' ), $requirement['info'] ) ) .
+				'<br>' .
+				/* translators: %s: suggested fix, may contain links */
+				wp_kses_post( sprintf( __( 'Quick Fix: %s', 'webcam-2way-videochat' ), $requirement['fix'] ) ) . $htmlButton . '</div>';
 
 			break;
 		}

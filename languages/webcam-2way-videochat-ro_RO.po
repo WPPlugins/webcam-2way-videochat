@@ -1,0 +1,1429 @@
+# Translation of webcam-2way-videochat in Romanian
+# This file is distributed under the same license as the webcam-2way-videochat package.
+msgid ""
+msgstr ""
+"Project-Id-Version: webcam-2way-videochat\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/webcam-2way-videochat\n"
+"POT-Creation-Date: 2026-10-25T20:42:06+00:00\n"
+"PO-Revision-Date: 2026-10-25 00:00+0000\n"
+"Last-Translator: VideoWhisper.com <support@videowhisper.com>\n"
+"Language-Team: Romanian\n"
+"Language: ro_RO\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);\n"
+"X-Domain: webcam-2way-videochat\n"
+
+#. Plugin Name of the plugin
+#: webcam-2way-videochat.php:3
+msgid "2Way VideoCalls and Random Chat - HTML5 Webcam Videochat"
+msgstr "2Way VideoCalls and Random Chat - HTML5 Webcam Videochat"
+
+#. Plugin URI of the plugin
+#: webcam-2way-videochat.php:4
+msgid "https://videowhisper.com/?p=WordPress-Webcam-2Way-VideoChat"
+msgstr "https://videowhisper.com/?p=WordPress-Webcam-2Way-VideoChat"
+
+#. Description of the plugin
+#: webcam-2way-videochat.php:5
+msgid "<strong>2Way VideoCalls and Random Chat - HTML5 Webcam Videochat</strong> provides instant web based 1 on 1 private video call rooms using HTML5 Videochat.  <a href='https://videowhisper.com/tickets_submit.php?topic=2Way+VideoCalls+Plugin'>Contact Support</a> | <a href='admin.php?page=videocalls&tab=setup'>Setup</a>"
+msgstr "<strong>2Way VideoCalls and Random Chat - HTML5 Webcam Videochat</strong> oferă camere instant, în browser, pentru apeluri video private 1 la 1, folosind videochat HTML5.  <a href='https://videowhisper.com/tickets_submit.php?topic=2Way+VideoCalls+Plugin'>Contactează suportul</a> | <a href='admin.php?page=videocalls&tab=setup'>Configurare</a>"
+
+#. Author of the plugin
+#: webcam-2way-videochat.php:9
+msgid "VideoWhisper.com"
+msgstr "VideoWhisper.com"
+
+#. Author URI of the plugin
+#: webcam-2way-videochat.php:10
+msgid "https://videowhisper.com/"
+msgstr "https://videowhisper.com/"
+
+#: inc/h5videochat.php:202 inc/webcamapp.php:271
+msgid "I am"
+msgstr "Sunt"
+
+#: inc/h5videochat.php:206 inc/webcamapp.php:282
+msgid "From"
+msgstr "Din"
+
+#: inc/h5videochat.php:209 inc/h5videochat.php:226
+msgid "Select Country"
+msgstr "Selectează țara"
+
+#: inc/h5videochat.php:214 inc/webcamapp.php:277
+msgid "Looking for"
+msgstr "Caut"
+
+#: inc/h5videochat.php:217
+msgid "Select Gender"
+msgstr "Selectează genul"
+
+#: inc/h5videochat.php:219
+msgid "Any"
+msgstr "Oricare"
+
+#: inc/h5videochat.php:223 inc/webcamapp.php:288
+msgid "In"
+msgstr "În"
+
+#: inc/h5videochat.php:228
+msgid "Any Country"
+msgstr "Orice țară"
+
+#: inc/h5videochat.php:273
+msgid "Invalid nonce."
+msgstr "Nonce nevalid."
+
+#: inc/h5videochat.php:298
+msgid "Invalid filter!"
+msgstr "Filtru nevalid!"
+
+#: inc/h5videochat.php:300
+msgid "Missing parameters!"
+msgstr "Parametri lipsă!"
+
+#: inc/h5videochat.php:392
+msgid "Restricted to registered users, from backend settings!"
+msgstr "Acces restricționat la utilizatorii înregistrați, conform setărilor din administrare!"
+
+#: inc/h5videochat.php:397
+msgid "You are not in the allowed users list!"
+msgstr "Nu te afli în lista utilizatorilor permiși!"
+
+#: inc/h5videochat.php:398 webcam-2way-videochat.php:991
+#: webcam-2way-videochat.php:1290
+msgid "Please login first or register an account if you do not have one!"
+msgstr "Te rog să te autentifici mai întâi sau să îți creezi un cont, dacă nu ai unul!"
+
+#: inc/h5videochat.php:476 webcam-2way-videochat.php:631
+msgid "Unable to create a secure application session. Please reload the page."
+msgstr "Nu s-a putut crea o sesiune sigură a aplicației. Reîncarcă pagina."
+
+#. translators: 1: URL of HTML5 Videochat page, 2: URL of VideoWhisper website
+#: inc/h5videochat.php:504 webcam-2way-videochat.php:655
+#, php-format
+msgid "You need to enable JavaScript to run this app. For more details see <a href=\"%1$s\">HTML5 Videochat</a> or <a href=\"%2$s\">contact HTML5 videochat developers</a>."
+msgstr "Trebuie să activezi JavaScript pentru a rula această aplicație. Pentru mai multe detalii vezi <a href=\"%1$s\">HTML5 Videochat</a> sau <a href=\"%2$s\">contactează dezvoltatorii HTML5 Videochat</a>."
+
+#: inc/h5videochat.php:533 webcam-2way-videochat.php:626
+msgid "Warning: Possible duplicate JS files in application folder! Only latest versions should be deployed."
+msgstr "Avertisment: posibile fișiere JS duplicate în folderul aplicației! Ar trebui instalate doar cele mai recente versiuni."
+
+#: inc/h5videochat.php:536
+msgid "Select filters for next match."
+msgstr "Selectează filtrele pentru următoarea potrivire."
+
+#. translators: %s: Error details.
+#: inc/h5videochat.php:543
+#, php-format
+msgid "Error: %s"
+msgstr "Eroare: %s"
+
+#: inc/h5videochat.php:585 inc/h5videochat.php:601
+msgid "Error, session not found."
+msgstr "Eroare: sesiunea nu a fost găsită."
+
+#: inc/h5videochat.php:726
+msgid "Send"
+msgstr "Trimite"
+
+#: inc/h5videochat.php:727
+msgid "Type your message"
+msgstr "Scrie mesajul"
+
+#: inc/h5videochat.php:729
+msgid "Chat"
+msgstr "Chat"
+
+#: inc/h5videochat.php:730
+msgid "Camera"
+msgstr "Cameră"
+
+#: inc/h5videochat.php:731
+msgid "Users"
+msgstr "Utilizatori"
+
+#: inc/h5videochat.php:732
+msgid "Options"
+msgstr "Opțiuni"
+
+#: inc/h5videochat.php:733
+msgid "Files"
+msgstr "Fișiere"
+
+#: inc/h5videochat.php:734
+msgid "Presentation"
+msgstr "Prezentare"
+
+#: inc/h5videochat.php:736
+msgid "Tap for Sound"
+msgstr "Atinge pentru sunet"
+
+#: inc/h5videochat.php:737
+msgid "Enable Audio"
+msgstr "Activează sunetul"
+
+#: inc/h5videochat.php:738
+msgid "Mute"
+msgstr "Dezactivează sunetul"
+
+#: inc/h5videochat.php:739
+msgid "Reload"
+msgstr "Reîncarcă"
+
+#: inc/h5videochat.php:741
+msgid "Packet Loss: Download Connection Issue"
+msgstr "Pierdere de pachete: problemă de conexiune la descărcare"
+
+#: inc/h5videochat.php:742
+msgid "Packet Loss: Upload Connection Issue"
+msgstr "Pierdere de pachete: problemă de conexiune la încărcare"
+
+#: inc/h5videochat.php:744
+msgid "Broadcast"
+msgstr "Transmite"
+
+#: inc/h5videochat.php:745
+msgid "Stop Broadcast"
+msgstr "Oprește transmisia"
+
+#: inc/h5videochat.php:746
+msgid "Make a selection to start!"
+msgstr "Fă o selecție pentru a începe!"
+
+#: inc/h5videochat.php:748
+msgid "Gift"
+msgstr "Cadou"
+
+#: inc/h5videochat.php:749
+msgid "Gifts"
+msgstr "Cadouri"
+
+#: inc/h5videochat.php:751
+msgid "Lights On"
+msgstr "Mod luminos"
+
+#: inc/h5videochat.php:752
+msgid "Dark Mode"
+msgstr "Mod întunecat"
+
+#: inc/h5videochat.php:753
+msgid "Enter Fullscreen"
+msgstr "Intră în ecran complet"
+
+#: inc/h5videochat.php:754
+msgid "Exit Fullscreen"
+msgstr "Ieși din ecran complet"
+
+#: inc/h5videochat.php:756
+msgid "Site Menu"
+msgstr "Meniul site-ului"
+
+#: inc/h5videochat.php:758
+msgid "Next"
+msgstr "Următorul"
+
+#: inc/h5videochat.php:759
+msgid "Next: Random Videochat Room"
+msgstr "Următorul: cameră de videochat aleatoriu"
+
+#: inc/h5videochat.php:761
+msgid "Profile"
+msgstr "Profil"
+
+#: inc/h5videochat.php:762
+msgid "Show"
+msgstr "Show"
+
+#: inc/h5videochat.php:764
+msgid "Private Call"
+msgstr "Apel privat"
+
+#: inc/h5videochat.php:765 inc/h5videochat.php:981
+msgid "Exit"
+msgstr "Ieșire"
+
+#. translators: 1: Booth name, 2: Username.
+#: inc/h5videochat.php:908
+#, php-format
+msgid "Welcome to private booth \"%1$s\", %2$s!"
+msgstr "Bun venit în cabina privată „%1$s”, %2$s!"
+
+#: inc/h5videochat.php:909
+msgid "You are room owner."
+msgstr "Ești proprietarul camerei."
+
+#. translators: %s: Chat type, e.g. Audio chat.
+#. translators: %s: Chat type, e.g. Text chat.
+#: inc/h5videochat.php:912 inc/h5videochat.php:915
+#, php-format
+msgid "Chat Type: %s"
+msgstr "Tip de chat: %s"
+
+#. translators: %s: Chat type, e.g. Audio chat.
+#: inc/h5videochat.php:912
+msgid "Audio chat"
+msgstr "Chat audio"
+
+#. translators: %s: Chat type, e.g. Text chat.
+#: inc/h5videochat.php:915
+msgid "Text chat"
+msgstr "Chat text"
+
+#. translators: 1: Match booth ID, 2: First session ID, 3: Second session ID, 4: Username, 5: Session ID.
+#: inc/h5videochat.php:923
+#, php-format
+msgid "Welcome to this random match booth %1$d:%2$d-%3$d, %4$s #%5$d!"
+msgstr "Bun venit în această cabină de potrivire aleatorie %1$d:%2$d-%3$d, %4$s #%5$d!"
+
+#. translators: 1: Own gender, 2: Own country, 3: Gender looked for (or "any user"), 4: Country looked for (or "any location").
+#: inc/h5videochat.php:930
+#, php-format
+msgid "Matchmaking: You are %1$s from %2$s looking for %3$s from %4$s."
+msgstr "Potrivire: ești %1$s din %2$s și cauți %3$s din %4$s."
+
+#. translators: 1: Own gender, 2: Own country, 3: Gender looked for (or "any user"), 4: Country looked for (or "any location").
+#: inc/h5videochat.php:930
+msgid "any user"
+msgstr "orice utilizator"
+
+#. translators: 1: Own gender, 2: Own country, 3: Gender looked for (or "any user"), 4: Country looked for (or "any location").
+#: inc/h5videochat.php:930
+msgid "any location"
+msgstr "orice locație"
+
+#: inc/h5videochat.php:933
+msgid "⏳ No waiting user was found. You are waiting for a new user to enter."
+msgstr "⏳ Nu a fost găsit niciun utilizator în așteptare. Aștepți să intre un utilizator nou."
+
+#: inc/h5videochat.php:987
+msgid "Use Next button to find a different match."
+msgstr "Folosește butonul Următorul pentru a găsi o altă potrivire."
+
+#: inc/h5videochat.php:1111
+msgid "Request Failed"
+msgstr "Cererea a eșuat"
+
+#: inc/h5videochat.php:1163
+msgid "Could not move uploaded file."
+msgstr "Fișierul încărcat nu a putut fi mutat."
+
+#: inc/h5videochat.php:1231 inc/h5videochat.php:1239 inc/h5videochat.php:1246
+#: inc/h5videochat.php:1266
+msgid "Invalid session. Reload the page and try again."
+msgstr "Sesiune nevalidă. Reîncarcă pagina și încearcă din nou."
+
+#: inc/h5videochat.php:1524 inc/h5videochat.php:1639
+msgid "Match room failed!"
+msgstr "Potrivirea camerei a eșuat!"
+
+#. translators: 1: ID of the user that left, 2: Match booth ID, 3: First session ID, 4: Second session ID.
+#: inc/h5videochat.php:1527
+#, php-format
+msgid "User #%1$d left: Moving to a new match booth #%2$d:%3$d-%4$d"
+msgstr "Utilizatorul #%1$d a plecat: trecere la o cabină de potrivire nouă #%2$d:%3$d-%4$d"
+
+#. translators: %s: Error details.
+#: inc/h5videochat.php:1558 inc/h5videochat.php:1665
+#, php-format
+msgid "Next match error: %s"
+msgstr "Eroare la următoarea potrivire: %s"
+
+#: inc/h5videochat.php:1658
+msgid "You requested a new match."
+msgstr "Ai cerut o potrivire nouă."
+
+#: inc/h5videochat.php:1671
+msgid "No room for recording."
+msgstr "Nicio cameră pentru înregistrare."
+
+#: inc/h5videochat.php:1672
+msgid "Bad uploader!"
+msgstr "Încărcător nevalid!"
+
+#. translators: %s: File name and error details.
+#: inc/h5videochat.php:1719
+#, php-format
+msgid "Error uploading %s"
+msgstr "Eroare la încărcarea %s"
+
+#: inc/h5videochat.php:1730
+msgid "Recording upload failed: file missing!"
+msgstr "Încărcarea înregistrării a eșuat: fișierul lipsește!"
+
+#: inc/h5videochat.php:1804
+msgid "Only room owner can edit room options."
+msgstr "Doar proprietarul camerei poate edita opțiunile camerei."
+
+#: inc/h5videochat.php:1817
+msgid "Not implemented."
+msgstr "Neimplementat."
+
+#. translators: %s: Task name.
+#: inc/h5videochat.php:1947
+#, php-format
+msgid "Not implemented in this integration: %s"
+msgstr "Neimplementat în această integrare: %s"
+
+#: inc/options.php:45
+msgid "Add Plugins"
+msgstr "Adaugă module"
+
+#: inc/options.php:53 inc/webcamapp.php:689
+msgid "Contact"
+msgstr "Contact"
+
+#: inc/options.php:71 inc/options.php:144 inc/options.php:153
+msgid "Settings"
+msgstr "Setări"
+
+#: inc/options.php:79
+msgid "Streaming Hosting"
+msgstr "Găzduire streaming"
+
+#: inc/options.php:86
+msgid "Turnkey Plans"
+msgstr "Planuri la cheie"
+
+#: inc/options.php:120 inc/options.php:170
+msgid "Video Calls"
+msgstr "Apeluri video"
+
+#: inc/options.php:132 inc/options.php:171
+msgid "Random Videochat"
+msgstr "Videochat aleatoriu"
+
+#: inc/options.php:144
+msgid "Settings for Live Webcams"
+msgstr "Setări pentru Live Webcams"
+
+#: inc/options.php:675
+msgid "Invalid nonce!"
+msgstr "Nonce nevalid!"
+
+#: inc/options.php:1108 inc/requirements.php:31
+msgid "Setup Pages"
+msgstr "Configurare pagini"
+
+#: inc/options.php:1117
+msgid "Update Pages"
+msgstr "Actualizează paginile"
+
+#: inc/options.php:1264 inc/requirements.php:165
+msgid "Setup Overview"
+msgstr "Prezentare generală a configurării"
+
+#: inc/options.php:1274
+msgid "Setup Checkpoints"
+msgstr "Puncte de verificare pentru configurare"
+
+#: inc/options.php:1490
+msgid "Room Setup & Access"
+msgstr "Configurare și acces la camere"
+
+#: inc/options.php:1491
+msgid "Who can create rooms"
+msgstr "Cine poate crea camere"
+
+#: inc/options.php:1493 inc/options.php:1519
+msgid "All Members"
+msgstr "Toți membrii"
+
+#: inc/options.php:1494 inc/options.php:1520
+msgid "Members in List"
+msgstr "Membri din listă"
+
+#: inc/options.php:1496
+msgid "Members in List: allowed to broadcast video (comma separated user names, roles, emails, IDs)"
+msgstr "Membri din listă: au voie să transmită video (nume utilizator, roluri, emailuri, ID-uri, separate prin virgulă)"
+
+#: inc/options.php:1502
+msgid "Disabled"
+msgstr "Dezactivat"
+
+#: inc/options.php:1503
+msgid "On Registration"
+msgstr "La înregistrare"
+
+#: inc/options.php:1504
+msgid "On Login"
+msgstr "La autentificare"
+
+#: inc/options.php:1505
+msgid "On Management Page"
+msgstr "Pe pagina de gestionare"
+
+#: inc/options.php:1506
+msgid "Always"
+msgstr "Întotdeauna"
+
+#: inc/options.php:1515
+msgid "Participants"
+msgstr "Participanți"
+
+#: inc/options.php:1516
+msgid "Who can enter videochat"
+msgstr "Cine poate intra în videochat"
+
+#: inc/options.php:1518
+msgid "Anybody"
+msgstr "Oricine"
+
+#: inc/options.php:1522
+msgid "Members in List: Allowed to participate (comma separated user names, roles, emails, IDs)"
+msgstr "Membri din listă: au voie să participe (nume utilizator, roluri, emailuri, ID-uri, separate prin virgulă)"
+
+#: inc/options.php:1630
+msgid "End User License Agreement"
+msgstr "Acord de licență pentru utilizatorul final"
+
+#: inc/options.php:1635
+msgid "Cross Domain Policy"
+msgstr "Politică cross-domain"
+
+#: inc/requirements.php:22
+msgid "Start Setup"
+msgstr "Începe configurarea"
+
+#: inc/requirements.php:23
+msgid "Plugin requires setup to configure and activate features."
+msgstr "Modulul necesită configurare pentru a configura și activa funcțiile."
+
+#: inc/requirements.php:24
+msgid "Setting up features. Setup involves multiple steps for configuring and activating videochat features."
+msgstr "Configurarea funcțiilor. Configurarea implică mai mulți pași pentru configurarea și activarea funcțiilor de videochat."
+
+#: inc/requirements.php:25
+msgid "Start from Setup Overview page: see backend documentation, setup tutorial"
+msgstr "Începe de la pagina Prezentare generală a configurării: vezi documentația din administrare și tutorialul de configurare"
+
+#: inc/requirements.php:32
+msgid "Pages to access functionality are not setup, yet."
+msgstr "Paginile pentru accesarea funcțiilor nu au fost încă configurate."
+
+#: inc/requirements.php:33
+msgid "Accessing main features: broadcast live channels, list channels."
+msgstr "Accesarea funcțiilor principale: transmisie live pe canale, lista canalelor."
+
+#: inc/requirements.php:34
+msgid "Setup feature pages and menu from Pages tab in settings."
+msgstr "Configurează paginile și meniul funcțiilor din fila Pagini din setări."
+
+#: inc/requirements.php:43
+msgid "Configure P2P WebRTC using VideoWhisper WebRTC"
+msgstr "Configurează P2P WebRTC folosind VideoWhisper WebRTC"
+
+#: inc/requirements.php:44
+msgid "P2P was not configured, yet. "
+msgstr "P2P nu a fost încă configurat. "
+
+#: inc/requirements.php:45
+msgid "P2P in HTML5 Videochat, using VideoWhisper WebRTC"
+msgstr "P2P în HTML5 Videochat, folosind VideoWhisper WebRTC"
+
+#. translators: 1: URL of WebRTC Host P2P plans, 2: URL of VideoWhisper WebRTC on GitHub
+#: inc/requirements.php:48
+#, php-format
+msgid "Get a FREE or paid account from <a href=\"%1$s\" target=\"_blank\">WebRTC Host: P2P</a> and configure VideoWhisper WebRTC Adress & Token in settings, or install your own <a href=\"%2$s\">VideoWhisper WebRTC</a> and own STUN/TURN servers. Or skip if you use Wowza SE."
+msgstr "Obține un cont GRATUIT sau plătit de la <a href=\"%1$s\" target=\"_blank\">WebRTC Host: P2P</a> și configurează adresa și tokenul VideoWhisper WebRTC în setări sau instalează propriul <a href=\"%2$s\">VideoWhisper WebRTC</a> și propriile servere STUN/TURN. Sau omite acest pas dacă folosești Wowza SE."
+
+#: inc/requirements.php:58
+msgid "Configure WebRTC relay using Wowza SE"
+msgstr "Configurează releul WebRTC folosind Wowza SE"
+
+#: inc/requirements.php:59
+msgid "A WebRTC relay address was not configured, yet."
+msgstr "O adresă de releu WebRTC nu a fost încă configurată."
+
+#: inc/requirements.php:60
+msgid "HTML5 Videochat"
+msgstr "HTML5 Videochat"
+
+#. translators: 1: URL of complete turnkey streaming hosting plans, 2: URL of streaming-only hosting plans, 3: URL of requirements page
+#: inc/requirements.php:63
+#, php-format
+msgid "Deploy solution on <a href=\"%1$s\" target=\"_blank\">Complete Turnkey Streaming Hosting from WebRTChost.com</A> (recommended) for full capabilities or add only WebRTC relay streaming service using <A href=\"%2$s\" target=\"_blank\">remote streaming service with RTMP/WebRTC/HLS/DASH</A>. For more details see <a href=\"%3$s\" target=\"_vwrequirements\">requirements</a>. Skip if you use P2P with VideoWhisper WebRTC. Only 1 WebRTC server type is required."
+msgstr "Implementează soluția pe <a href=\"%1$s\" target=\"_blank\">Găzduire completă de streaming la cheie de la WebRTChost.com</A> (recomandat) pentru toate funcțiile sau adaugă doar serviciul de streaming cu releu WebRTC folosind <A href=\"%2$s\" target=\"_blank\">serviciul de streaming la distanță cu RTMP/WebRTC/HLS/DASH</A>. Pentru mai multe detalii vezi <a href=\"%3$s\" target=\"_vwrequirements\">cerințele</a>. Omite dacă folosești P2P cu VideoWhisper WebRTC. Este necesar un singur tip de server WebRTC."
+
+#: inc/requirements.php:73
+msgid "Review Suggested Plugins"
+msgstr "Verifică modulele sugerate"
+
+#: inc/requirements.php:74
+msgid "You did not check suggested plugins and support resources, yet."
+msgstr "Nu ai verificat încă modulele sugerate și resursele de suport."
+
+#: inc/requirements.php:75
+msgid "Extend solution functionality and optimize security, reliability."
+msgstr "Extinde funcționalitatea soluției și optimizează securitatea și fiabilitatea."
+
+#: inc/requirements.php:76
+msgid "Review suggested plugins and support options on Support Resources section."
+msgstr "Verifică modulele sugerate și opțiunile de suport în secțiunea Resurse de suport."
+
+#: inc/requirements.php:82
+msgid "Support Developers with a Review"
+msgstr "Susține dezvoltatorii cu o recenzie"
+
+#: inc/requirements.php:83
+msgid "You did not review plugin, yet."
+msgstr "Nu ai lăsat încă o recenzie pentru modul."
+
+#: inc/requirements.php:84
+msgid "If you have nice ideas, suggestions for further development or just want to share your experience or tips for other website owners, leave a review on WP repository. Skip this if you do not want to support the developers."
+msgstr "Dacă ai idei bune, sugestii pentru dezvoltarea ulterioară sau vrei doar să îți împărtășești experiența ori sfaturi pentru alți proprietari de site-uri, lasă o recenzie în depozitul WP. Omite acest pas dacă nu vrei să susții dezvoltatorii."
+
+#: inc/requirements.php:85
+msgid "Leave a good review on WP repository to support plugin developers."
+msgstr "Lasă o recenzie bună în depozitul WP pentru a susține dezvoltatorii modulului."
+
+#: inc/requirements.php:92
+msgid "Try HTML5 Brave Browser"
+msgstr "Încearcă browserul HTML5 Brave"
+
+#: inc/requirements.php:93
+msgid "You did not try Brave, yet."
+msgstr "Nu ai încercat încă Brave."
+
+#. translators: 1: URL of Brave browser, 2: URL of Tips settings section
+#: inc/requirements.php:96
+#, php-format
+msgid "Test site in a privacy & ad blocking browser, add an extra income source, support developers. <a href=\"%1$s\">Brave</a> is a special build of the popular Chrome browser, focused on privacy & speed & ad blocking and is already used by millions. You can easily test if certain site features are disabled by privacy features, cookie restrictions or common ad blocking rules. Brave users get airdrops and rewards from ads they are willing to watch and content creators (publishers) like site owners get tips and automated revenue from visitors. See the <a href=\"%2$s\">Tips options section</a> for receiving Brave tips on your own site."
+msgstr "Testează site-ul într-un browser care protejează confidențialitatea și blochează reclamele, adaugă o sursă suplimentară de venit și susține dezvoltatorii. <a href=\"%1$s\">Brave</a> este o versiune specială a popularului browser Chrome, axată pe confidențialitate, viteză și blocarea reclamelor, folosită deja de milioane de oameni. Poți testa ușor dacă anumite funcții ale site-ului sunt dezactivate de funcțiile de confidențialitate, de restricțiile pentru cookie-uri sau de regulile obișnuite de blocare a reclamelor. Utilizatorii Brave primesc airdrop-uri și recompense pentru reclamele pe care aleg să le vizioneze, iar creatorii de conținut (editorii), cum sunt proprietarii de site-uri, primesc bacșișuri și venituri automate de la vizitatori. Vezi <a href=\"%2$s\">secțiunea de opțiuni pentru bacșișuri</a> pentru a primi bacșișuri Brave pe propriul site."
+
+#: inc/requirements.php:100
+msgid "Try the Brave Browser. Skip if you do not want to try this option, yet."
+msgstr "Încearcă browserul Brave. Omite dacă nu vrei încă să încerci această opțiune."
+
+#: inc/requirements.php:162
+msgid "VideoCalls Plugin: What to do next?"
+msgstr "Modulul VideoCalls: ce urmează?"
+
+#: inc/requirements.php:162
+msgid "Turnkey Site Setup Wizard with Requirement Checkpoints and Suggestions"
+msgstr "Asistent de configurare a site-ului la cheie, cu puncte de verificare a cerințelor și sugestii"
+
+#. translators: %s: requirement title
+#: inc/requirements.php:168
+#, php-format
+msgid "Skip \"%s\""
+msgstr "Omite „%s”"
+
+#: inc/requirements.php:170
+msgid "Support Resources"
+msgstr "Resurse de suport"
+
+#: inc/requirements.php:171
+msgid "Contact Developers"
+msgstr "Contactează dezvoltatorii"
+
+#: inc/requirements.php:172
+msgid "Remind me Tomorrow"
+msgstr "Amintește-mi mâine"
+
+#. translators: %s: requirement title
+#: inc/requirements.php:351
+#, php-format
+msgid "Requirement check: %s"
+msgstr "Verificarea cerinței: %s"
+
+#: inc/requirements.php:353
+msgid "= Checked."
+msgstr "= Verificat."
+
+#. translators: %s: what the requirement is needed for
+#: inc/requirements.php:359 inc/requirements.php:386
+#, php-format
+msgid "Required for: %s"
+msgstr "Necesar pentru: %s"
+
+#. translators: %s: suggested fix
+#. translators: %s: suggested fix, may contain links
+#: inc/requirements.php:362 inc/requirements.php:389
+#, php-format
+msgid "Quick Fix: %s"
+msgstr "Remediere rapidă: %s"
+
+#: inc/requirements.php:368
+msgid "Review"
+msgstr "Revizuiește"
+
+#: inc/requirements.php:368
+msgid "Proceed"
+msgstr "Continuă"
+
+#: inc/requirements.php:373
+msgid "UnSkip"
+msgstr "Anulează omiterea"
+
+#. translators: 1: requirement status (Done or Required), 2: date and time of last update
+#: inc/requirements.php:376 inc/requirements.php:382
+msgid "Done"
+msgstr "Finalizat"
+
+#: inc/requirements.php:378
+msgid "Check Again"
+msgstr "Verifică din nou"
+
+#. translators: 1: requirement status (Done or Required), 2: date and time of last update
+#: inc/requirements.php:382
+#, php-format
+msgid "Status: %1$s Updated: %2$s"
+msgstr "Stare: %1$s Actualizat: %2$s"
+
+#. translators: 1: requirement status (Done or Required), 2: date and time of last update
+#: inc/requirements.php:382
+msgid "Required"
+msgstr "Necesar"
+
+#: inc/requirements.php:384
+msgid "Checked."
+msgstr "Verificat."
+
+#: inc/streaming-security.php:185
+msgid "Login callbacks are configured. Private restream callback setup can be completed in Restream settings when you add a source."
+msgstr "Callback-urile de autentificare sunt configurate. Configurarea callback-ului pentru retransmisie privată poate fi finalizată în setările Retransmisie când adaugi o sursă."
+
+#: inc/streaming-security.php:188
+msgid "Callback URLs are up to date."
+msgstr "URL-urile de callback sunt actualizate."
+
+#. translators: %s: comma-separated callback property names still needing provider configuration.
+#: inc/streaming-security.php:189
+#, php-format
+msgid "CRM did not confirm: %s. Ask the provider to allow these exact property names in Remote Connect accepted properties, then retry; alternatively have the provider copy the generated URLs from plugin settings and reload account configuration."
+msgstr "CRM-ul nu a confirmat: %s. Roagă furnizorul să permită exact aceste nume de proprietăți în proprietățile acceptate din Remote Connect, apoi încearcă din nou; sau roagă furnizorul să copieze URL-urile generate din setările modulului și să reîncarce configurația contului."
+
+#. translators: %s: comma-separated callback property names still needing provider configuration.
+#: inc/streaming-security.php:190
+msgid "This account is configured for another plugin/site, or its shared callback selection could not be confirmed. This may prevent the features of this plugin from working. Use Update Settings or Sync Account in the VideoWhisper settings for this plugin to apply its callbacks. Automatic updates leave the existing selection unchanged."
+msgstr "Acest cont este configurat pentru alt modul/site sau selecția comună de callback-uri nu a putut fi confirmată. Acest lucru poate împiedica funcționarea funcțiilor acestui modul. Folosește Actualizează setările sau Sincronizează contul în setările VideoWhisper ale acestui modul pentru a aplica callback-urile lui. Actualizările automate lasă selecția existentă neschimbată."
+
+#. translators: %s: comma-separated callback property names still needing provider configuration.
+#: inc/streaming-security.php:191
+#, php-format
+msgid "Callback settings still need attention: %s. For private restream setup, ask the provider to update its CRM or configure the Restream URL from these settings directly. Allow any other missing callback properties, then check callbacks again."
+msgstr "Setările de callback încă necesită atenție: %s. Pentru configurarea retransmisiei private, roagă furnizorul să-și actualizeze CRM-ul sau configurează direct din aceste setări URL-ul de retransmisie. Permite orice alte proprietăți de callback lipsă, apoi verifică din nou callback-urile."
+
+#. translators: %s: comma-separated callback property names still needing provider configuration.
+#: inc/streaming-security.php:192
+msgid "The CRM returned a different account name. Reconnect/reselect the intended account before applying callbacks."
+msgstr "CRM-ul a returnat un nume de cont diferit. Reconectează sau reselectează contul dorit înainte de a aplica callback-urile."
+
+#: inc/streaming-security.php:193
+msgid "The local streaming token and connected-account token differ. Reconnect/reselect the account to import its current token, then retry callback setup."
+msgstr "Tokenul local de streaming și tokenul contului conectat diferă. Reconectează sau reselectează contul pentru a importa tokenul curent, apoi încearcă din nou configurarea callback-urilor."
+
+#: inc/streaming-security.php:194
+msgid "Automatic callback setup requires an HTTPS CRM URL. Correct the connection URL or ask the provider to configure callbacks manually."
+msgstr "Configurarea automată a callback-urilor necesită un URL CRM HTTPS. Corectează URL-ul conexiunii sau roagă furnizorul să configureze manual callback-urile."
+
+#: inc/streaming-security.php:195
+msgid "This account uses manual configuration. Connected accounts can update callbacks automatically; manual accounts can use the URLs provided in these settings."
+msgstr "Acest cont folosește configurare manuală. Conturile conectate pot actualiza automat callback-urile; conturile manuale pot folosi URL-urile furnizate în aceste setări."
+
+#: inc/streaming-security.php:196
+msgid "Callback setup could not be verified. Check the connection and retry. If it still fails, ask the provider to check the account callbacks and reload account configuration."
+msgstr "Configurarea callback-urilor nu a putut fi verificată. Verifică conexiunea și încearcă din nou. Dacă tot eșuează, roagă furnizorul să verifice callback-urile contului și să reîncarce configurația contului."
+
+#: inc/streaming-security.php:197
+msgid "Callback setup has not been checked. Use Update Settings in the VideoWhisper section for a connected account, or configure the supplied URLs manually."
+msgstr "Configurarea callback-urilor nu a fost verificată. Pentru un cont conectat, folosește Actualizează setările în secțiunea VideoWhisper sau configurează manual URL-urile furnizate."
+
+#: inc/streaming-security.php:202 inc/webcamapp.php:1325
+msgid "POST required."
+msgstr "Este necesară metoda POST."
+
+#: inc/streaming-security.php:204 inc/webcamapp.php:1329
+msgid "Permission denied."
+msgstr "Permisiune refuzată."
+
+#: inc/streaming-security.php:216
+msgid "Connect an account before syncing."
+msgstr "Conectează un cont înainte de sincronizare."
+
+#: inc/streaming-security.php:219
+msgid "Use an HTTPS CRM URL before syncing."
+msgstr "Folosește un URL CRM HTTPS înainte de sincronizare."
+
+#: inc/streaming-security.php:224
+msgid "Account settings could not be retrieved. Check the connection or sign in again, then retry."
+msgstr "Setările contului nu au putut fi preluate. Verifică conexiunea sau autentifică-te din nou, apoi încearcă iar."
+
+#: inc/streaming-security.php:280
+msgid "Callback setup needs attention"
+msgstr "Configurarea callback-urilor necesită atenție"
+
+#: inc/streaming-security.php:280
+msgid "Open connection settings"
+msgstr "Deschide setările conexiunii"
+
+#: inc/streaming-security.php:292
+msgid "Streaming callbacks"
+msgstr "Callback-uri de streaming"
+
+#: inc/streaming-security.php:294
+msgid "Login validation settings"
+msgstr "Setări de validare a autentificării"
+
+#: inc/streaming-security.php:296
+msgid "Restream settings"
+msgstr "Setări de retransmisie"
+
+#: inc/streaming-security.php:301
+msgid "Apply this plugin configuration"
+msgstr "Aplică această configurație a modulului"
+
+#: inc/streaming-security.php:301
+msgid "Replaces callback URLs for the connected account with this plugin configuration. Other plugins/sites sharing the account may need their callbacks selected again when reused."
+msgstr "Înlocuiește URL-urile de callback ale contului conectat cu configurația acestui modul. Alte module/site-uri care folosesc același cont pot avea nevoie să-și selecteze din nou callback-urile când sunt refolosite."
+
+#: inc/streaming-security.php:304
+msgid "The callback update needs attention. See the status above."
+msgstr "Actualizarea callback-urilor necesită atenție. Vezi starea de mai sus."
+
+#: inc/streaming-security.php:304
+msgid "The operation could not be completed. Reload this page and retry, or reconnect the account."
+msgstr "Operațiunea nu a putut fi finalizată. Reîncarcă această pagină și încearcă din nou sau reconectează contul."
+
+#: inc/streaming-security.php:305
+msgid "Updating…"
+msgstr "Se actualizează…"
+
+#: inc/streaming-security.php:305
+msgid "Callback update completed. Local server settings were not imported."
+msgstr "Actualizarea callback-urilor a fost finalizată. Setările locale ale serverului nu au fost importate."
+
+#: inc/streaming-security.php:306
+msgid "Account settings imported and callback update completed. Reload the page to view imported values."
+msgstr "Setările contului au fost importate, iar actualizarea callback-urilor a fost finalizată. Reîncarcă pagina pentru a vedea valorile importate."
+
+#: inc/streaming-security.php:307
+msgid "Retrieved"
+msgstr "Preluat"
+
+#: inc/streaming-security.php:307
+msgid "Imported locally"
+msgstr "Importat local"
+
+#: inc/streaming-security.php:307
+msgid "Pushed to CRM"
+msgstr "Trimis către CRM"
+
+#: inc/streaming-security.php:308
+msgid "none"
+msgstr "niciuna"
+
+#: inc/streaming-security.php:308
+msgid "settings"
+msgstr "setări"
+
+#: inc/streaming-security.php:308
+msgid "Show setting names"
+msgstr "Afișează numele setărilor"
+
+#: inc/webcamapp.php:184 inc/webcamapp.php:1485
+msgid "Webcam App is disabled in VideoCalls settings."
+msgstr "Aplicația Webcam este dezactivată în setările VideoCalls."
+
+#: inc/webcamapp.php:200
+msgid "VideoWhisper WebRTC server address and account are required for Webcam App."
+msgstr "Adresa serverului VideoWhisper WebRTC și contul sunt necesare pentru aplicația Webcam."
+
+#: inc/webcamapp.php:311 inc/webcamapp.php:354 inc/webcamapp.php:355
+#: inc/webcamapp.php:362
+msgid "Authentication failed"
+msgstr "Autentificarea a eșuat"
+
+#: inc/webcamapp.php:321
+msgid "Webcam App is disabled"
+msgstr "Aplicația Webcam este dezactivată"
+
+#: inc/webcamapp.php:354
+msgid "Login accepted"
+msgstr "Autentificare acceptată"
+
+#: inc/webcamapp.php:611 inc/webcamapp.php:739
+msgid "Connect"
+msgstr "Conectează"
+
+#: inc/webcamapp.php:612
+msgid "Connecting..."
+msgstr "Se conectează..."
+
+#. translators: %1$s: URL of the Remote Connect service
+#: inc/webcamapp.php:614
+#, php-format
+msgid "<strong>Remote Connect API is not available</strong> at <code>%1$s</code>."
+msgstr "<strong>API-ul Remote Connect nu este disponibil</strong> la <code>%1$s</code>."
+
+#. translators: %1$s: error detail returned by the server
+#: inc/webcamapp.php:616
+#, php-format
+msgid "Server: %1$s"
+msgstr "Server: %1$s"
+
+#: inc/webcamapp.php:617
+msgid "Hold Ctrl/Cmd to select multiple."
+msgstr "Ține apăsat Ctrl/Cmd pentru a selecta mai multe."
+
+#. translators: %1$s: URL of the terms of service
+#: inc/webcamapp.php:619
+#, php-format
+msgid "I agree to the <a href=\"%1$s\" target=\"_blank\">terms of service</a>"
+msgstr "Sunt de acord cu <a href=\"%1$s\" target=\"_blank\">termenii și condițiile</a>"
+
+#: inc/webcamapp.php:620
+msgid "Enter the PIN from your email and click <strong>Login</strong>."
+msgstr "Introdu PIN-ul primit pe email și fă clic pe <strong>Autentificare</strong>."
+
+#: inc/webcamapp.php:621
+msgid "Please agree to the terms of service."
+msgstr "Te rog să accepți termenii și condițiile."
+
+#: inc/webcamapp.php:622
+msgid "Request failed"
+msgstr "Cererea a eșuat"
+
+#. translators: %1$s: website domain name
+#: inc/webcamapp.php:624
+#, php-format
+msgid "Request Reminder for %1$s"
+msgstr "Solicită memento pentru %1$s"
+
+#: inc/webcamapp.php:625
+msgid "This sends a login PIN to the original email used for this domain."
+msgstr "Aceasta trimite un PIN de autentificare la adresa de email originală folosită pentru acest domeniu."
+
+#: inc/webcamapp.php:626
+msgid "Sending..."
+msgstr "Se trimite..."
+
+#: inc/webcamapp.php:627
+msgid "Reminder sent."
+msgstr "Memento trimis."
+
+#: inc/webcamapp.php:628
+msgid "Login with the original email to access the account for this domain."
+msgstr "Autentifică-te cu emailul original pentru a accesa contul acestui domeniu."
+
+#: inc/webcamapp.php:629
+msgid "Login Now"
+msgstr "Autentifică-te acum"
+
+#: inc/webcamapp.php:630
+msgid "Reminder request failed."
+msgstr "Cererea de memento a eșuat."
+
+#: inc/webcamapp.php:631
+msgid "Please enter your email address."
+msgstr "Te rog să introduci adresa ta de email."
+
+#: inc/webcamapp.php:632
+msgid "PIN sent! Check your email."
+msgstr "PIN trimis! Verifică-ți emailul."
+
+#: inc/webcamapp.php:633 inc/webcamapp.php:769
+msgid "Send PIN"
+msgstr "Trimite PIN"
+
+#: inc/webcamapp.php:634
+msgid "Please enter your email and PIN."
+msgstr "Te rog să introduci emailul și PIN-ul."
+
+#: inc/webcamapp.php:635
+msgid "Logging in..."
+msgstr "Se autentifică..."
+
+#: inc/webcamapp.php:636 inc/webcamapp.php:772
+msgid "Login"
+msgstr "Autentificare"
+
+#: inc/webcamapp.php:637
+msgid "PIN verification failed"
+msgstr "Verificarea PIN-ului a eșuat"
+
+#. translators: %1$s: website domain name
+#: inc/webcamapp.php:639
+#, php-format
+msgid "An account for <strong>%1$s</strong> already exists under a different contact."
+msgstr "Un cont pentru <strong>%1$s</strong> există deja la un alt contact."
+
+#: inc/webcamapp.php:640
+msgid "Request Reminder"
+msgstr "Solicită memento"
+
+#: inc/webcamapp.php:641
+msgid "Connect Other Email"
+msgstr "Conectează alt email"
+
+#: inc/webcamapp.php:642
+msgid "Confirmation failed"
+msgstr "Confirmarea a eșuat"
+
+#: inc/webcamapp.php:643
+msgid "Account"
+msgstr "Cont"
+
+#: inc/webcamapp.php:644
+msgid "Token"
+msgstr "Token"
+
+#: inc/webcamapp.php:645
+msgid "Action"
+msgstr "Acțiune"
+
+#: inc/webcamapp.php:646
+msgid "Recommended"
+msgstr "Recomandat"
+
+#: inc/webcamapp.php:647
+msgid "Use This Account (Recommended)"
+msgstr "Folosește acest cont (recomandat)"
+
+#: inc/webcamapp.php:648
+msgid "Use This Account"
+msgstr "Folosește acest cont"
+
+#: inc/webcamapp.php:649
+msgid "No accounts found for this contact. Create a new account below."
+msgstr "Nu au fost găsite conturi pentru acest contact. Creează un cont nou mai jos."
+
+#. translators: 1: number of accounts in use, 2: maximum number of accounts allowed
+#: inc/webcamapp.php:651
+#, php-format
+msgid "<strong>Account limit reached</strong> (%1$s/%2$s)."
+msgstr "<strong>Limita de conturi a fost atinsă</strong> (%1$s/%2$s)."
+
+#: inc/webcamapp.php:652
+msgid "Create New Account"
+msgstr "Creează un cont nou"
+
+#: inc/webcamapp.php:653
+msgid "Website / Domain:"
+msgstr "Site web / domeniu:"
+
+#: inc/webcamapp.php:654
+msgid "Create Account"
+msgstr "Creează cont"
+
+#: inc/webcamapp.php:655 webcam-2way-videochat.php:1163
+msgid "Cancel"
+msgstr "Anulează"
+
+#: inc/webcamapp.php:656
+msgid "Loading..."
+msgstr "Se încarcă..."
+
+#: inc/webcamapp.php:657
+msgid "Failed to retrieve settings."
+msgstr "Setările nu au putut fi preluate."
+
+#: inc/webcamapp.php:658
+msgid "Please enter a website / domain."
+msgstr "Te rog să introduci un site web / domeniu."
+
+#: inc/webcamapp.php:659
+msgid "Creating..."
+msgstr "Se creează..."
+
+#: inc/webcamapp.php:660
+msgid "Account created!"
+msgstr "Cont creat!"
+
+#: inc/webcamapp.php:661
+msgid "Account creation failed"
+msgstr "Crearea contului a eșuat"
+
+#: inc/webcamapp.php:662 inc/webcamapp.php:795
+msgid "Connected successfully."
+msgstr "Conectat cu succes."
+
+#: inc/webcamapp.php:663 inc/webcamapp.php:796
+msgid "Streaming settings have been imported and the linked account details have been updated on VideoWhisper."
+msgstr "Setările de streaming au fost importate, iar detaliile contului asociat au fost actualizate pe VideoWhisper."
+
+#: inc/webcamapp.php:664
+msgid "Connected with warning."
+msgstr "Conectat cu avertisment."
+
+#: inc/webcamapp.php:665
+msgid "Use Sync Account after correcting the CRM allow-list or endpoint settings."
+msgstr "Folosește Sincronizează contul după ce corectezi lista de permisiuni CRM sau setările endpoint-ului."
+
+#: inc/webcamapp.php:666
+msgid "Failed to save settings locally."
+msgstr "Setările nu au putut fi salvate local."
+
+#: inc/webcamapp.php:667
+msgid "Disconnect from VideoWhisper? Server settings will be kept but connection state will be cleared."
+msgstr "Te deconectezi de la VideoWhisper? Setările serverului vor fi păstrate, dar starea conexiunii va fi ștearsă."
+
+#: inc/webcamapp.php:670
+msgid "VideoWhisper Account Services"
+msgstr "Servicii de cont VideoWhisper"
+
+#. translators: %s: URL of the VideoWhisper account service
+#: inc/webcamapp.php:675
+#, php-format
+msgid "Connect to <a href=\"%s\" target=\"_blank\">VideoWhisper</a> to register for a free streaming account, import server settings, and sync the linked account details from this page."
+msgstr "Conectează-te la <a href=\"%s\" target=\"_blank\">VideoWhisper</a> pentru a te înregistra pentru un cont de streaming gratuit, a importa setările serverului și a sincroniza detaliile contului asociat din această pagină."
+
+#: inc/webcamapp.php:683
+msgid "Connected Account"
+msgstr "Cont conectat"
+
+#: inc/webcamapp.php:686
+msgid "Account Name"
+msgstr "Nume cont"
+
+#: inc/webcamapp.php:687
+msgid "Account Token"
+msgstr "Token cont"
+
+#: inc/webcamapp.php:692
+msgid "Plan"
+msgstr "Plan"
+
+#: inc/webcamapp.php:695
+msgid "Plan Properties"
+msgstr "Proprietățile planului"
+
+#: inc/webcamapp.php:704
+msgid "Created"
+msgstr "Creat"
+
+#: inc/webcamapp.php:707
+msgid "Last Sync"
+msgstr "Ultima sincronizare"
+
+#: inc/webcamapp.php:710 inc/webcamapp.php:717
+msgid "Session Expires"
+msgstr "Sesiunea expiră"
+
+#: inc/webcamapp.php:713
+msgid "Expired"
+msgstr "Expirat"
+
+#: inc/webcamapp.php:717
+msgid "Never"
+msgstr "Niciodată"
+
+#: inc/webcamapp.php:721
+msgid "Update Settings pushes this plugin’s callback URLs to the connected account without importing local server settings. Sync Account retrieves/imports the latest account, server and plan settings, then pushes this plugin’s callbacks. Both actions intentionally replace another plugin/site’s callback selection for this account; other apps sharing it may need reconfiguration when reused."
+msgstr "Actualizează setările trimite URL-urile de callback ale acestui modul către contul conectat, fără a importa setările locale ale serverului. Sincronizează contul preia/importă cele mai recente setări ale contului, serverului și planului, apoi trimite callback-urile acestui modul. Ambele acțiuni înlocuiesc intenționat selecția de callback-uri a altui modul/site pentru acest cont; alte aplicații care îl folosesc în comun pot avea nevoie de reconfigurare când sunt refolosite."
+
+#: inc/webcamapp.php:723
+msgid "Sync Account"
+msgstr "Sincronizează contul"
+
+#: inc/webcamapp.php:724
+msgid "Update Settings"
+msgstr "Actualizează setările"
+
+#: inc/webcamapp.php:725
+msgid "Disconnect"
+msgstr "Deconectează"
+
+#: inc/webcamapp.php:732
+msgid "Not connected."
+msgstr "Neconectat."
+
+#: inc/webcamapp.php:732
+msgid "Register or login below to connect your VideoWhisper account."
+msgstr "Înregistrează-te sau autentifică-te mai jos pentru a-ți conecta contul VideoWhisper."
+
+#: inc/webcamapp.php:737
+msgid "Reconnect or Change Account"
+msgstr "Reconectează sau schimbă contul"
+
+#: inc/webcamapp.php:737
+msgid "Connect to VideoWhisper"
+msgstr "Conectează-te la VideoWhisper"
+
+#: inc/webcamapp.php:740
+msgid "Show the registration and login form provided by the Remote Connect service."
+msgstr "Afișează formularul de înregistrare și autentificare furnizat de serviciul Remote Connect."
+
+#: inc/webcamapp.php:746
+msgid "New Contact (Register)"
+msgstr "Contact nou (înregistrare)"
+
+#: inc/webcamapp.php:747
+msgid "Existing Contact (Login)"
+msgstr "Contact existent (autentificare)"
+
+#: inc/webcamapp.php:751
+msgid "Step 1: Register"
+msgstr "Pasul 1: înregistrare"
+
+#: inc/webcamapp.php:753
+msgid "Name"
+msgstr "Nume"
+
+#: inc/webcamapp.php:754 inc/webcamapp.php:766
+msgid "Email"
+msgstr "Email"
+
+#: inc/webcamapp.php:754
+msgid "A confirmation code will be sent to this email address — it is required to complete registration."
+msgstr "Un cod de confirmare va fi trimis la această adresă de email — este necesar pentru a finaliza înregistrarea."
+
+#: inc/webcamapp.php:758
+msgid "Register"
+msgstr "Înregistrează-te"
+
+#: inc/webcamapp.php:763
+msgid "Step 1: Login"
+msgstr "Pasul 1: autentificare"
+
+#: inc/webcamapp.php:764
+msgid "Enter your email and request a login PIN. If you already have a PIN, enter it directly and click <strong>Login</strong>."
+msgstr "Introdu emailul și solicită un PIN de autentificare. Dacă ai deja un PIN, introdu-l direct și fă clic pe <strong>Autentificare</strong>."
+
+#: inc/webcamapp.php:767
+msgid "PIN"
+msgstr "PIN"
+
+#: inc/webcamapp.php:777
+msgid "Step 2: Confirm Email"
+msgstr "Pasul 2: confirmă emailul"
+
+#: inc/webcamapp.php:778
+msgid "A confirmation PIN has been sent to your email. Check your inbox (and spam folder)."
+msgstr "Un PIN de confirmare a fost trimis pe emailul tău. Verifică-ți inbox-ul (și folderul de spam)."
+
+#: inc/webcamapp.php:779
+msgid "Can't find it? Also check other categories like <em>Updates</em> in your email client. Confirmation emails can sometimes take a while to arrive, especially when using email forwarders."
+msgstr "Nu îl găsești? Verifică și alte categorii, precum <em>Actualizări</em>, în clientul tău de email. Emailurile de confirmare pot dura uneori să ajungă, mai ales când folosești redirecționări de email."
+
+#: inc/webcamapp.php:781
+msgid "Confirmation PIN"
+msgstr "PIN de confirmare"
+
+#: inc/webcamapp.php:783
+msgid "Confirm"
+msgstr "Confirmă"
+
+#: inc/webcamapp.php:788
+msgid "Step 3: Select Account"
+msgstr "Pasul 3: selectează contul"
+
+#: inc/webcamapp.php:803
+msgid "Advanced Settings: Custom Connect CRM"
+msgstr "Setări avansate: CRM Connect personalizat"
+
+#: inc/webcamapp.php:804
+msgid "Remote Connect URL"
+msgstr "URL Remote Connect"
+
+#: inc/webcamapp.php:806
+msgid "The VideoWhisper CRM site that provides free accounts and streaming services. Change this only when deploying a separate CRM and streaming server to share accounts."
+msgstr "Site-ul CRM VideoWhisper care oferă conturi gratuite și servicii de streaming. Modifică acest URL doar când implementezi un CRM și un server de streaming separate pentru a partaja conturi."
+
+#: inc/webcamapp.php:807
+msgid "Save Changes"
+msgstr "Salvează modificările"
+
+#: inc/webcamapp.php:1347
+msgid "Disconnected."
+msgstr "Deconectat."
+
+#: inc/webcamapp.php:1469
+msgid "Settings saved."
+msgstr "Setările au fost salvate."
+
+#. translators: %s: Room name.
+#: webcam-2way-videochat.php:447
+#, php-format
+msgid "Room %s is not available!"
+msgstr "Camera %s nu este disponibilă!"
+
+#. translators: %s: Room name.
+#: webcam-2way-videochat.php:453
+#, php-format
+msgid "Access is not permitted in this room (%s)!"
+msgstr "Accesul nu este permis în această cameră (%s)!"
+
+#. translators: 1: Username of the client already present, 2: Date and time of last activity.
+#: webcam-2way-videochat.php:501
+#, php-format
+msgid "Call is Busy. Another client is already present: %1$s Last: %2$s"
+msgstr "Apelul este ocupat. Un alt client este deja prezent: %1$s Ultima activitate: %2$s"
+
+#. translators: %s: Current username.
+#: webcam-2way-videochat.php:503
+#, php-format
+msgid "Your username: %s"
+msgstr "Numele tău de utilizator: %s"
+
+#: webcam-2way-videochat.php:669
+msgid "Call URL"
+msgstr "URL apel"
+
+#. translators: 1: URL of VideoWhisper website, 2: URL of HTML5 Videochat page
+#: webcam-2way-videochat.php:676
+#, php-format
+msgid "Powered by <a href=\"%1$s\">VideoWhisper Live Video Site Builder</a> / <a href=\"%2$s\">HTML5 Videochat</a>."
+msgstr "Oferit de <a href=\"%1$s\">VideoWhisper Live Video Site Builder</a> / <a href=\"%2$s\">HTML5 Videochat</a>."
+
+#: webcam-2way-videochat.php:996 webcam-2way-videochat.php:1295
+msgid "You are not allowed to setup rooms!"
+msgstr "Nu ai voie să configurezi camere!"
+
+#: webcam-2way-videochat.php:997 webcam-2way-videochat.php:1296
+msgid "Please login first or register an username if you do not have one!"
+msgstr "Te rog să te autentifici mai întâi sau să îți creezi un nume de utilizator, dacă nu ai unul!"
+
+#: webcam-2way-videochat.php:1005
+msgid "Room management is restricted."
+msgstr "Gestionarea camerelor este restricționată."
+
+#: webcam-2way-videochat.php:1007
+msgid "This page allows creating and managing video chat rooms for registered members that have broadcasting enabled."
+msgstr "Această pagină permite crearea și gestionarea camerelor de videochat pentru membrii înregistrați care au transmisia activată."
+
+#. translators: %d: Deleted room ID.
+#: webcam-2way-videochat.php:1032
+#, php-format
+msgid "Room #%d was deleted."
+msgstr "Camera #%d a fost ștearsă."
+
+#: webcam-2way-videochat.php:1052
+msgid "Room access updated."
+msgstr "Accesul la cameră a fost actualizat."
+
+#: webcam-2way-videochat.php:1094
+msgid "My Video Calls"
+msgstr "Apelurile mele video"
+
+#: webcam-2way-videochat.php:1094
+msgid "Create rooms, share links, and enter the selected call interface from one place."
+msgstr "Creează camere, partajează linkuri și intră în interfața apelului selectat dintr-un singur loc."
+
+#: webcam-2way-videochat.php:1099
+msgid "Rooms"
+msgstr "Camere"
+
+#: webcam-2way-videochat.php:1100 webcam-2way-videochat.php:1125
+msgid "Online"
+msgstr "Online"
+
+#: webcam-2way-videochat.php:1101
+msgid "Interface"
+msgstr "Interfață"
+
+#: webcam-2way-videochat.php:1109
+msgid "Existing Rooms"
+msgstr "Camere existente"
+
+#: webcam-2way-videochat.php:1110
+msgid "Room links follow the URL mode selected on the Integration tab."
+msgstr "Linkurile camerelor respectă modul URL selectat în fila Integrare."
+
+#: webcam-2way-videochat.php:1125
+msgid "Call Booth"
+msgstr "Cabină de apel"
+
+#: webcam-2way-videochat.php:1125
+msgid "Share Link"
+msgstr "Link de partajare"
+
+#: webcam-2way-videochat.php:1125
+msgid "Access"
+msgstr "Acces"
+
+#: webcam-2way-videochat.php:1125
+msgid "Actions"
+msgstr "Acțiuni"
+
+#: webcam-2way-videochat.php:1138
+msgid "Copy"
+msgstr "Copiază"
+
+#: webcam-2way-videochat.php:1143
+msgid "online"
+msgstr "online"
+
+#: webcam-2way-videochat.php:1149
+msgid "Enter"
+msgstr "Intră"
+
+#: webcam-2way-videochat.php:1149
+msgid "Copy Link"
+msgstr "Copiază linkul"
+
+#: webcam-2way-videochat.php:1149
+msgid "Edit Access"
+msgstr "Editează accesul"
+
+#: webcam-2way-videochat.php:1149
+msgid "Delete"
+msgstr "Șterge"
+
+#. translators: %s: Room name.
+#: webcam-2way-videochat.php:1158
+#, php-format
+msgid "Edit Access for %s"
+msgstr "Editează accesul pentru %s"
+
+#: webcam-2way-videochat.php:1159 webcam-2way-videochat.php:1184
+msgid "Access List"
+msgstr "Listă de acces"
+
+#: webcam-2way-videochat.php:1160 webcam-2way-videochat.php:1186
+msgid "Use comma separated usernames, roles, emails, or IDs to restrict access. Leave as all for an open room."
+msgstr "Folosește nume de utilizator, roluri, emailuri sau ID-uri separate prin virgulă pentru a restricționa accesul. Lasă „all” pentru o cameră deschisă."
+
+#: webcam-2way-videochat.php:1163
+msgid "Save Access"
+msgstr "Salvează accesul"
+
+#: webcam-2way-videochat.php:1169
+msgid "No rooms yet"
+msgstr "Încă nu există camere"
+
+#: webcam-2way-videochat.php:1169
+msgid "Create your first call room below. A share link will be generated automatically."
+msgstr "Creează mai jos prima ta cameră de apel. Un link de partajare va fi generat automat."
+
+#: webcam-2way-videochat.php:1179
+msgid "Create a New Call"
+msgstr "Creează un apel nou"
+
+#: webcam-2way-videochat.php:1183
+msgid "Room Name"
+msgstr "Nume cameră"
+
+#: webcam-2way-videochat.php:1188
+msgid "Create Room"
+msgstr "Creează cameră"
+
+#: webcam-2way-videochat.php:1193
+msgid "The maximum number of rooms has been reached for this account."
+msgstr "Numărul maxim de camere a fost atins pentru acest cont."
+
+#. translators: %s: URL of VideoWhisper website
+#: webcam-2way-videochat.php:1200
+#, php-format
+msgid "Powered by <a href=\"%s\">VideoWhisper - Turnkey Live Video Sites</a>."
+msgstr "Oferit de <a href=\"%s\">VideoWhisper - Turnkey Live Video Sites</a>."
+
+#: webcam-2way-videochat.php:1215
+msgid "No room name. Use valid characters!"
+msgstr "Lipsește numele camerei. Folosește caractere valide!"
+
+#. translators: %s: Room name.
+#: webcam-2way-videochat.php:1246
+#, php-format
+msgid "Room \"%s\" was created."
+msgstr "Camera „%s” a fost creată."
+
+#. translators: %s: Room name.
+#: webcam-2way-videochat.php:1251
+#, php-format
+msgid "Room name \"%s\" is already in use. Please choose another name!"
+msgstr "Numele camerei „%s” este deja folosit. Te rog să alegi alt nume!"
+

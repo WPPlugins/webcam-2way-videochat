@@ -199,33 +199,33 @@ trait H5Videochat {
 
 		//$htmlCode .= "[$gender, $country, $gender2, $country2]";
 
-		$htmlCode .= '<div class="field"> I am <select class="ui dropdown selection v-select vw2wfilter" id="gender" name="gender">';
+		$htmlCode .= '<div class="field"> ' . esc_html__( 'I am', 'webcam-2way-videochat' ) . ' <select class="ui dropdown selection v-select vw2wfilter" id="gender" name="gender">';
 		foreach ($genderOptions as $option) $htmlCode .= '<option value="' . esc_attr( $option ) . '" ' . ($option == $gender ? 'selected' : '' ) . '>' . esc_html( $option ) . '</option>';
 		$htmlCode .=  '</select></div>';
 
-		$htmlCode .= '<div class="field"> From <div class="ui dropdown selection v-select">';
+		$htmlCode .= '<div class="field"> ' . esc_html__( 'From', 'webcam-2way-videochat' ) . ' <div class="ui dropdown selection v-select">';
 		$htmlCode .= '<input class="vw2wfilter" type="hidden" id="country" name="country" value="' . esc_attr( $country ) . '">
   <i class="dropdown icon"></i>
-  <div class="default text">Select Country</div>
+  <div class="default text">' . esc_html__( 'Select Country', 'webcam-2way-videochat' ) . '</div>
   <div class="menu" >';
 		foreach ($countryOptions as $flag => $option) $htmlCode .= '<div class="item" data-value="' . esc_attr( $option ) . '"><i class="' . strtolower( $flag ) . ' flag"></i> ' . esc_html( $option ) . '</div>';
 		$htmlCode .=  '</div></div></div>';
 
-		$htmlCode .= '<div class="field"> Looking for <div class="ui dropdown selection v-select" id="gender2" name="gender2">';
+		$htmlCode .= '<div class="field"> ' . esc_html__( 'Looking for', 'webcam-2way-videochat' ) . ' <div class="ui dropdown selection v-select" id="gender2" name="gender2">';
 		$htmlCode .= '<input class="vw2wfilter" type="hidden" id="gender2" name="gender2" value="' . esc_attr( $gender2 ) . '">
 		<i class="dropdown icon"></i>
-		<div class="default text">Select Gender</div>
+		<div class="default text">' . esc_html__( 'Select Gender', 'webcam-2way-videochat' ) . '</div>
 		<div class="menu">';
-		$htmlCode .= '<div class="item" data-value="">' . 'Any' . '</div>';
+		$htmlCode .= '<div class="item" data-value="">' . esc_html__( 'Any', 'webcam-2way-videochat' ) . '</div>';
 		foreach ($genderOptions as $option) $htmlCode .= '<div class="item" data-value="' . esc_attr( $option ) . '">' . esc_html( $option ) . '</div>';
 		$htmlCode .=  '</div></div></div>';
 
-		$htmlCode .= '<div class="field">In <div class="ui dropdown selection v-select">';
+		$htmlCode .= '<div class="field">' . esc_html__( 'In', 'webcam-2way-videochat' ) . ' <div class="ui dropdown selection v-select">';
 		$htmlCode .= '<input class="vw2wfilter" type="hidden" id="country2" name="country2" value="' . esc_attr( $country2 ) . '">
   <i class="dropdown icon"></i>
-  <div class="default text">Select Country</div>
+  <div class="default text">' . esc_html__( 'Select Country', 'webcam-2way-videochat' ) . '</div>
   <div class="menu">';
-  		$htmlCode .= '<div class="item" data-value="">' . 'Any Country' . '</div>';
+  		$htmlCode .= '<div class="item" data-value="">' . esc_html__( 'Any Country', 'webcam-2way-videochat' ) . '</div>';
 
 		foreach ($countryOptions as $flag => $option) $htmlCode .= '<div class="item" data-value="' . esc_attr( $option ) . '"><i class="' . strtolower( $flag ) . ' flag"></i> ' . esc_html( $option ) . '</div>';
 		$htmlCode .=  '</div></div></div>';
@@ -270,7 +270,7 @@ trait H5Videochat {
 		$nonce = isset( $_POST['nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['nonce'] ) ) : '';
 		if ( ! wp_verify_nonce( $nonce, 'vws') )
 		{
-			echo wp_json_encode(['error' => 'Invalid nonce.']);
+			echo wp_json_encode(['error' => __( 'Invalid nonce.', 'webcam-2way-videochat' )]);
 			die;
 		}
 
@@ -295,9 +295,9 @@ trait H5Videochat {
 				$_SESSION['v2w_' . $name] = $value;
 			};
 			$result = [ 'updated' => $name, 'value'	=> $value ];
-			} else $result = [ 'error'=>'Invalid filter!' ];
+			} else $result = [ 'error'=>__( 'Invalid filter!', 'webcam-2way-videochat' ) ];
 
-		}else $result = [ 'error'=>'Missing paraments!' ];
+		}else $result = [ 'error'=>__( 'Missing parameters!', 'webcam-2way-videochat' ) ];
 
 		echo wp_json_encode($result);
 
@@ -499,7 +499,12 @@ $dataCode = 'window.VideoWhisper = ' . wp_json_encode( $appData );
 $cssCode = wp_strip_all_tags( html_entity_decode( stripslashes( $options['appCSS'] ) ) );
 
 $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - username:' . esc_html( $userName ) . ' uid:' . intval( $sessionID ) . ' r:' . intval( $nextRoomID ) . ' s:' . intval( $sessionID ) . '-->'
-	. '<noscript>You need to enable JavaScript to run this app. For more details see <a href="https://paidvideochat.com/html5-videochat/">HTML5 Videochat</a> or <a href="https://videowhisper.com">contact HTML5 videochat developers</a>.</noscript>'
+	. '<noscript>' . wp_kses_post( sprintf(
+				/* translators: 1: URL of HTML5 Videochat page, 2: URL of VideoWhisper website */
+				__( 'You need to enable JavaScript to run this app. For more details see <a href="%1$s">HTML5 Videochat</a> or <a href="%2$s">contact HTML5 videochat developers</a>.', 'webcam-2way-videochat' ),
+				'https://paidvideochat.com/html5-videochat/',
+				'https://videowhisper.com'
+			) ) . '</noscript>'
 	. '<div id="videowhisperAppContainer"><div id="videowhisperVideochat"></div></div>'
 	. '<script>' . $dataCode . ';document.cookie = "html5videochat=DoNotCache";</script>'
 	. '<style>#videowhisperAppContainer{display:block;min-height:725px;height:inherit;background-color:#eee;position:relative;z-index:102 !important;}#videowhisperVideochat{display:block;width:100%;height:100%;position:absolute;z-index:102 !important;}' . $cssCode . '</style>';
@@ -525,15 +530,17 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 					if (!strstr($filename, 'LICENSE.txt')) if (substr($filename,0,7) =='runtime') $countRuntime++;
 			}
 
-		if ($countMain>1 || $countRuntime>1) $htmlCode .=   '<div class="ui segment red">Warning: Possible duplicate JS files in application folder! Only latest versions should be deployed.</div>';
+		if ($countMain>1 || $countRuntime>1) $htmlCode .=   '<div class="ui segment red">' . esc_html__( 'Warning: Possible duplicate JS files in application folder! Only latest versions should be deployed.', 'webcam-2way-videochat' ) . '</div>';
 		
 
-		if ($options['matchmaking']) $bodyCode .= '<div class="ui segment fluid">' . do_shortcode('[videowhisper_videochat_filters]') . '<small>Select filters for next match.</small></div>';
+		if ($options['matchmaking']) $bodyCode .= '<div class="ui segment fluid">' . do_shortcode('[videowhisper_videochat_filters]') . '<small>' . esc_html__( 'Select filters for next match.', 'webcam-2way-videochat' ) . '</small></div>';
 
 		return $bodyCode;
 
 		}
-		else return 'Error: ' . $nextRoom;
+		else return esc_html( sprintf(
+			/* translators: %s: Error details. */
+			__( 'Error: %s', 'webcam-2way-videochat' ), $nextRoom ) );
 	}
 	
 	static function nextRoomID($sessionID, $userName, $options = null)
@@ -575,7 +582,7 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 			
 				//update watching and room for s1
 				$session = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE id = %d ORDER BY edate DESC LIMIT 0,1", $room->s1 ) );
-				if (!$session) return 'Error, session not found.';
+				if (!$session) return __( 'Error, session not found.', 'webcam-2way-videochat' );
 				$userMeta = unserialize( $session->meta, array( 'allowed_classes' => false ) );
 				if (!is_array($userMeta)) $userMeta = [];
 				$userMeta['watch'] = $sessionID;
@@ -591,7 +598,7 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 	
 				//update watching and room for s2
 				$session = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE id = %d ORDER BY edate DESC LIMIT 0,1", $sessionID ) );
-				if (!$session) return 'Error, session not found.';
+				if (!$session) return __( 'Error, session not found.', 'webcam-2way-videochat' );
 				$userMeta = unserialize( $session->meta, array( 'allowed_classes' => false ) );
 				if (!is_array($userMeta)) $userMeta = [];
 				$userMeta['watch'] = $room->s1;
@@ -897,22 +904,30 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 
 		if (!$match)
 		{
-		$room['welcome'] = sprintf('Welcome to private booth "%s", %s!', sanitize_file_name($rm->name), $session->username) ;
+		/* translators: 1: Booth name, 2: Username. */
+		$room['welcome'] = sprintf( __( 'Welcome to private booth "%1$s", %2$s!', 'webcam-2way-videochat' ), sanitize_file_name($rm->name), $session->username) ;
 		if ($session->broadcaster) $room['welcome'] .= "\n".__('You are room owner.', 'webcam-2way-videochat');
-		if ( ! empty( $room['audioOnly'] ) ) $room['welcome'] .= "\n" . __('Chat Type', 'webcam-2way-videochat') . ': ' . __('Audio chat', 'webcam-2way-videochat');
-		if ( ! empty( $room['textOnly'] ) ) $room['welcome'] .= "\n" . __('Chat Type', 'webcam-2way-videochat') . ': ' . __('Text chat', 'webcam-2way-videochat');
+		if ( ! empty( $room['audioOnly'] ) ) $room['welcome'] .= "\n" . sprintf(
+			/* translators: %s: Chat type, e.g. Audio chat. */
+			__( 'Chat Type: %s', 'webcam-2way-videochat' ), __( 'Audio chat', 'webcam-2way-videochat' ) );
+		if ( ! empty( $room['textOnly'] ) ) $room['welcome'] .= "\n" . sprintf(
+			/* translators: %s: Chat type, e.g. Text chat. */
+			__( 'Chat Type: %s', 'webcam-2way-videochat' ), __( 'Text chat', 'webcam-2way-videochat' ) );
 		}
 		else 
 		{
 					global $wpdb;
 					$table_sessions = $wpdb->prefix . "vw_2w_sessions";
 					
-			$room['welcome'] = sprintf('Welcome to this random match booth %d:%d-%d, %s #%d!', $rm->id, $rm->s1, $rm->s2, $session->username, $session->id);
+			/* translators: 1: Match booth ID, 2: First session ID, 3: Second session ID, 4: Username, 5: Session ID. */
+			$room['welcome'] = sprintf( __( 'Welcome to this random match booth %1$d:%2$d-%3$d, %4$s #%5$d!', 'webcam-2way-videochat' ), $rm->id, $rm->s1, $rm->s2, $session->username, $session->id);
 			
 			if ( $options['matchmaking'] )
 			{
 				[ $gender, $country, $gender2, $country2 ] = self::getFilters();
-				if ($gender || $country) $room['welcome'] .= "\n" . __('Matchmaking', 'webcam-2way-videochat') .': ' . sprintf('You are %s from %s looking for %s from %s.', $gender, $country, $gender2 ? $gender2 : 'any user', $country2 ? $country2 :'any location');
+				if ($gender || $country) $room['welcome'] .= "\n" . sprintf(
+					/* translators: 1: Own gender, 2: Own country, 3: Gender looked for (or "any user"), 4: Country looked for (or "any location"). */
+					__( 'Matchmaking: You are %1$s from %2$s looking for %3$s from %4$s.', 'webcam-2way-videochat' ), $gender, $country, $gender2 ? $gender2 : __( 'any user', 'webcam-2way-videochat' ), $country2 ? $country2 : __( 'any location', 'webcam-2way-videochat' ) );
 			}
 
 			if ($rm->s1 == $session->id && !$rm->s2 ) $room['welcome'] .= "\n " .  __('⏳ No waiting user was found. You are waiting for a new user to enter.', 'webcam-2way-videochat');
@@ -1091,8 +1106,10 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 	}
 	
 	
-		static function appFail($message = 'Request Failed', $response = null)
+		static function appFail($message = null, $response = null)
 	{
+		if ( null === $message ) $message = __( 'Request Failed', 'webcam-2way-videochat' );
+
 		//bad request: fail
 
 		if (!$response) $response = array();
@@ -1143,7 +1160,7 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 		if ( self::move_file( $movefile['file'], $destination ) ) {
 			return 0;
 		}
-		return 'Could not move uploaded file.';
+		return __( 'Could not move uploaded file.', 'webcam-2way-videochat' );
 		} 
 		else 
 		{
@@ -1504,9 +1521,10 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 				//next room
 				$response['nextRoomID'] = $nextRoomID;
 				$nextRm = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_match` WHERE id = %d", $nextRoomID ) );				
-				if (!$nextRm) $response['warning'] = 'Match room failed!';
+				if (!$nextRm) $response['warning'] = __( 'Match room failed!', 'webcam-2way-videochat' );
 				
-				$response['warning'] = "User #$otherID left: Moving to a new match booth #$nextRoomID:" . $nextRm->s1 . '-' . $nextRm->s2 ;
+				/* translators: 1: ID of the user that left, 2: Match booth ID, 3: First session ID, 4: Second session ID. */
+				$response['warning'] = sprintf( __( 'User #%1$d left: Moving to a new match booth #%2$d:%3$d-%4$d', 'webcam-2way-videochat' ), $otherID, $nextRoomID, $nextRm->s1, $nextRm->s2 );
 
 					
 				//$wpdb->query("UPDATE `$table_sessions` SET uid='$nextSessionID WHERE id = $nextSessionID");
@@ -1535,7 +1553,9 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 				$rm = $nextRm;
 				$changedRoom = 1;
 			}
-			else $response['warning'] = 'Next match error: ' . $nextRoom;
+			else $response['warning'] = sprintf(
+				/* translators: %s: Error details. */
+				__( 'Next match error: %s', 'webcam-2way-videochat' ), $nextRoom );
 
 					
 				}
@@ -1616,7 +1636,7 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 				//next room
 				$response['nextRoomID'] = $nextRoomID;
 				$nextRm = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_match` WHERE id = %d", $nextRoomID ) );				
-				if (!$nextRm) $response['warning'] = 'Match room failed!';
+				if (!$nextRm) $response['warning'] = __( 'Match room failed!', 'webcam-2way-videochat' );
 				
 				//update match room
 				//$wpdb->query("UPDATE `$table_match` SET s1='$nextSessionID', edate='$ztime' WHERE id ='$nextRoomID' AND s1='$sessionID'");				
@@ -1640,14 +1660,16 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 				$rm = $nextRm;
 				$changedRoom = 1;
 			}
-			else $response['warning'] = 'Next match error: ' . $nextRoom;
+			else $response['warning'] = sprintf(
+				/* translators: %s: Error details. */
+				__( 'Next match error: %s', 'webcam-2way-videochat' ), $nextRoom );
 			break;
 			
 
 			case 'recorder_upload':
 
-			if (!$roomName) self::appFail('No room for recording.');
-			if (strstr($filename,".php")) self::appFail('Bad uploader!');
+			if (!$roomName) self::appFail( __( 'No room for recording.', 'webcam-2way-videochat' ) );
+			if (strstr($filename,".php")) self::appFail( __( 'Bad uploader!', 'webcam-2way-videochat' ) );
 
 			$mode = isset( $_POST['mode'] ) ? sanitize_file_name( wp_unslash( $_POST['mode'] ) ) : '';
 			$scenario = isset( $_POST['scenario'] ) ? sanitize_file_name( wp_unslash( $_POST['scenario'] ) ) : '';
@@ -1692,7 +1714,9 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 							{
 								//move_uploaded_file($file['tmp_name'], $filepath); //replaced with handling trough wp_handle_upload()
 								$errorUp = self::handle_upload($file, $filepath); //handle trough wp_handle_upload()
-								if ($errorUp) $response['warning'] = ($response['warning'] ? $response['warning'] . '; ' : '' ) . 'Error uploading ' .  esc_html($filename . ':' . $errorUp);
+								if ($errorUp) $response['warning'] = ($response['warning'] ? $response['warning'] . '; ' : '' ) . sprintf(
+								/* translators: %s: File name and error details. */
+								__( 'Error uploading %s', 'webcam-2way-videochat' ), esc_html($filename . ':' . $errorUp) );
 								//$response['uploadRecLast'] = $destination . $filename;
 								$uploads++;
 							}
@@ -1703,7 +1727,7 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 			//1 file
 			if (!file_exists($filepath))
 			{
-				$response['warning'] = ( $response['warning'] ? $response['warning'] . '; ' : '' )  .  'Recording upload failed: file missing!';
+				$response['warning'] = ( $response['warning'] ? $response['warning'] . '; ' : '' )  .  __( 'Recording upload failed: file missing!', 'webcam-2way-videochat' );
 			}
 
 			if ( !$response['warning'] && $scenario == 'chat' )
@@ -1790,7 +1814,7 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 			else
 			{
 				
-				$response['warning'] = 'Not implemented.' ;
+				$response['warning'] = __( 'Not implemented.', 'webcam-2way-videochat' ) ;
 				//update_post_meta($postID, $name, $value);
 				//update_post_meta($postID, 'updated_options', time());
 			}
@@ -1919,7 +1943,8 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 			
 	
 			default:
-			$response['warning'] = 'Not implemented in this integration: ' . esc_html( $task );
+			/* translators: %s: Task name. */
+			$response['warning'] = sprintf( __( 'Not implemented in this integration: %s', 'webcam-2way-videochat' ), esc_html( $task ) );
 		}
 		
 		

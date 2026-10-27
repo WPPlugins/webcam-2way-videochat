@@ -3,7 +3,7 @@
 Plugin Name: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat
 Plugin URI: https://videowhisper.com/?p=WordPress-Webcam-2Way-VideoChat
 Description: <strong>2Way VideoCalls and Random Chat - HTML5 Webcam Videochat</strong> provides instant web based 1 on 1 private video call rooms using HTML5 Videochat.  <a href='https://videowhisper.com/tickets_submit.php?topic=2Way+VideoCalls+Plugin'>Contact Support</a> | <a href='admin.php?page=videocalls&tab=setup'>Setup</a>
-Version: 6.1.8
+Version: 6.1.9
 Requires at least: 6.2
 Requires PHP: 7.4
 Author: VideoWhisper.com
@@ -307,6 +307,8 @@ if (!class_exists("VWvideoChat"))
 
 		static function init()
 		{
+			load_plugin_textdomain( 'webcam-2way-videochat', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+
 			add_rewrite_rule( 'eula.txt$', 'index.php?vw2wvc_eula=1', 'top' );
 			add_rewrite_rule( 'crossdomain.xml$', 'index.php?vw2wvc_crossdomain=1', 'top' );
 			add_rewrite_rule('^videochat/([0-9a-zA-Z\.\-\s_]+)/?', 'index.php?vw2wvc_room=$matches[1]', 'top');
@@ -441,12 +443,14 @@ if (!class_exists("VWvideoChat"))
 
 					if (!$rm)
 					{
-						$error = "Room $room is not available!";
+						/* translators: %s: Room name. */
+						$error = sprintf( __( 'Room %s is not available!', 'webcam-2way-videochat' ), $room );
 					}
 					else if (!VWvideoChat::inList($userkeys, $rm->access))
 						{
 							$loggedin=0;
-							$error = "Access is not permitted in this room ($room)!";
+							/* translators: %s: Room name. */
+							$error = sprintf( __( 'Access is not permitted in this room (%s)!', 'webcam-2way-videochat' ), $room );
 						}				
 					
 					if ($error)
@@ -493,8 +497,10 @@ if (!class_exists("VWvideoChat"))
 					
 					if ($clientSession && !$owner) if ($clientSession->ip != $ip || $clientSession->uid != $userID) //if same ip && uid allow overwrite (in case called repeatedly)
 					{
-						echo 'Call is Busy. Another client is already present: ' . esc_html( $clientSession->username) . ' Last: ' . esc_html( wp_date(DATE_RFC2822, $clientSession->edate ) ) ;
-						echo '<br>Your username: ' . esc_html($userName);
+						/* translators: 1: Username of the client already present, 2: Date and time of last activity. */
+						echo esc_html( sprintf( __( 'Call is Busy. Another client is already present: %1$s Last: %2$s', 'webcam-2way-videochat' ), $clientSession->username, wp_date(DATE_RFC2822, $clientSession->edate ) ) );
+						/* translators: %s: Current username. */
+						echo '<br>' . esc_html( sprintf( __( 'Your username: %s', 'webcam-2way-videochat' ), $userName ) );
 						exit();
 					}			
 						
@@ -617,7 +623,7 @@ if (!class_exists("VWvideoChat"))
 	
 			echo '<body>';
 
-			if ($countMain>1 || $countRuntime>1) $htmlCode .=   '<div class="ui segment red">Warning: Possible duplicate JS files in application folder! Only latest versions should be deployed.</div>';
+			if ($countMain>1 || $countRuntime>1) $htmlCode .=   '<div class="ui segment red">' . esc_html__( 'Warning: Possible duplicate JS files in application folder! Only latest versions should be deployed.', 'webcam-2way-videochat' ) . '</div>';
 
 		$ajaxurl    = self::h5v_app_ajax_url();
 		$sessionKey = self::h5v_app_session_key( $session );
@@ -644,7 +650,12 @@ if (!class_exists("VWvideoChat"))
 			$cssCode .= wp_strip_all_tags( html_entity_decode(stripslashes( sanitize_textarea_field( $options['appCSS'] ) )) );
 
 		echo '<!--VideoWhisper.com - HTML5 Videochat web app -->'
-			. '<noscript>You need to enable JavaScript to run this app. For more details see <a href="https://paidvideochat.com/html5-videochat/">HTML5 Videochat</a> or <a href="https://videowhisper.com">contact HTML5 videochat developers</a>.</noscript>'
+			. '<noscript>' . wp_kses_post( sprintf(
+				/* translators: 1: URL of HTML5 Videochat page, 2: URL of VideoWhisper website */
+				__( 'You need to enable JavaScript to run this app. For more details see <a href="%1$s">HTML5 Videochat</a> or <a href="%2$s">contact HTML5 videochat developers</a>.', 'webcam-2way-videochat' ),
+				'https://paidvideochat.com/html5-videochat/',
+				'https://videowhisper.com'
+			) ) . '</noscript>'
 			. '<div id="videowhisperAppContainer"><div id="videowhisperVideochat"></div></div>';
 		wp_print_inline_script_tag( $dataCode . ';' );
 		echo '<style>#videowhisperAppContainer{display:block;min-height:725px;height:inherit;background-color:#eee;position:relative;z-index:102 !important;}#videowhisperVideochat{display:block;width:100%;height:100%;position:absolute;z-index:102 !important;}' . esc_html( $cssCode ) . '</style>';
@@ -655,12 +666,17 @@ if (!class_exists("VWvideoChat"))
 				$roomURL      = home_url( $request_path );
 				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only room parameter controls whether to display the current call URL.
 				$room_arg     = isset( $_GET['r'] ) ? sanitize_text_field( wp_unslash( $_GET['r'] ) ) : '';
-				if ( ! $room_arg ) echo '<div class="ui segment"><h4 class="ui header">Call URL</h4>' . esc_url( $roomURL ) .'</div>';
+				if ( ! $room_arg ) echo '<div class="ui segment"><h4 class="ui header">' . esc_html__( 'Call URL', 'webcam-2way-videochat' ) . '</h4>' . esc_url( $roomURL ) .'</div>';
 
 
 			$state = 'block' ;
 			if (!$options['videowhisper']) $state = 'none';
-			if ($options['videowhisper']) echo'<div id="VideoWhisper" style="display: ' . esc_attr( $state ) . ';"><p>Powered by <a href="https://videowhisper.com">VideoWhisper Live Video Site Builder</a> / <a href="https://paidvideochat.com/html5-videochat/">HTML5 Videochat</a>.</p></div>';
+			if ($options['videowhisper']) echo'<div id="VideoWhisper" style="display: ' . esc_attr( $state ) . ';"><p>' . wp_kses_post( sprintf(
+				/* translators: 1: URL of VideoWhisper website, 2: URL of HTML5 Videochat page */
+				__( 'Powered by <a href="%1$s">VideoWhisper Live Video Site Builder</a> / <a href="%2$s">HTML5 Videochat</a>.', 'webcam-2way-videochat' ),
+				'https://videowhisper.com',
+				'https://paidvideochat.com/html5-videochat/'
+			) ) . '</p></div>';
 		
 			echo '</body>';
 
@@ -1179,7 +1195,11 @@ if (!class_exists("VWvideoChat"))
 		
 			$state = 'block' ;
 			if (!$options['videowhisper']) $state = 'none';
-			if ($options['videowhisper']) echo '<div id="VideoWhisper" class="ui basic segment" style="display: ' . esc_attr( $state ) . '; padding-left:0;"><p>Powered by <a href="https://videowhisper.com">VideoWhisper - Turnkey Live Video Sites</a>.</p></div>';
+			if ($options['videowhisper']) echo '<div id="VideoWhisper" class="ui basic segment" style="display: ' . esc_attr( $state ) . '; padding-left:0;"><p>' . wp_kses_post( sprintf(
+				/* translators: %s: URL of VideoWhisper website */
+				__( 'Powered by <a href="%s">VideoWhisper - Turnkey Live Video Sites</a>.', 'webcam-2way-videochat' ),
+				'https://videowhisper.com'
+			) ) . '</p></div>';
 			
 			}
 

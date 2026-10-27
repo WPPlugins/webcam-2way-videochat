@@ -199,9 +199,9 @@ trait StreamingSecurity {
     }
 
     static function streamingSecurityAjax() {
-        if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) { wp_send_json_error( 'POST required.', 405 ); }
+        if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) { wp_send_json_error( __( 'POST required.', 'webcam-2way-videochat' ), 405 ); }
         check_ajax_referer( 'vws_remote_connect', '_wpnonce' );
-        if ( ! current_user_can( 'manage_options' ) ) { wp_send_json_error( 'Permission denied.', 403 ); }
+        if ( ! current_user_can( 'manage_options' ) ) { wp_send_json_error( __( 'Permission denied.', 'webcam-2way-videochat' ), 403 ); }
         if ( 'sync' === ( $_POST['operation'] ?? '' ) ) { self::streamingSecurityImportAccount(); return; }
         $state = self::streamingSecuritySync( ! empty( $_POST['force'] ), ! empty( $_POST['apply_callbacks'] ) );
         $response = array( 'updated' => array_fill_keys( $state['updated'] ?? array(), true ), 'message' => self::streamingSecurityMessage( $state ), 'needs_action' => self::streamingSecurityNeedsAction( $state ), 'retrieved_keys' => $state['retrieved'] ?? array(), 'imported_keys' => array(), 'pushed_properties' => $state['pushed'] ?? array() );

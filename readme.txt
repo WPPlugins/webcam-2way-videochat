@@ -139,7 +139,17 @@ visits; the relevant settings section provides status, retry and provider instru
 does not rotate the provider's streaming account token. No new account is
 registered by this migration.
 
+= Which languages are included? =
+
+The plugin includes these translations: Romanian (ro_RO), Spanish (es_ES), German (de_DE), French (fr_FR), Brazilian Portuguese (pt_BR), Japanese (ja), Italian (it_IT), Dutch (nl_NL), Polish (pl_PL), Turkish (tr_TR) and Arabic (ar). WordPress selects the site language for visitors and each user’s chosen language for the dashboard. WordPress.org language packs take precedence when installed.
+
+**Translation disclaimer:** translations are provided as is. They were created with machine assistance and may contain inaccuracies, so please review them for accuracy before relying on them for your audience. Corrections and new languages are welcome through the support channels.
+
 == Changelog ==
+
+= 6.1.9 =
+* Translations: make registration, consent, login, matchmaking, room and requirements texts and the Connect wizard translatable (full sentences, numbered placeholders); load the plugin text domain; add translations in 11 languages (Romanian, Spanish, German, French, Brazilian Portuguese, Japanese, Italian, Dutch, Polish, Turkish and Arabic; machine-assisted) and a new translation template that replaces the unused legacy one.
+* Fix: corrected the "Missing parameters" error text.
 
 = 6.1.8 =
 * Serve bundled Fomantic UI components locally, including installations with the legacy CDN option enabled.
@@ -197,6 +207,9 @@ registered by this migration.
 * Plugin settings including permissions for videochat room setup, videochat access
 
 == Upgrade Notice ==
+
+= 6.1.9 =
+Adds translations in 11 languages and makes more interface text translatable. No settings or content changes.
 
 = 6.1.8 =
 Security hardening for legacy room and session data.

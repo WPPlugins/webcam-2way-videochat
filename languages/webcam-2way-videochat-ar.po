@@ -1,0 +1,1475 @@
+# Translation of webcam-2way-videochat in Arabic
+# This file is distributed under the same license as the webcam-2way-videochat package.
+msgid ""
+msgstr ""
+"Project-Id-Version: webcam-2way-videochat\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/webcam-2way-videochat\n"
+"POT-Creation-Date: 2026-10-25T20:42:06+00:00\n"
+"PO-Revision-Date: 2026-10-25 00:00+0000\n"
+"Last-Translator: VideoWhisper.com <support@videowhisper.com>\n"
+"Language-Team: Arabic\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
+"X-Domain: webcam-2way-videochat\n"
+
+#. Plugin Name of the plugin
+#: webcam-2way-videochat.php:3
+msgid "2Way VideoCalls and Random Chat - HTML5 Webcam Videochat"
+msgstr "2Way VideoCalls والدردشة العشوائية - دردشة فيديو HTML5 بكاميرا الويب"
+
+#. Plugin URI of the plugin
+#: webcam-2way-videochat.php:4
+msgid "https://videowhisper.com/?p=WordPress-Webcam-2Way-VideoChat"
+msgstr "https://videowhisper.com/?p=WordPress-Webcam-2Way-VideoChat"
+
+#. Description of the plugin
+#: webcam-2way-videochat.php:5
+msgid "<strong>2Way VideoCalls and Random Chat - HTML5 Webcam Videochat</strong> provides instant web based 1 on 1 private video call rooms using HTML5 Videochat.  <a href='https://videowhisper.com/tickets_submit.php?topic=2Way+VideoCalls+Plugin'>Contact Support</a> | <a href='admin.php?page=videocalls&tab=setup'>Setup</a>"
+msgstr "<strong>2Way VideoCalls والدردشة العشوائية - دردشة فيديو HTML5 بكاميرا الويب</strong> توفر غرف مكالمات فيديو خاصة فورية بين شخصين عبر الويب باستخدام دردشة فيديو HTML5.  <a href='https://videowhisper.com/tickets_submit.php?topic=2Way+VideoCalls+Plugin'>التواصل مع الدعم</a> | <a href='admin.php?page=videocalls&tab=setup'>الإعداد</a>"
+
+#. Author of the plugin
+#: webcam-2way-videochat.php:9
+msgid "VideoWhisper.com"
+msgstr "VideoWhisper.com"
+
+#. Author URI of the plugin
+#: webcam-2way-videochat.php:10
+msgid "https://videowhisper.com/"
+msgstr "https://videowhisper.com/"
+
+#: inc/h5videochat.php:202
+#: inc/webcamapp.php:271
+msgid "I am"
+msgstr "أنا"
+
+#: inc/h5videochat.php:206
+#: inc/webcamapp.php:282
+msgid "From"
+msgstr "من"
+
+#: inc/h5videochat.php:209
+#: inc/h5videochat.php:226
+msgid "Select Country"
+msgstr "اختر الدولة"
+
+#: inc/h5videochat.php:214
+#: inc/webcamapp.php:277
+msgid "Looking for"
+msgstr "أبحث عن"
+
+#: inc/h5videochat.php:217
+msgid "Select Gender"
+msgstr "اختر الجنس"
+
+#: inc/h5videochat.php:219
+msgid "Any"
+msgstr "أي"
+
+#: inc/h5videochat.php:223
+#: inc/webcamapp.php:288
+msgid "In"
+msgstr "في"
+
+#: inc/h5videochat.php:228
+msgid "Any Country"
+msgstr "أي دولة"
+
+#: inc/h5videochat.php:273
+msgid "Invalid nonce."
+msgstr "رمز nonce غير صالح."
+
+#: inc/h5videochat.php:298
+msgid "Invalid filter!"
+msgstr "عامل تصفية غير صالح!"
+
+#: inc/h5videochat.php:300
+msgid "Missing parameters!"
+msgstr "معاملات مفقودة!"
+
+#: inc/h5videochat.php:392
+msgid "Restricted to registered users, from backend settings!"
+msgstr "متاح للمستخدمين المسجلين فقط، وفق الإعدادات في لوحة التحكم!"
+
+#: inc/h5videochat.php:397
+msgid "You are not in the allowed users list!"
+msgstr "أنت لست ضمن قائمة المستخدمين المسموح لهم!"
+
+#: inc/h5videochat.php:398
+#: webcam-2way-videochat.php:991
+#: webcam-2way-videochat.php:1290
+msgid "Please login first or register an account if you do not have one!"
+msgstr "يرجى تسجيل الدخول أولاً أو إنشاء حساب إن لم يكن لديك حساب!"
+
+#: inc/h5videochat.php:476
+#: webcam-2way-videochat.php:631
+msgid "Unable to create a secure application session. Please reload the page."
+msgstr "تعذّر إنشاء جلسة تطبيق آمنة. يرجى إعادة تحميل الصفحة."
+
+#. translators: 1: URL of HTML5 Videochat page, 2: URL of VideoWhisper website
+#: inc/h5videochat.php:504
+#: webcam-2way-videochat.php:655
+#, php-format
+msgid "You need to enable JavaScript to run this app. For more details see <a href=\"%1$s\">HTML5 Videochat</a> or <a href=\"%2$s\">contact HTML5 videochat developers</a>."
+msgstr "يلزم تفعيل JavaScript لتشغيل هذا التطبيق. لمزيد من التفاصيل راجع <a href=\"%1$s\">دردشة فيديو HTML5</a> أو <a href=\"%2$s\">تواصل مع مطوري دردشة فيديو HTML5</a>."
+
+#: inc/h5videochat.php:533
+#: webcam-2way-videochat.php:626
+msgid "Warning: Possible duplicate JS files in application folder! Only latest versions should be deployed."
+msgstr "تحذير: قد توجد ملفات JS مكررة في مجلد التطبيق! يجب نشر أحدث الإصدارات فقط."
+
+#: inc/h5videochat.php:536
+msgid "Select filters for next match."
+msgstr "اختر عوامل التصفية للمطابقة التالية."
+
+#. translators: %s: Error details.
+#: inc/h5videochat.php:543
+#, php-format
+msgid "Error: %s"
+msgstr "خطأ: %s"
+
+#: inc/h5videochat.php:585
+#: inc/h5videochat.php:601
+msgid "Error, session not found."
+msgstr "خطأ، لم يتم العثور على الجلسة."
+
+#: inc/h5videochat.php:726
+msgid "Send"
+msgstr "إرسال"
+
+#: inc/h5videochat.php:727
+msgid "Type your message"
+msgstr "اكتب رسالتك"
+
+#: inc/h5videochat.php:729
+msgid "Chat"
+msgstr "دردشة"
+
+#: inc/h5videochat.php:730
+msgid "Camera"
+msgstr "الكاميرا"
+
+#: inc/h5videochat.php:731
+msgid "Users"
+msgstr "المستخدمون"
+
+#: inc/h5videochat.php:732
+msgid "Options"
+msgstr "الخيارات"
+
+#: inc/h5videochat.php:733
+msgid "Files"
+msgstr "الملفات"
+
+#: inc/h5videochat.php:734
+msgid "Presentation"
+msgstr "العرض التقديمي"
+
+#: inc/h5videochat.php:736
+msgid "Tap for Sound"
+msgstr "انقر لتشغيل الصوت"
+
+#: inc/h5videochat.php:737
+msgid "Enable Audio"
+msgstr "تفعيل الصوت"
+
+#: inc/h5videochat.php:738
+msgid "Mute"
+msgstr "كتم الصوت"
+
+#: inc/h5videochat.php:739
+msgid "Reload"
+msgstr "إعادة تحميل"
+
+#: inc/h5videochat.php:741
+msgid "Packet Loss: Download Connection Issue"
+msgstr "فقدان الحزم: مشكلة في اتصال التنزيل"
+
+#: inc/h5videochat.php:742
+msgid "Packet Loss: Upload Connection Issue"
+msgstr "فقدان الحزم: مشكلة في اتصال الرفع"
+
+#: inc/h5videochat.php:744
+msgid "Broadcast"
+msgstr "بث"
+
+#: inc/h5videochat.php:745
+msgid "Stop Broadcast"
+msgstr "إيقاف البث"
+
+#: inc/h5videochat.php:746
+msgid "Make a selection to start!"
+msgstr "اختر لتبدأ!"
+
+#: inc/h5videochat.php:748
+msgid "Gift"
+msgstr "هدية"
+
+#: inc/h5videochat.php:749
+msgid "Gifts"
+msgstr "الهدايا"
+
+#: inc/h5videochat.php:751
+msgid "Lights On"
+msgstr "تشغيل الإضاءة"
+
+#: inc/h5videochat.php:752
+msgid "Dark Mode"
+msgstr "الوضع الداكن"
+
+#: inc/h5videochat.php:753
+msgid "Enter Fullscreen"
+msgstr "ملء الشاشة"
+
+#: inc/h5videochat.php:754
+msgid "Exit Fullscreen"
+msgstr "إنهاء ملء الشاشة"
+
+#: inc/h5videochat.php:756
+msgid "Site Menu"
+msgstr "قائمة الموقع"
+
+#: inc/h5videochat.php:758
+msgid "Next"
+msgstr "التالي"
+
+#: inc/h5videochat.php:759
+msgid "Next: Random Videochat Room"
+msgstr "التالي: غرفة دردشة فيديو عشوائية"
+
+#: inc/h5videochat.php:761
+msgid "Profile"
+msgstr "الملف الشخصي"
+
+#: inc/h5videochat.php:762
+msgid "Show"
+msgstr "عرض"
+
+#: inc/h5videochat.php:764
+msgid "Private Call"
+msgstr "مكالمة خاصة"
+
+#: inc/h5videochat.php:765
+#: inc/h5videochat.php:981
+msgid "Exit"
+msgstr "خروج"
+
+#. translators: 1: Booth name, 2: Username.
+#: inc/h5videochat.php:908
+#, php-format
+msgid "Welcome to private booth \"%1$s\", %2$s!"
+msgstr "مرحباً بك في الكابينة الخاصة «%1$s»، %2$s!"
+
+#: inc/h5videochat.php:909
+msgid "You are room owner."
+msgstr "أنت مالك الغرفة."
+
+#. translators: %s: Chat type, e.g. Audio chat.
+#. translators: %s: Chat type, e.g. Text chat.
+#: inc/h5videochat.php:912
+#: inc/h5videochat.php:915
+#, php-format
+msgid "Chat Type: %s"
+msgstr "نوع الدردشة: %s"
+
+#. translators: %s: Chat type, e.g. Audio chat.
+#: inc/h5videochat.php:912
+msgid "Audio chat"
+msgstr "دردشة صوتية"
+
+#. translators: %s: Chat type, e.g. Text chat.
+#: inc/h5videochat.php:915
+msgid "Text chat"
+msgstr "دردشة نصية"
+
+#. translators: 1: Match booth ID, 2: First session ID, 3: Second session ID, 4: Username, 5: Session ID.
+#: inc/h5videochat.php:923
+#, php-format
+msgid "Welcome to this random match booth %1$d:%2$d-%3$d, %4$s #%5$d!"
+msgstr "مرحباً بك في كابينة المطابقة العشوائية %1$d:%2$d-%3$d، %4$s #%5$d!"
+
+#. translators: 1: Own gender, 2: Own country, 3: Gender looked for (or "any user"), 4: Country looked for (or "any location").
+#: inc/h5videochat.php:930
+#, php-format
+msgid "Matchmaking: You are %1$s from %2$s looking for %3$s from %4$s."
+msgstr "المطابقة: أنت %1$s من %2$s وتبحث عن %3$s من %4$s."
+
+#. translators: 1: Own gender, 2: Own country, 3: Gender looked for (or "any user"), 4: Country looked for (or "any location").
+#: inc/h5videochat.php:930
+msgid "any user"
+msgstr "أي مستخدم"
+
+#. translators: 1: Own gender, 2: Own country, 3: Gender looked for (or "any user"), 4: Country looked for (or "any location").
+#: inc/h5videochat.php:930
+msgid "any location"
+msgstr "أي موقع"
+
+#: inc/h5videochat.php:933
+msgid "⏳ No waiting user was found. You are waiting for a new user to enter."
+msgstr "⏳ لم يُعثر على مستخدم في الانتظار. أنت بانتظار دخول مستخدم جديد."
+
+#: inc/h5videochat.php:987
+msgid "Use Next button to find a different match."
+msgstr "استخدم زر «التالي» للعثور على مطابقة مختلفة."
+
+#: inc/h5videochat.php:1111
+msgid "Request Failed"
+msgstr "فشل الطلب"
+
+#: inc/h5videochat.php:1163
+msgid "Could not move uploaded file."
+msgstr "تعذّر نقل الملف المرفوع."
+
+#: inc/h5videochat.php:1231
+#: inc/h5videochat.php:1239
+#: inc/h5videochat.php:1246
+#: inc/h5videochat.php:1266
+msgid "Invalid session. Reload the page and try again."
+msgstr "جلسة غير صالحة. أعد تحميل الصفحة وحاول مرة أخرى."
+
+#: inc/h5videochat.php:1524
+#: inc/h5videochat.php:1639
+msgid "Match room failed!"
+msgstr "فشلت مطابقة الغرفة!"
+
+#. translators: 1: ID of the user that left, 2: Match booth ID, 3: First session ID, 4: Second session ID.
+#: inc/h5videochat.php:1527
+#, php-format
+msgid "User #%1$d left: Moving to a new match booth #%2$d:%3$d-%4$d"
+msgstr "غادر المستخدم #%1$d: الانتقال إلى كابينة مطابقة جديدة #%2$d:%3$d-%4$d"
+
+#. translators: %s: Error details.
+#: inc/h5videochat.php:1558
+#: inc/h5videochat.php:1665
+#, php-format
+msgid "Next match error: %s"
+msgstr "خطأ في المطابقة التالية: %s"
+
+#: inc/h5videochat.php:1658
+msgid "You requested a new match."
+msgstr "لقد طلبت مطابقة جديدة."
+
+#: inc/h5videochat.php:1671
+msgid "No room for recording."
+msgstr "لا توجد غرفة للتسجيل."
+
+#: inc/h5videochat.php:1672
+msgid "Bad uploader!"
+msgstr "أداة رفع غير صالحة!"
+
+#. translators: %s: File name and error details.
+#: inc/h5videochat.php:1719
+#, php-format
+msgid "Error uploading %s"
+msgstr "خطأ في رفع %s"
+
+#: inc/h5videochat.php:1730
+msgid "Recording upload failed: file missing!"
+msgstr "فشل رفع التسجيل: الملف مفقود!"
+
+#: inc/h5videochat.php:1804
+msgid "Only room owner can edit room options."
+msgstr "يمكن لمالك الغرفة فقط تحرير خيارات الغرفة."
+
+#: inc/h5videochat.php:1817
+msgid "Not implemented."
+msgstr "غير مُنفَّذ."
+
+#. translators: %s: Task name.
+#: inc/h5videochat.php:1947
+#, php-format
+msgid "Not implemented in this integration: %s"
+msgstr "غير مُنفَّذ في هذا التكامل: %s"
+
+#: inc/options.php:45
+msgid "Add Plugins"
+msgstr "إضافة إضافات"
+
+#: inc/options.php:53
+#: inc/webcamapp.php:689
+msgid "Contact"
+msgstr "التواصل"
+
+#: inc/options.php:71
+#: inc/options.php:144
+#: inc/options.php:153
+msgid "Settings"
+msgstr "الإعدادات"
+
+#: inc/options.php:79
+msgid "Streaming Hosting"
+msgstr "استضافة البث"
+
+#: inc/options.php:86
+msgid "Turnkey Plans"
+msgstr "الخطط الجاهزة"
+
+#: inc/options.php:120
+#: inc/options.php:170
+msgid "Video Calls"
+msgstr "مكالمات الفيديو"
+
+#: inc/options.php:132
+#: inc/options.php:171
+msgid "Random Videochat"
+msgstr "دردشة فيديو عشوائية"
+
+#: inc/options.php:144
+msgid "Settings for Live Webcams"
+msgstr "إعدادات كاميرات الويب المباشرة"
+
+#: inc/options.php:675
+msgid "Invalid nonce!"
+msgstr "رمز nonce غير صالح!"
+
+#: inc/options.php:1108
+#: inc/requirements.php:31
+msgid "Setup Pages"
+msgstr "إعداد الصفحات"
+
+#: inc/options.php:1117
+msgid "Update Pages"
+msgstr "تحديث الصفحات"
+
+#: inc/options.php:1264
+#: inc/requirements.php:165
+msgid "Setup Overview"
+msgstr "نظرة عامة على الإعداد"
+
+#: inc/options.php:1274
+msgid "Setup Checkpoints"
+msgstr "نقاط التحقق من الإعداد"
+
+#: inc/options.php:1490
+msgid "Room Setup & Access"
+msgstr "إعداد الغرفة والوصول"
+
+#: inc/options.php:1491
+msgid "Who can create rooms"
+msgstr "من يمكنه إنشاء الغرف"
+
+#: inc/options.php:1493
+#: inc/options.php:1519
+msgid "All Members"
+msgstr "جميع الأعضاء"
+
+#: inc/options.php:1494
+#: inc/options.php:1520
+msgid "Members in List"
+msgstr "الأعضاء في القائمة"
+
+#: inc/options.php:1496
+msgid "Members in List: allowed to broadcast video (comma separated user names, roles, emails, IDs)"
+msgstr "الأعضاء في القائمة: المسموح لهم ببث الفيديو (أسماء مستخدمين أو أدوار أو بريد إلكتروني أو معرّفات، مفصولة بفواصل)"
+
+#: inc/options.php:1502
+msgid "Disabled"
+msgstr "معطّل"
+
+#: inc/options.php:1503
+msgid "On Registration"
+msgstr "عند التسجيل"
+
+#: inc/options.php:1504
+msgid "On Login"
+msgstr "عند تسجيل الدخول"
+
+#: inc/options.php:1505
+msgid "On Management Page"
+msgstr "في صفحة الإدارة"
+
+#: inc/options.php:1506
+msgid "Always"
+msgstr "دائماً"
+
+#: inc/options.php:1515
+msgid "Participants"
+msgstr "المشاركون"
+
+#: inc/options.php:1516
+msgid "Who can enter videochat"
+msgstr "من يمكنه دخول دردشة الفيديو"
+
+#: inc/options.php:1518
+msgid "Anybody"
+msgstr "أي شخص"
+
+#: inc/options.php:1522
+msgid "Members in List: Allowed to participate (comma separated user names, roles, emails, IDs)"
+msgstr "الأعضاء في القائمة: المسموح لهم بالمشاركة (أسماء مستخدمين أو أدوار أو بريد إلكتروني أو معرّفات، مفصولة بفواصل)"
+
+#: inc/options.php:1630
+msgid "End User License Agreement"
+msgstr "اتفاقية ترخيص المستخدم النهائي"
+
+#: inc/options.php:1635
+msgid "Cross Domain Policy"
+msgstr "سياسة النطاقات المتعددة"
+
+#: inc/requirements.php:22
+msgid "Start Setup"
+msgstr "بدء الإعداد"
+
+#: inc/requirements.php:23
+msgid "Plugin requires setup to configure and activate features."
+msgstr "تتطلب الإضافة إعداداً لضبط الميزات وتفعيلها."
+
+#: inc/requirements.php:24
+msgid "Setting up features. Setup involves multiple steps for configuring and activating videochat features."
+msgstr "إعداد الميزات. يتضمن الإعداد عدة خطوات لضبط ميزات دردشة الفيديو وتفعيلها."
+
+#: inc/requirements.php:25
+msgid "Start from Setup Overview page: see backend documentation, setup tutorial"
+msgstr "ابدأ من صفحة «نظرة عامة على الإعداد»: راجع الوثائق في لوحة التحكم ودليل الإعداد"
+
+#: inc/requirements.php:32
+msgid "Pages to access functionality are not setup, yet."
+msgstr "لم يتم إعداد صفحات الوصول إلى الوظائف بعد."
+
+#: inc/requirements.php:33
+msgid "Accessing main features: broadcast live channels, list channels."
+msgstr "الوصول إلى الميزات الرئيسية: بث القنوات المباشرة وعرض القنوات."
+
+#: inc/requirements.php:34
+msgid "Setup feature pages and menu from Pages tab in settings."
+msgstr "أعدّ صفحات الميزات والقائمة من تبويب «الصفحات» في الإعدادات."
+
+#: inc/requirements.php:43
+msgid "Configure P2P WebRTC using VideoWhisper WebRTC"
+msgstr "ضبط P2P WebRTC باستخدام VideoWhisper WebRTC"
+
+#: inc/requirements.php:44
+msgid "P2P was not configured, yet. "
+msgstr "لم يتم ضبط P2P بعد. "
+
+#: inc/requirements.php:45
+msgid "P2P in HTML5 Videochat, using VideoWhisper WebRTC"
+msgstr "P2P في دردشة فيديو HTML5 باستخدام VideoWhisper WebRTC"
+
+#. translators: 1: URL of WebRTC Host P2P plans, 2: URL of VideoWhisper WebRTC on GitHub
+#: inc/requirements.php:48
+#, php-format
+msgid "Get a FREE or paid account from <a href=\"%1$s\" target=\"_blank\">WebRTC Host: P2P</a> and configure VideoWhisper WebRTC Adress & Token in settings, or install your own <a href=\"%2$s\">VideoWhisper WebRTC</a> and own STUN/TURN servers. Or skip if you use Wowza SE."
+msgstr "احصل على حساب مجاني أو مدفوع من <a href=\"%1$s\" target=\"_blank\">WebRTC Host: P2P</a> واضبط عنوان VideoWhisper WebRTC والرمز في الإعدادات، أو ثبّت <a href=\"%2$s\">VideoWhisper WebRTC</a> الخاص بك مع خوادم STUN/TURN الخاصة بك. أو تخطَّ هذه الخطوة إن كنت تستخدم Wowza SE."
+
+#: inc/requirements.php:58
+msgid "Configure WebRTC relay using Wowza SE"
+msgstr "ضبط مرحِّل WebRTC باستخدام Wowza SE"
+
+#: inc/requirements.php:59
+msgid "A WebRTC relay address was not configured, yet."
+msgstr "لم يتم ضبط عنوان مرحِّل WebRTC بعد."
+
+#: inc/requirements.php:60
+msgid "HTML5 Videochat"
+msgstr "دردشة فيديو HTML5"
+
+#. translators: 1: URL of complete turnkey streaming hosting plans, 2: URL of streaming-only hosting plans, 3: URL of requirements page
+#: inc/requirements.php:63
+#, php-format
+msgid "Deploy solution on <a href=\"%1$s\" target=\"_blank\">Complete Turnkey Streaming Hosting from WebRTChost.com</A> (recommended) for full capabilities or add only WebRTC relay streaming service using <A href=\"%2$s\" target=\"_blank\">remote streaming service with RTMP/WebRTC/HLS/DASH</A>. For more details see <a href=\"%3$s\" target=\"_vwrequirements\">requirements</a>. Skip if you use P2P with VideoWhisper WebRTC. Only 1 WebRTC server type is required."
+msgstr "انشر الحل على <a href=\"%1$s\" target=\"_blank\">استضافة بث جاهزة بالكامل من WebRTChost.com</A> (موصى به) للحصول على جميع الإمكانات، أو أضف خدمة مرحِّل WebRTC فقط عبر <A href=\"%2$s\" target=\"_blank\">خدمة بث عن بُعد مع RTMP/WebRTC/HLS/DASH</A>. لمزيد من التفاصيل راجع <a href=\"%3$s\" target=\"_vwrequirements\">المتطلبات</a>. تخطَّ هذه الخطوة إن كنت تستخدم P2P مع VideoWhisper WebRTC. يلزم نوع واحد فقط من خوادم WebRTC."
+
+#: inc/requirements.php:73
+msgid "Review Suggested Plugins"
+msgstr "مراجعة الإضافات المقترحة"
+
+#: inc/requirements.php:74
+msgid "You did not check suggested plugins and support resources, yet."
+msgstr "لم تراجع الإضافات المقترحة وموارد الدعم بعد."
+
+#: inc/requirements.php:75
+msgid "Extend solution functionality and optimize security, reliability."
+msgstr "وسِّع وظائف الحل وحسِّن الأمان والموثوقية."
+
+#: inc/requirements.php:76
+msgid "Review suggested plugins and support options on Support Resources section."
+msgstr "راجع الإضافات المقترحة وخيارات الدعم في قسم «موارد الدعم»."
+
+#: inc/requirements.php:82
+msgid "Support Developers with a Review"
+msgstr "ادعم المطورين بتقييم"
+
+#: inc/requirements.php:83
+msgid "You did not review plugin, yet."
+msgstr "لم تقيّم الإضافة بعد."
+
+#: inc/requirements.php:84
+msgid "If you have nice ideas, suggestions for further development or just want to share your experience or tips for other website owners, leave a review on WP repository. Skip this if you do not want to support the developers."
+msgstr "إن كانت لديك أفكار جيدة أو اقتراحات لمزيد من التطوير، أو ترغب فقط في مشاركة تجربتك أو نصائحك مع أصحاب المواقع الآخرين، فاترك تقييماً في مستودع WordPress. تخطَّ هذه الخطوة إن كنت لا ترغب في دعم المطورين."
+
+#: inc/requirements.php:85
+msgid "Leave a good review on WP repository to support plugin developers."
+msgstr "اترك تقييماً جيداً في مستودع WordPress لدعم مطوري الإضافة."
+
+#: inc/requirements.php:92
+msgid "Try HTML5 Brave Browser"
+msgstr "جرّب متصفح Brave مع HTML5"
+
+#: inc/requirements.php:93
+msgid "You did not try Brave, yet."
+msgstr "لم تجرّب Brave بعد."
+
+#. translators: 1: URL of Brave browser, 2: URL of Tips settings section
+#: inc/requirements.php:96
+#, php-format
+msgid "Test site in a privacy & ad blocking browser, add an extra income source, support developers. <a href=\"%1$s\">Brave</a> is a special build of the popular Chrome browser, focused on privacy & speed & ad blocking and is already used by millions. You can easily test if certain site features are disabled by privacy features, cookie restrictions or common ad blocking rules. Brave users get airdrops and rewards from ads they are willing to watch and content creators (publishers) like site owners get tips and automated revenue from visitors. See the <a href=\"%2$s\">Tips options section</a> for receiving Brave tips on your own site."
+msgstr "اختبر موقعك في متصفح يركّز على الخصوصية وحظر الإعلانات، وأضف مصدر دخل إضافياً، وادعم المطورين. <a href=\"%1$s\">Brave</a> إصدار خاص من متصفح Chrome الشهير، يركّز على الخصوصية والسرعة وحظر الإعلانات، ويستخدمه الملايين بالفعل. يمكنك بسهولة اختبار ما إذا كانت بعض ميزات الموقع معطّلة بسبب ميزات الخصوصية أو قيود ملفات تعريف الارتباط أو قواعد حظر الإعلانات الشائعة. يحصل مستخدمو Brave على مكافآت من الإعلانات التي يرغبون في مشاهدتها، ويحصل منشئو المحتوى (الناشرون) مثل أصحاب المواقع على إكراميات وإيرادات تلقائية من الزوار. راجع <a href=\"%2$s\">قسم خيارات الإكراميات</a> لتلقي إكراميات Brave على موقعك."
+
+#: inc/requirements.php:100
+msgid "Try the Brave Browser. Skip if you do not want to try this option, yet."
+msgstr "جرّب متصفح Brave. تخطَّ هذه الخطوة إن كنت لا ترغب في تجربة هذا الخيار الآن."
+
+#: inc/requirements.php:162
+msgid "VideoCalls Plugin: What to do next?"
+msgstr "إضافة VideoCalls: ماذا تفعل بعد ذلك؟"
+
+#: inc/requirements.php:162
+msgid "Turnkey Site Setup Wizard with Requirement Checkpoints and Suggestions"
+msgstr "معالج إعداد الموقع الجاهز مع نقاط التحقق من المتطلبات والاقتراحات"
+
+#. translators: %s: requirement title
+#: inc/requirements.php:168
+#, php-format
+msgid "Skip \"%s\""
+msgstr "تخطّي «%s»"
+
+#: inc/requirements.php:170
+msgid "Support Resources"
+msgstr "موارد الدعم"
+
+#: inc/requirements.php:171
+msgid "Contact Developers"
+msgstr "التواصل مع المطورين"
+
+#: inc/requirements.php:172
+msgid "Remind me Tomorrow"
+msgstr "ذكّرني غداً"
+
+#. translators: %s: requirement title
+#: inc/requirements.php:351
+#, php-format
+msgid "Requirement check: %s"
+msgstr "التحقق من المتطلب: %s"
+
+#: inc/requirements.php:353
+msgid "= Checked."
+msgstr "= تم التحقق."
+
+#. translators: %s: what the requirement is needed for
+#: inc/requirements.php:359
+#: inc/requirements.php:386
+#, php-format
+msgid "Required for: %s"
+msgstr "مطلوب من أجل: %s"
+
+#. translators: %s: suggested fix
+#. translators: %s: suggested fix, may contain links
+#: inc/requirements.php:362
+#: inc/requirements.php:389
+#, php-format
+msgid "Quick Fix: %s"
+msgstr "إصلاح سريع: %s"
+
+#: inc/requirements.php:368
+msgid "Review"
+msgstr "مراجعة"
+
+#: inc/requirements.php:368
+msgid "Proceed"
+msgstr "متابعة"
+
+#: inc/requirements.php:373
+msgid "UnSkip"
+msgstr "إلغاء التخطي"
+
+#. translators: 1: requirement status (Done or Required), 2: date and time of last update
+#: inc/requirements.php:376
+#: inc/requirements.php:382
+msgid "Done"
+msgstr "تم"
+
+#: inc/requirements.php:378
+msgid "Check Again"
+msgstr "التحقق مجدداً"
+
+#. translators: 1: requirement status (Done or Required), 2: date and time of last update
+#: inc/requirements.php:382
+#, php-format
+msgid "Status: %1$s Updated: %2$s"
+msgstr "الحالة: %1$s آخر تحديث: %2$s"
+
+#. translators: 1: requirement status (Done or Required), 2: date and time of last update
+#: inc/requirements.php:382
+msgid "Required"
+msgstr "مطلوب"
+
+#: inc/requirements.php:384
+msgid "Checked."
+msgstr "تم التحقق."
+
+#: inc/streaming-security.php:185
+msgid "Login callbacks are configured. Private restream callback setup can be completed in Restream settings when you add a source."
+msgstr "تم ضبط استدعاءات تسجيل الدخول. يمكن إكمال إعداد استدعاءات إعادة البث الخاص من إعدادات إعادة البث عند إضافة مصدر."
+
+#: inc/streaming-security.php:188
+msgid "Callback URLs are up to date."
+msgstr "روابط الاستدعاء محدّثة."
+
+#. translators: %s: comma-separated callback property names still needing provider configuration.
+#: inc/streaming-security.php:189
+#, php-format
+msgid "CRM did not confirm: %s. Ask the provider to allow these exact property names in Remote Connect accepted properties, then retry; alternatively have the provider copy the generated URLs from plugin settings and reload account configuration."
+msgstr "لم يؤكد CRM: %s. اطلب من المزوّد السماح بأسماء الخصائص هذه تحديداً في الخصائص المقبولة في Remote Connect ثم أعد المحاولة؛ أو اطلب منه نسخ الروابط المُنشأة من إعدادات الإضافة وإعادة تحميل إعدادات الحساب."
+
+#. translators: %s: comma-separated callback property names still needing provider configuration.
+#: inc/streaming-security.php:190
+msgid "This account is configured for another plugin/site, or its shared callback selection could not be confirmed. This may prevent the features of this plugin from working. Use Update Settings or Sync Account in the VideoWhisper settings for this plugin to apply its callbacks. Automatic updates leave the existing selection unchanged."
+msgstr "هذا الحساب مضبوط لإضافة/موقع آخر، أو تعذّر تأكيد اختيار الاستدعاءات المشترك الخاص به. قد يمنع ذلك ميزات هذه الإضافة من العمل. استخدم «تحديث الإعدادات» أو «مزامنة الحساب» في إعدادات VideoWhisper لهذه الإضافة لتطبيق الاستدعاءات الخاصة بها. لا تغيّر التحديثات التلقائية الاختيار الحالي."
+
+#. translators: %s: comma-separated callback property names still needing provider configuration.
+#: inc/streaming-security.php:191
+#, php-format
+msgid "Callback settings still need attention: %s. For private restream setup, ask the provider to update its CRM or configure the Restream URL from these settings directly. Allow any other missing callback properties, then check callbacks again."
+msgstr "لا تزال إعدادات الاستدعاء بحاجة إلى انتباه: %s. لإعداد إعادة البث الخاص، اطلب من المزوّد تحديث CRM الخاص به أو اضبط رابط إعادة البث مباشرة من هذه الإعدادات. اسمح بأي خصائص استدعاء مفقودة أخرى ثم تحقق من الاستدعاءات مجدداً."
+
+#. translators: %s: comma-separated callback property names still needing provider configuration.
+#: inc/streaming-security.php:192
+msgid "The CRM returned a different account name. Reconnect/reselect the intended account before applying callbacks."
+msgstr "أعاد CRM اسم حساب مختلفاً. أعد الاتصال بالحساب المقصود أو أعد اختياره قبل تطبيق الاستدعاءات."
+
+#: inc/streaming-security.php:193
+msgid "The local streaming token and connected-account token differ. Reconnect/reselect the account to import its current token, then retry callback setup."
+msgstr "رمز البث المحلي ورمز الحساب المتصل مختلفان. أعد الاتصال بالحساب أو أعد اختياره لاستيراد رمزه الحالي، ثم أعد محاولة إعداد الاستدعاءات."
+
+#: inc/streaming-security.php:194
+msgid "Automatic callback setup requires an HTTPS CRM URL. Correct the connection URL or ask the provider to configure callbacks manually."
+msgstr "يتطلب إعداد الاستدعاءات التلقائي رابط CRM بروتوكول HTTPS. صحّح رابط الاتصال أو اطلب من المزوّد ضبط الاستدعاءات يدوياً."
+
+#: inc/streaming-security.php:195
+msgid "This account uses manual configuration. Connected accounts can update callbacks automatically; manual accounts can use the URLs provided in these settings."
+msgstr "يستخدم هذا الحساب الضبط اليدوي. يمكن للحسابات المتصلة تحديث الاستدعاءات تلقائياً؛ أما الحسابات اليدوية فيمكنها استخدام الروابط الموفّرة في هذه الإعدادات."
+
+#: inc/streaming-security.php:196
+msgid "Callback setup could not be verified. Check the connection and retry. If it still fails, ask the provider to check the account callbacks and reload account configuration."
+msgstr "تعذّر التحقق من إعداد الاستدعاءات. تحقق من الاتصال وأعد المحاولة. إذا استمر الفشل، فاطلب من المزوّد فحص استدعاءات الحساب وإعادة تحميل إعدادات الحساب."
+
+#: inc/streaming-security.php:197
+msgid "Callback setup has not been checked. Use Update Settings in the VideoWhisper section for a connected account, or configure the supplied URLs manually."
+msgstr "لم يتم فحص إعداد الاستدعاءات. استخدم «تحديث الإعدادات» في قسم VideoWhisper للحساب المتصل، أو اضبط الروابط المقدّمة يدوياً."
+
+#: inc/streaming-security.php:202
+#: inc/webcamapp.php:1325
+msgid "POST required."
+msgstr "يلزم طلب POST."
+
+#: inc/streaming-security.php:204
+#: inc/webcamapp.php:1329
+msgid "Permission denied."
+msgstr "تم رفض الإذن."
+
+#: inc/streaming-security.php:216
+msgid "Connect an account before syncing."
+msgstr "اتصل بحساب قبل المزامنة."
+
+#: inc/streaming-security.php:219
+msgid "Use an HTTPS CRM URL before syncing."
+msgstr "استخدم رابط CRM بروتوكول HTTPS قبل المزامنة."
+
+#: inc/streaming-security.php:224
+msgid "Account settings could not be retrieved. Check the connection or sign in again, then retry."
+msgstr "تعذّر استرجاع إعدادات الحساب. تحقق من الاتصال أو سجّل الدخول مجدداً، ثم أعد المحاولة."
+
+#: inc/streaming-security.php:280
+msgid "Callback setup needs attention"
+msgstr "إعداد الاستدعاءات يحتاج إلى انتباه"
+
+#: inc/streaming-security.php:280
+msgid "Open connection settings"
+msgstr "فتح إعدادات الاتصال"
+
+#: inc/streaming-security.php:292
+msgid "Streaming callbacks"
+msgstr "استدعاءات البث"
+
+#: inc/streaming-security.php:294
+msgid "Login validation settings"
+msgstr "إعدادات التحقق من تسجيل الدخول"
+
+#: inc/streaming-security.php:296
+msgid "Restream settings"
+msgstr "إعدادات إعادة البث"
+
+#: inc/streaming-security.php:301
+msgid "Apply this plugin configuration"
+msgstr "تطبيق إعدادات هذه الإضافة"
+
+#: inc/streaming-security.php:301
+msgid "Replaces callback URLs for the connected account with this plugin configuration. Other plugins/sites sharing the account may need their callbacks selected again when reused."
+msgstr "يستبدل روابط الاستدعاء للحساب المتصل بإعدادات هذه الإضافة. قد تحتاج الإضافات/المواقع الأخرى التي تشارك الحساب إلى إعادة اختيار الاستدعاءات الخاصة بها عند إعادة استخدامه."
+
+#: inc/streaming-security.php:304
+msgid "The callback update needs attention. See the status above."
+msgstr "تحديث الاستدعاءات يحتاج إلى انتباه. راجع الحالة أعلاه."
+
+#: inc/streaming-security.php:304
+msgid "The operation could not be completed. Reload this page and retry, or reconnect the account."
+msgstr "تعذّر إكمال العملية. أعد تحميل هذه الصفحة وحاول مرة أخرى، أو أعد الاتصال بالحساب."
+
+#: inc/streaming-security.php:305
+msgid "Updating…"
+msgstr "جارٍ التحديث…"
+
+#: inc/streaming-security.php:305
+msgid "Callback update completed. Local server settings were not imported."
+msgstr "اكتمل تحديث الاستدعاءات. لم يتم استيراد إعدادات الخادم المحلية."
+
+#: inc/streaming-security.php:306
+msgid "Account settings imported and callback update completed. Reload the page to view imported values."
+msgstr "تم استيراد إعدادات الحساب واكتمل تحديث الاستدعاءات. أعد تحميل الصفحة لعرض القيم المستوردة."
+
+#: inc/streaming-security.php:307
+msgid "Retrieved"
+msgstr "تم الاسترجاع"
+
+#: inc/streaming-security.php:307
+msgid "Imported locally"
+msgstr "تم الاستيراد محلياً"
+
+#: inc/streaming-security.php:307
+msgid "Pushed to CRM"
+msgstr "تم الدفع إلى CRM"
+
+#: inc/streaming-security.php:308
+msgid "none"
+msgstr "لا شيء"
+
+#: inc/streaming-security.php:308
+msgid "settings"
+msgstr "الإعدادات"
+
+#: inc/streaming-security.php:308
+msgid "Show setting names"
+msgstr "عرض أسماء الإعدادات"
+
+#: inc/webcamapp.php:184
+#: inc/webcamapp.php:1485
+msgid "Webcam App is disabled in VideoCalls settings."
+msgstr "تطبيق كاميرا الويب معطّل في إعدادات VideoCalls."
+
+#: inc/webcamapp.php:200
+msgid "VideoWhisper WebRTC server address and account are required for Webcam App."
+msgstr "يلزم عنوان خادم VideoWhisper WebRTC والحساب لتطبيق كاميرا الويب."
+
+#: inc/webcamapp.php:311
+#: inc/webcamapp.php:354
+#: inc/webcamapp.php:355
+#: inc/webcamapp.php:362
+msgid "Authentication failed"
+msgstr "فشلت المصادقة"
+
+#: inc/webcamapp.php:321
+msgid "Webcam App is disabled"
+msgstr "تطبيق كاميرا الويب معطّل"
+
+#: inc/webcamapp.php:354
+msgid "Login accepted"
+msgstr "تم قبول تسجيل الدخول"
+
+#: inc/webcamapp.php:611
+#: inc/webcamapp.php:739
+msgid "Connect"
+msgstr "اتصال"
+
+#: inc/webcamapp.php:612
+msgid "Connecting..."
+msgstr "جارٍ الاتصال..."
+
+#. translators: %1$s: URL of the Remote Connect service
+#: inc/webcamapp.php:614
+#, php-format
+msgid "<strong>Remote Connect API is not available</strong> at <code>%1$s</code>."
+msgstr "<strong>واجهة Remote Connect API غير متاحة</strong> على <code>%1$s</code>."
+
+#. translators: %1$s: error detail returned by the server
+#: inc/webcamapp.php:616
+#, php-format
+msgid "Server: %1$s"
+msgstr "الخادم: %1$s"
+
+#: inc/webcamapp.php:617
+msgid "Hold Ctrl/Cmd to select multiple."
+msgstr "اضغط باستمرار على Ctrl/Cmd لتحديد عدة عناصر."
+
+#. translators: %1$s: URL of the terms of service
+#: inc/webcamapp.php:619
+#, php-format
+msgid "I agree to the <a href=\"%1$s\" target=\"_blank\">terms of service</a>"
+msgstr "أوافق على <a href=\"%1$s\" target=\"_blank\">شروط الخدمة</a>"
+
+#: inc/webcamapp.php:620
+msgid "Enter the PIN from your email and click <strong>Login</strong>."
+msgstr "أدخل رمز PIN من بريدك الإلكتروني وانقر <strong>تسجيل الدخول</strong>."
+
+#: inc/webcamapp.php:621
+msgid "Please agree to the terms of service."
+msgstr "يرجى الموافقة على شروط الخدمة."
+
+#: inc/webcamapp.php:622
+msgid "Request failed"
+msgstr "فشل الطلب"
+
+#. translators: %1$s: website domain name
+#: inc/webcamapp.php:624
+#, php-format
+msgid "Request Reminder for %1$s"
+msgstr "طلب تذكير لـ %1$s"
+
+#: inc/webcamapp.php:625
+msgid "This sends a login PIN to the original email used for this domain."
+msgstr "يرسل هذا رمز PIN لتسجيل الدخول إلى البريد الإلكتروني الأصلي المستخدم لهذا النطاق."
+
+#: inc/webcamapp.php:626
+msgid "Sending..."
+msgstr "جارٍ الإرسال..."
+
+#: inc/webcamapp.php:627
+msgid "Reminder sent."
+msgstr "تم إرسال التذكير."
+
+#: inc/webcamapp.php:628
+msgid "Login with the original email to access the account for this domain."
+msgstr "سجّل الدخول بالبريد الإلكتروني الأصلي للوصول إلى حساب هذا النطاق."
+
+#: inc/webcamapp.php:629
+msgid "Login Now"
+msgstr "تسجيل الدخول الآن"
+
+#: inc/webcamapp.php:630
+msgid "Reminder request failed."
+msgstr "فشل طلب التذكير."
+
+#: inc/webcamapp.php:631
+msgid "Please enter your email address."
+msgstr "يرجى إدخال عنوان بريدك الإلكتروني."
+
+#: inc/webcamapp.php:632
+msgid "PIN sent! Check your email."
+msgstr "تم إرسال رمز PIN! تحقق من بريدك الإلكتروني."
+
+#: inc/webcamapp.php:633
+#: inc/webcamapp.php:769
+msgid "Send PIN"
+msgstr "إرسال رمز PIN"
+
+#: inc/webcamapp.php:634
+msgid "Please enter your email and PIN."
+msgstr "يرجى إدخال بريدك الإلكتروني ورمز PIN."
+
+#: inc/webcamapp.php:635
+msgid "Logging in..."
+msgstr "جارٍ تسجيل الدخول..."
+
+#: inc/webcamapp.php:636
+#: inc/webcamapp.php:772
+msgid "Login"
+msgstr "تسجيل الدخول"
+
+#: inc/webcamapp.php:637
+msgid "PIN verification failed"
+msgstr "فشل التحقق من رمز PIN"
+
+#. translators: %1$s: website domain name
+#: inc/webcamapp.php:639
+#, php-format
+msgid "An account for <strong>%1$s</strong> already exists under a different contact."
+msgstr "يوجد حساب لـ <strong>%1$s</strong> بالفعل باسم جهة اتصال مختلفة."
+
+#: inc/webcamapp.php:640
+msgid "Request Reminder"
+msgstr "طلب تذكير"
+
+#: inc/webcamapp.php:641
+msgid "Connect Other Email"
+msgstr "الاتصال ببريد إلكتروني آخر"
+
+#: inc/webcamapp.php:642
+msgid "Confirmation failed"
+msgstr "فشل التأكيد"
+
+#: inc/webcamapp.php:643
+msgid "Account"
+msgstr "الحساب"
+
+#: inc/webcamapp.php:644
+msgid "Token"
+msgstr "الرمز"
+
+#: inc/webcamapp.php:645
+msgid "Action"
+msgstr "الإجراء"
+
+#: inc/webcamapp.php:646
+msgid "Recommended"
+msgstr "موصى به"
+
+#: inc/webcamapp.php:647
+msgid "Use This Account (Recommended)"
+msgstr "استخدام هذا الحساب (موصى به)"
+
+#: inc/webcamapp.php:648
+msgid "Use This Account"
+msgstr "استخدام هذا الحساب"
+
+#: inc/webcamapp.php:649
+msgid "No accounts found for this contact. Create a new account below."
+msgstr "لم يتم العثور على حسابات لجهة الاتصال هذه. أنشئ حساباً جديداً أدناه."
+
+#. translators: 1: number of accounts in use, 2: maximum number of accounts allowed
+#: inc/webcamapp.php:651
+#, php-format
+msgid "<strong>Account limit reached</strong> (%1$s/%2$s)."
+msgstr "<strong>تم بلوغ حد الحسابات</strong> (%1$s/%2$s)."
+
+#: inc/webcamapp.php:652
+msgid "Create New Account"
+msgstr "إنشاء حساب جديد"
+
+#: inc/webcamapp.php:653
+msgid "Website / Domain:"
+msgstr "الموقع / النطاق:"
+
+#: inc/webcamapp.php:654
+msgid "Create Account"
+msgstr "إنشاء حساب"
+
+#: inc/webcamapp.php:655
+#: webcam-2way-videochat.php:1163
+msgid "Cancel"
+msgstr "إلغاء"
+
+#: inc/webcamapp.php:656
+msgid "Loading..."
+msgstr "جارٍ التحميل..."
+
+#: inc/webcamapp.php:657
+msgid "Failed to retrieve settings."
+msgstr "فشل استرجاع الإعدادات."
+
+#: inc/webcamapp.php:658
+msgid "Please enter a website / domain."
+msgstr "يرجى إدخال موقع / نطاق."
+
+#: inc/webcamapp.php:659
+msgid "Creating..."
+msgstr "جارٍ الإنشاء..."
+
+#: inc/webcamapp.php:660
+msgid "Account created!"
+msgstr "تم إنشاء الحساب!"
+
+#: inc/webcamapp.php:661
+msgid "Account creation failed"
+msgstr "فشل إنشاء الحساب"
+
+#: inc/webcamapp.php:662
+#: inc/webcamapp.php:795
+msgid "Connected successfully."
+msgstr "تم الاتصال بنجاح."
+
+#: inc/webcamapp.php:663
+#: inc/webcamapp.php:796
+msgid "Streaming settings have been imported and the linked account details have been updated on VideoWhisper."
+msgstr "تم استيراد إعدادات البث وتحديث تفاصيل الحساب المرتبط على VideoWhisper."
+
+#: inc/webcamapp.php:664
+msgid "Connected with warning."
+msgstr "تم الاتصال مع تحذير."
+
+#: inc/webcamapp.php:665
+msgid "Use Sync Account after correcting the CRM allow-list or endpoint settings."
+msgstr "استخدم «مزامنة الحساب» بعد تصحيح قائمة السماح في CRM أو إعدادات نقطة النهاية."
+
+#: inc/webcamapp.php:666
+msgid "Failed to save settings locally."
+msgstr "فشل حفظ الإعدادات محلياً."
+
+#: inc/webcamapp.php:667
+msgid "Disconnect from VideoWhisper? Server settings will be kept but connection state will be cleared."
+msgstr "هل تريد قطع الاتصال بـ VideoWhisper؟ ستُحفظ إعدادات الخادم لكن ستُمسح حالة الاتصال."
+
+#: inc/webcamapp.php:670
+msgid "VideoWhisper Account Services"
+msgstr "خدمات حساب VideoWhisper"
+
+#. translators: %s: URL of the VideoWhisper account service
+#: inc/webcamapp.php:675
+#, php-format
+msgid "Connect to <a href=\"%s\" target=\"_blank\">VideoWhisper</a> to register for a free streaming account, import server settings, and sync the linked account details from this page."
+msgstr "اتصل بـ <a href=\"%s\" target=\"_blank\">VideoWhisper</a> للتسجيل في حساب بث مجاني، واستيراد إعدادات الخادم، ومزامنة تفاصيل الحساب المرتبط من هذه الصفحة."
+
+#: inc/webcamapp.php:683
+msgid "Connected Account"
+msgstr "الحساب المتصل"
+
+#: inc/webcamapp.php:686
+msgid "Account Name"
+msgstr "اسم الحساب"
+
+#: inc/webcamapp.php:687
+msgid "Account Token"
+msgstr "رمز الحساب"
+
+#: inc/webcamapp.php:692
+msgid "Plan"
+msgstr "الخطة"
+
+#: inc/webcamapp.php:695
+msgid "Plan Properties"
+msgstr "خصائص الخطة"
+
+#: inc/webcamapp.php:704
+msgid "Created"
+msgstr "تاريخ الإنشاء"
+
+#: inc/webcamapp.php:707
+msgid "Last Sync"
+msgstr "آخر مزامنة"
+
+#: inc/webcamapp.php:710
+#: inc/webcamapp.php:717
+msgid "Session Expires"
+msgstr "انتهاء الجلسة"
+
+#: inc/webcamapp.php:713
+msgid "Expired"
+msgstr "منتهية"
+
+#: inc/webcamapp.php:717
+msgid "Never"
+msgstr "أبداً"
+
+#: inc/webcamapp.php:721
+msgid "Update Settings pushes this plugin’s callback URLs to the connected account without importing local server settings. Sync Account retrieves/imports the latest account, server and plan settings, then pushes this plugin’s callbacks. Both actions intentionally replace another plugin/site’s callback selection for this account; other apps sharing it may need reconfiguration when reused."
+msgstr "يدفع «تحديث الإعدادات» روابط الاستدعاء الخاصة بهذه الإضافة إلى الحساب المتصل دون استيراد إعدادات الخادم المحلية. أما «مزامنة الحساب» فتسترجع وتستورد أحدث إعدادات الحساب والخادم والخطة، ثم تدفع الاستدعاءات الخاصة بهذه الإضافة. يستبدل الإجراءان عمداً اختيار الاستدعاءات لإضافة/موقع آخر على هذا الحساب؛ وقد تحتاج التطبيقات الأخرى التي تشاركه إلى إعادة ضبط عند إعادة استخدامه."
+
+#: inc/webcamapp.php:723
+msgid "Sync Account"
+msgstr "مزامنة الحساب"
+
+#: inc/webcamapp.php:724
+msgid "Update Settings"
+msgstr "تحديث الإعدادات"
+
+#: inc/webcamapp.php:725
+msgid "Disconnect"
+msgstr "قطع الاتصال"
+
+#: inc/webcamapp.php:732
+msgid "Not connected."
+msgstr "غير متصل."
+
+#: inc/webcamapp.php:732
+msgid "Register or login below to connect your VideoWhisper account."
+msgstr "سجّل أو سجّل الدخول أدناه لربط حساب VideoWhisper الخاص بك."
+
+#: inc/webcamapp.php:737
+msgid "Reconnect or Change Account"
+msgstr "إعادة الاتصال أو تغيير الحساب"
+
+#: inc/webcamapp.php:737
+msgid "Connect to VideoWhisper"
+msgstr "الاتصال بـ VideoWhisper"
+
+#: inc/webcamapp.php:740
+msgid "Show the registration and login form provided by the Remote Connect service."
+msgstr "عرض نموذج التسجيل وتسجيل الدخول الذي توفره خدمة Remote Connect."
+
+#: inc/webcamapp.php:746
+msgid "New Contact (Register)"
+msgstr "جهة اتصال جديدة (تسجيل)"
+
+#: inc/webcamapp.php:747
+msgid "Existing Contact (Login)"
+msgstr "جهة اتصال موجودة (تسجيل الدخول)"
+
+#: inc/webcamapp.php:751
+msgid "Step 1: Register"
+msgstr "الخطوة 1: التسجيل"
+
+#: inc/webcamapp.php:753
+msgid "Name"
+msgstr "الاسم"
+
+#: inc/webcamapp.php:754
+#: inc/webcamapp.php:766
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+#: inc/webcamapp.php:754
+msgid "A confirmation code will be sent to this email address — it is required to complete registration."
+msgstr "سيتم إرسال رمز تأكيد إلى عنوان البريد الإلكتروني هذا — وهو مطلوب لإكمال التسجيل."
+
+#: inc/webcamapp.php:758
+msgid "Register"
+msgstr "تسجيل"
+
+#: inc/webcamapp.php:763
+msgid "Step 1: Login"
+msgstr "الخطوة 1: تسجيل الدخول"
+
+#: inc/webcamapp.php:764
+msgid "Enter your email and request a login PIN. If you already have a PIN, enter it directly and click <strong>Login</strong>."
+msgstr "أدخل بريدك الإلكتروني واطلب رمز PIN لتسجيل الدخول. إذا كان لديك رمز PIN بالفعل، فأدخله مباشرة وانقر <strong>تسجيل الدخول</strong>."
+
+#: inc/webcamapp.php:767
+msgid "PIN"
+msgstr "PIN"
+
+#: inc/webcamapp.php:777
+msgid "Step 2: Confirm Email"
+msgstr "الخطوة 2: تأكيد البريد الإلكتروني"
+
+#: inc/webcamapp.php:778
+msgid "A confirmation PIN has been sent to your email. Check your inbox (and spam folder)."
+msgstr "تم إرسال رمز PIN للتأكيد إلى بريدك الإلكتروني. تحقق من صندوق الوارد (ومجلد الرسائل غير المرغوب فيها)."
+
+#: inc/webcamapp.php:779
+msgid "Can't find it? Also check other categories like <em>Updates</em> in your email client. Confirmation emails can sometimes take a while to arrive, especially when using email forwarders."
+msgstr "لا تجده؟ تحقق أيضاً من تصنيفات أخرى مثل <em>التحديثات</em> في برنامج البريد الإلكتروني لديك. قد يستغرق وصول رسائل التأكيد وقتاً أحياناً، خاصة عند استخدام خدمات إعادة توجيه البريد."
+
+#: inc/webcamapp.php:781
+msgid "Confirmation PIN"
+msgstr "رمز PIN للتأكيد"
+
+#: inc/webcamapp.php:783
+msgid "Confirm"
+msgstr "تأكيد"
+
+#: inc/webcamapp.php:788
+msgid "Step 3: Select Account"
+msgstr "الخطوة 3: اختيار الحساب"
+
+#: inc/webcamapp.php:803
+msgid "Advanced Settings: Custom Connect CRM"
+msgstr "خيارات متقدمة: Connect CRM مخصص"
+
+#: inc/webcamapp.php:804
+msgid "Remote Connect URL"
+msgstr "رابط Remote Connect"
+
+#: inc/webcamapp.php:806
+msgid "The VideoWhisper CRM site that provides free accounts and streaming services. Change this only when deploying a separate CRM and streaming server to share accounts."
+msgstr "موقع VideoWhisper CRM الذي يوفر حسابات مجانية وخدمات البث. لا تغيّر هذا إلا عند نشر CRM وخادم بث منفصلين لمشاركة الحسابات."
+
+#: inc/webcamapp.php:807
+msgid "Save Changes"
+msgstr "حفظ التغييرات"
+
+#: inc/webcamapp.php:1347
+msgid "Disconnected."
+msgstr "تم قطع الاتصال."
+
+#: inc/webcamapp.php:1469
+msgid "Settings saved."
+msgstr "تم حفظ الإعدادات."
+
+#. translators: %s: Room name.
+#: webcam-2way-videochat.php:447
+#, php-format
+msgid "Room %s is not available!"
+msgstr "الغرفة %s غير متاحة!"
+
+#. translators: %s: Room name.
+#: webcam-2way-videochat.php:453
+#, php-format
+msgid "Access is not permitted in this room (%s)!"
+msgstr "الدخول غير مسموح في هذه الغرفة (%s)!"
+
+#. translators: 1: Username of the client already present, 2: Date and time of last activity.
+#: webcam-2way-videochat.php:501
+#, php-format
+msgid "Call is Busy. Another client is already present: %1$s Last: %2$s"
+msgstr "المكالمة مشغولة. يوجد عميل آخر بالفعل: %1$s آخر نشاط: %2$s"
+
+#. translators: %s: Current username.
+#: webcam-2way-videochat.php:503
+#, php-format
+msgid "Your username: %s"
+msgstr "اسم المستخدم الخاص بك: %s"
+
+#: webcam-2way-videochat.php:669
+msgid "Call URL"
+msgstr "رابط المكالمة"
+
+#. translators: 1: URL of VideoWhisper website, 2: URL of HTML5 Videochat page
+#: webcam-2way-videochat.php:676
+#, php-format
+msgid "Powered by <a href=\"%1$s\">VideoWhisper Live Video Site Builder</a> / <a href=\"%2$s\">HTML5 Videochat</a>."
+msgstr "بدعم من <a href=\"%1$s\">VideoWhisper Live Video Site Builder</a> / <a href=\"%2$s\">دردشة فيديو HTML5</a>."
+
+#: webcam-2way-videochat.php:996
+#: webcam-2way-videochat.php:1295
+msgid "You are not allowed to setup rooms!"
+msgstr "لا يُسمح لك بإعداد الغرف!"
+
+#: webcam-2way-videochat.php:997
+#: webcam-2way-videochat.php:1296
+msgid "Please login first or register an username if you do not have one!"
+msgstr "يرجى تسجيل الدخول أولاً أو إنشاء اسم مستخدم إن لم يكن لديك!"
+
+#: webcam-2way-videochat.php:1005
+msgid "Room management is restricted."
+msgstr "إدارة الغرف مقيّدة."
+
+#: webcam-2way-videochat.php:1007
+msgid "This page allows creating and managing video chat rooms for registered members that have broadcasting enabled."
+msgstr "تتيح هذه الصفحة إنشاء غرف دردشة الفيديو وإدارتها للأعضاء المسجلين الذين فُعِّل لهم البث."
+
+#. translators: %d: Deleted room ID.
+#: webcam-2way-videochat.php:1032
+#, php-format
+msgid "Room #%d was deleted."
+msgstr "تم حذف الغرفة #%d."
+
+#: webcam-2way-videochat.php:1052
+msgid "Room access updated."
+msgstr "تم تحديث الوصول إلى الغرفة."
+
+#: webcam-2way-videochat.php:1094
+msgid "My Video Calls"
+msgstr "مكالمات الفيديو الخاصة بي"
+
+#: webcam-2way-videochat.php:1094
+msgid "Create rooms, share links, and enter the selected call interface from one place."
+msgstr "أنشئ الغرف وشارك الروابط وادخل إلى واجهة المكالمة المحددة من مكان واحد."
+
+#: webcam-2way-videochat.php:1099
+msgid "Rooms"
+msgstr "الغرف"
+
+#: webcam-2way-videochat.php:1100
+#: webcam-2way-videochat.php:1125
+msgid "Online"
+msgstr "متصل"
+
+#: webcam-2way-videochat.php:1101
+msgid "Interface"
+msgstr "الواجهة"
+
+#: webcam-2way-videochat.php:1109
+msgid "Existing Rooms"
+msgstr "الغرف الحالية"
+
+#: webcam-2way-videochat.php:1110
+msgid "Room links follow the URL mode selected on the Integration tab."
+msgstr "تتبع روابط الغرف وضع الروابط المحدد في تبويب التكامل."
+
+#: webcam-2way-videochat.php:1125
+msgid "Call Booth"
+msgstr "كابينة المكالمة"
+
+#: webcam-2way-videochat.php:1125
+msgid "Share Link"
+msgstr "رابط المشاركة"
+
+#: webcam-2way-videochat.php:1125
+msgid "Access"
+msgstr "الوصول"
+
+#: webcam-2way-videochat.php:1125
+msgid "Actions"
+msgstr "الإجراءات"
+
+#: webcam-2way-videochat.php:1138
+msgid "Copy"
+msgstr "نسخ"
+
+#: webcam-2way-videochat.php:1143
+msgid "online"
+msgstr "متصل"
+
+#: webcam-2way-videochat.php:1149
+msgid "Enter"
+msgstr "دخول"
+
+#: webcam-2way-videochat.php:1149
+msgid "Copy Link"
+msgstr "نسخ الرابط"
+
+#: webcam-2way-videochat.php:1149
+msgid "Edit Access"
+msgstr "تحرير الوصول"
+
+#: webcam-2way-videochat.php:1149
+msgid "Delete"
+msgstr "حذف"
+
+#. translators: %s: Room name.
+#: webcam-2way-videochat.php:1158
+#, php-format
+msgid "Edit Access for %s"
+msgstr "تحرير الوصول إلى %s"
+
+#: webcam-2way-videochat.php:1159
+#: webcam-2way-videochat.php:1184
+msgid "Access List"
+msgstr "قائمة الوصول"
+
+#: webcam-2way-videochat.php:1160
+#: webcam-2way-videochat.php:1186
+msgid "Use comma separated usernames, roles, emails, or IDs to restrict access. Leave as all for an open room."
+msgstr "استخدم أسماء مستخدمين أو أدواراً أو عناوين بريد إلكتروني أو معرّفات مفصولة بفواصل لتقييد الوصول. اترك القيمة all لغرفة مفتوحة."
+
+#: webcam-2way-videochat.php:1163
+msgid "Save Access"
+msgstr "حفظ الوصول"
+
+#: webcam-2way-videochat.php:1169
+msgid "No rooms yet"
+msgstr "لا توجد غرف بعد"
+
+#: webcam-2way-videochat.php:1169
+msgid "Create your first call room below. A share link will be generated automatically."
+msgstr "أنشئ غرفة المكالمة الأولى أدناه. سيتم إنشاء رابط مشاركة تلقائياً."
+
+#: webcam-2way-videochat.php:1179
+msgid "Create a New Call"
+msgstr "إنشاء مكالمة جديدة"
+
+#: webcam-2way-videochat.php:1183
+msgid "Room Name"
+msgstr "اسم الغرفة"
+
+#: webcam-2way-videochat.php:1188
+msgid "Create Room"
+msgstr "إنشاء غرفة"
+
+#: webcam-2way-videochat.php:1193
+msgid "The maximum number of rooms has been reached for this account."
+msgstr "تم بلوغ الحد الأقصى لعدد الغرف لهذا الحساب."
+
+#. translators: %s: URL of VideoWhisper website
+#: webcam-2way-videochat.php:1200
+#, php-format
+msgid "Powered by <a href=\"%s\">VideoWhisper - Turnkey Live Video Sites</a>."
+msgstr "بدعم من <a href=\"%s\">VideoWhisper - مواقع فيديو مباشر جاهزة للاستخدام</a>."
+
+#: webcam-2way-videochat.php:1215
+msgid "No room name. Use valid characters!"
+msgstr "لا يوجد اسم للغرفة. استخدم أحرفاً صالحة!"
+
+#. translators: %s: Room name.
+#: webcam-2way-videochat.php:1246
+#, php-format
+msgid "Room \"%s\" was created."
+msgstr "تم إنشاء الغرفة «%s»."
+
+#. translators: %s: Room name.
+#: webcam-2way-videochat.php:1251
+#, php-format
+msgid "Room name \"%s\" is already in use. Please choose another name!"
+msgstr "اسم الغرفة «%s» مستخدم بالفعل. يرجى اختيار اسم آخر!"
+

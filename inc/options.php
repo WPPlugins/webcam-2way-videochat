@@ -141,7 +141,7 @@ trait Options {
 
 			add_menu_page('VideoCalls', 'VideoCalls', 'manage_options', 'videocalls', array('VWvideoChat', 'adminOptions'), 'dashicons-video-alt2',83);
 
-			add_submenu_page("videocalls", "Settings for Live Webcams", "Settings", 'manage_options', "videocalls-settings", array('VWvideoChat', 'adminOptions'));
+			add_submenu_page("videocalls", __( 'Settings for Live Webcams', 'webcam-2way-videochat' ), __( 'Settings', 'webcam-2way-videochat' ), 'manage_options', "videocalls-settings", array('VWvideoChat', 'adminOptions'));
 	
 			//hide add submenu
 			$options = get_option('VWvideoChatOptions');
@@ -672,7 +672,7 @@ Service takes no responsibility and assumes no liability for any Content posted,
 					$nonce = isset( $_REQUEST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['_wpnonce'] ) ) : '';
 					if ( ! wp_verify_nonce( $nonce, 'vwsec' ) )
 					{
-						echo 'Invalid nonce!';
+						echo esc_html__( 'Invalid nonce!', 'webcam-2way-videochat' );
 					exit;
 				}
 
