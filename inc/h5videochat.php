@@ -44,6 +44,45 @@ trait H5Videochat {
 		return $match ? add_query_arg( 'match', 1, $url ) : $url;
 	}
 
+	/** Establish an independent, browser-held proof before page output starts. */
+	static function h5v_guest_cookie_init() {
+		if ( is_user_logged_in() || is_admin() || wp_doing_ajax() || ( defined( 'REST_REQUEST' ) && REST_REQUEST ) ) {
+			return;
+		}
+		$name = 'vw2w_guest_' . COOKIEHASH;
+		$value = isset( $_COOKIE[ $name ] ) && is_string( $_COOKIE[ $name ] ) ? wp_unslash( $_COOKIE[ $name ] ) : '';
+		if ( preg_match( '/^[a-f0-9]{64}$/D', $value ) ) {
+			return;
+		}
+		if ( headers_sent() ) {
+			return;
+		}
+		try {
+			$value = bin2hex( random_bytes( 32 ) );
+		} catch ( \Exception $exception ) {
+			return;
+		}
+		nocache_headers();
+		if ( setcookie( $name, $value, array( 'expires' => 0, 'path' => '/', 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Lax' ) ) ) {
+			$_COOKIE[ $name ] = $value;
+		}
+	}
+
+	/** Return the current browser proof digest, or an empty value. */
+	static function h5v_guest_owner_digest() {
+		$name = 'vw2w_guest_' . COOKIEHASH;
+		$proof = isset( $_COOKIE[ $name ] ) && is_string( $_COOKIE[ $name ] ) ? wp_unslash( $_COOKIE[ $name ] ) : '';
+		return preg_match( '/^[a-f0-9]{64}$/D', $proof ) ? hash( 'sha256', $proof ) : '';
+	}
+
+	/** Check the browser secret against the digest attached to this session. */
+	static function h5v_guest_owner_valid( $session ) {
+		$digest = self::h5v_guest_owner_digest();
+		$meta = ! empty( $session->meta ) ? unserialize( $session->meta, array( 'allowed_classes' => false ) ) : array();
+		$stored = is_array( $meta ) ? ( $meta['h5v_guest_owner'] ?? '' ) : '';
+		return is_string( $stored ) && '' !== $digest && hash_equals( $stored, $digest );
+	}
+
 	/**
 	 * Create or retrieve the unguessable credential for one application session.
 	 *
@@ -54,6 +93,7 @@ trait H5Videochat {
 		if ( ! is_object( $session ) || empty( $session->id ) ) {
 			return '';
 		}
+		if ( empty( $session->uid ) && ! self::h5v_guest_owner_valid( $session ) ) return '';
 
 		$meta = ! empty( $session->meta ) ? unserialize( $session->meta, array( 'allowed_classes' => false ) ) : array();
 		if ( ! is_array( $meta ) ) {
@@ -73,7 +113,7 @@ trait H5Videochat {
 
 		$meta['h5v_app_session_key'] = $key;
 		global $wpdb;
-		$wpdb->update(
+		$updated = $wpdb->update(
 			self::db_table( 'vw_2w_sessions' ),
 			array( 'meta' => serialize( $meta ) ),
 			array( 'id' => (int) $session->id ),
@@ -81,7 +121,7 @@ trait H5Videochat {
 			array( '%d' )
 		);
 
-		return $key;
+		return false === $updated ? '' : $key;
 	}
 
 	/**
@@ -106,6 +146,9 @@ trait H5Videochat {
 			)
 		);
 		if ( ! $session || (int) $session->uid && (int) get_current_user_id() !== (int) $session->uid ) {
+			return false;
+		}
+		if ( ! (int) $session->uid && ( get_current_user_id() || ! self::h5v_guest_owner_valid( $session ) ) ) {
 			return false;
 		}
 
@@ -424,6 +467,10 @@ trait H5Videochat {
 					
 					$userMeta = array();
 					$userMeta['createdBy'] = 'videochat_random';
+					if ( ! $userID ) {
+						$userMeta['h5v_guest_owner'] = self::h5v_guest_owner_digest();
+						if ( ! $userMeta['h5v_guest_owner'] ) return '<div class="ui segment red">' . esc_html__( 'Unable to create a secure application session. Please reload the page.', 'webcam-2way-videochat' ) . '</div>';
+					}
 					$userMetaS = serialize($userMeta);
 					
 					$ztime = time();
@@ -1028,6 +1075,7 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 		if ($wpdb->num_rows>0)
 			foreach ($sqlRows as $sqlRow)
 			{
+				$userMeta = array();
 				if ($sqlRow->meta) $userMeta = unserialize( $sqlRow->meta, array( 'allowed_classes' => false ) );
 				if (!is_array($userMeta)) $userMeta = array();
 
@@ -1077,7 +1125,7 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 */
 
 					//include updated user meta
-					$item['meta'] = $userMeta;
+					$item['meta'] = array_intersect_key( $userMeta, array_flip( array( 'connected', 'connectedUpdate', 'external', 'externalUpdate', 'externalTimeout' ) ) );
 
 
 				$item['order'] = ++$no;
@@ -1483,6 +1531,7 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 				$ip =  self::get_ip_address();
 				
 				$userMeta = ['createdBy'=>'matchLeft'];
+				if ( ! $session->uid ) $userMeta['h5v_guest_owner'] = self::h5v_guest_owner_digest();
 				$userMetaS = serialize($userMeta);
 
 
@@ -1534,6 +1583,8 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 				//$wpdb->query("UPDATE `$table_match` SET s1='$nextSessionID', edate='$ztime' WHERE id ='$nextRoomID' AND s1='$sessionID'");				
 				//$wpdb->query("UPDATE `$table_match` SET s2='$nextSessionID', edate='$ztime' WHERE id ='$nextRoomID' AND s2='$sessionID'");
 
+				// nextRoomID updates the row metadata; keep those updates when issuing credentials.
+				$nextSession = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE id = %d", $nextSessionID ) );
 				//update user
 				$response['user'] = [
 				'ID'=> intval($nextSessionID),
@@ -1602,6 +1653,7 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 				$ztime = time();
 				$ip =  self::get_ip_address();
 				$userMeta = ['createdBy'=>'next'];
+				if ( ! $session->uid ) $userMeta['h5v_guest_owner'] = self::h5v_guest_owner_digest();
 				$userMetaS = serialize($userMeta);
 				$wpdb->insert(
 					$table_sessions,
@@ -1642,6 +1694,7 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 				//$wpdb->query("UPDATE `$table_match` SET s1='$nextSessionID', edate='$ztime' WHERE id ='$nextRoomID' AND s1='$sessionID'");				
 				//$wpdb->query("UPDATE `$table_match` SET s2='$nextSessionID', edate='$ztime' WHERE id ='$nextRoomID' AND s2='$sessionID'");
 
+				$nextSession = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE id = %d", $nextSessionID ) );
 				//update user
 				$response['user'] = [
 				'ID'=> intval($nextSessionID),

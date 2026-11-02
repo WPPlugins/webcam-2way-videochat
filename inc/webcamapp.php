@@ -678,6 +678,29 @@ trait WebcamApp {
 	);
 ?></p>
 
+<div class="notice notice-info inline">
+	<p><strong><?php esc_html_e( 'Webcam App connection checks', 'webcam-2way-videochat' ); ?></strong></p>
+	<p><?php esc_html_e( 'A connected account does not confirm that the streaming server can authenticate calls. These checks describe the saved settings and the last callback setup result; they do not test a live call.', 'webcam-2way-videochat' ); ?></p>
+	<ul style="list-style: disc; margin-left: 20px;">
+		<?php if ( empty( $options['webcamAppEnabled'] ) ) : ?>
+		<li><?php esc_html_e( 'Webcam App is disabled. Select and enable it in VideoCalls settings before testing.', 'webcam-2way-videochat' ); ?></li>
+		<?php endif; ?>
+		<?php if ( empty( $options['vwsAccount'] ) ) : ?>
+		<li><?php esc_html_e( 'The streaming account name is missing. Sync the account or ask the provider for the correct settings.', 'webcam-2way-videochat' ); ?></li>
+		<?php endif; ?>
+		<?php if ( empty( $options['vwsSocket'] ) ) : ?>
+		<li><?php esc_html_e( 'The WebRTC server address is missing. Sync the account or ask the provider for the correct settings.', 'webcam-2way-videochat' ); ?></li>
+		<?php endif; ?>
+		<?php if ( empty( $options['vwsToken'] ) ) : ?>
+		<li><?php esc_html_e( 'The streaming callback token is missing. Sync the account or ask the provider to configure it.', 'webcam-2way-videochat' ); ?></li>
+		<?php elseif ( $vws_connected && ! hash_equals( (string) $options['vwsToken'], (string) $options['vwsAccountToken'] ) ) : ?>
+		<li><?php esc_html_e( 'The streaming callback token differs from the connected-account token. Reconnect or reselect the account and sync its settings.', 'webcam-2way-videochat' ); ?></li>
+		<?php endif; ?>
+		<li><?php echo esc_html( self::streamingSecurityMessage( self::streamingSecurityState() ) ); ?></li>
+	</ul>
+	<p><?php esc_html_e( 'If a call still fails, ask the provider to verify the account is loaded on the selected WebRTC server, the login callback is reachable from that server, and the server has reloaded the current account settings. Do not send tokens or user PINs in a support request.', 'webcam-2way-videochat' ); ?></p>
+</div>
+
 <?php if ( $vws_connected ) : ?>
 <div id="vws-account-info" style="margin: 15px 0; padding: 16px 20px; border-left: 4px solid #00a32a; background: #f0f6f0; border-radius: 0 4px 4px 0;">
 	<h4 style="margin: 0 0 12px 0; color: #1d2327;"><?php esc_html_e( 'Connected Account', 'webcam-2way-videochat' ); ?></h4>
@@ -1292,6 +1315,10 @@ trait WebcamApp {
 		};
 		if (account) saveData.account_info = JSON.stringify(account);
 		$.post(ajaxURL, saveData).done(function(resp) {
+			if (!resp || !resp.success) {
+				$('#vws-accounts-result').text(L.saveFailed);
+				return;
+			}
 			var doneHtml = '<div style="padding: 16px; background: #f0f6f0; border-left: 4px solid #00a32a; margin: 10px 0;"><strong>' + escHtml(L.connectedOk) + '</strong><p>' + escHtml(L.importedInfo) + '</p></div>';
 			if (resp && resp.success && resp.data && resp.data.push_warning) {
 				$('#vws-accounts-result').html('<span style="color:#dba617;">' + escHtml(resp.data.push_warning) + '</span>');

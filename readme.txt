@@ -8,14 +8,16 @@ Donate link: https://site2stream.com/live/
 Tags: video call, videochat, chatroulette, webrtc, speed dating
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
-Requires at least: 6.2
-Requires PHP: 7.4
+Requires at least: 6.9
+Requires PHP: 8.2
 Tested up to: 7.1
 Stable tag: trunk
 
 Add private 1-to-1 video call rooms and random video chat to WordPress with browser-based WebRTC and shareable room links.
 
 == Description ==
+
+For guest visitors, the plugin sets an essential HttpOnly browser-session cookie on frontend visits to protect HTML5 videochat sessions. It expires when the browser session ends; starting or resuming a guest videochat requires cookies.
 
 Easily set up video call rooms or random video chat from WordPress. Choose the legacy HTML5 Videochat interface or the new Webcam App with CallChat and RandomChat. No downloads required. Just share the room link for instant connection.
 
@@ -146,6 +148,11 @@ The plugin includes these translations: Romanian (ro_RO), Spanish (es_ES), Germa
 **Translation disclaimer:** translations are provided as is. They were created with machine assistance and may contain inaccuracies, so please review them for accuracy before relying on them for your audience. Corrections and new languages are welcome through the support channels.
 
 == Changelog ==
+
+= 6.1.10 =
+* Security: protect guest videochat sessions with a browser-held session cookie, restrict participant metadata and bind room activity to the validated session. Existing guest sessions need to reload.
+* Platform: requires WordPress 6.9 or newer and PHP 8.2 or newer.
+* Webcam App: improve connection diagnostics and report unsuccessful account setup saves.
 
 = 6.1.9 =
 * Translations: make registration, consent, login, matchmaking, room and requirements texts and the Connect wizard translatable (full sentences, numbered placeholders); load the plugin text domain; add translations in 11 languages (Romanian, Spanish, German, French, Brazilian Portuguese, Japanese, Italian, Dutch, Polish, Turkish and Arabic; machine-assisted) and a new translation template that replaces the unused legacy one.

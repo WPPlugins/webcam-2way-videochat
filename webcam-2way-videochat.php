@@ -3,9 +3,9 @@
 Plugin Name: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat
 Plugin URI: https://videowhisper.com/?p=WordPress-Webcam-2Way-VideoChat
 Description: <strong>2Way VideoCalls and Random Chat - HTML5 Webcam Videochat</strong> provides instant web based 1 on 1 private video call rooms using HTML5 Videochat.  <a href='https://videowhisper.com/tickets_submit.php?topic=2Way+VideoCalls+Plugin'>Contact Support</a> | <a href='admin.php?page=videocalls&tab=setup'>Setup</a>
-Version: 6.1.9
-Requires at least: 6.2
-Requires PHP: 7.4
+Version: 6.1.10
+Requires at least: 6.9
+Requires PHP: 8.2
 Author: VideoWhisper.com
 Author URI: https://videowhisper.com/
 Contributors: videowhisper, VideoWhisper.com
@@ -484,6 +484,9 @@ if (!class_exists("VWvideoChat"))
 
 					//online session
 						$session = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE session = %s AND rid = %d AND status = %d AND ip = %s ORDER BY edate DESC LIMIT 0,1", $userName, $roomID, 0, $ip ) );
+						if ( $session && ( (int) $session->uid !== $userID || ( ! $userID && ! self::h5v_guest_owner_valid( $session ) ) ) ) {
+							$session = null;
+						}
 
 				$sessionID = 0;
 			
@@ -495,7 +498,7 @@ if (!class_exists("VWvideoChat"))
 				if (!$session)
 				{
 					
-					if ($clientSession && !$owner) if ($clientSession->ip != $ip || $clientSession->uid != $userID) //if same ip && uid allow overwrite (in case called repeatedly)
+					if ($clientSession && !$owner) if ($clientSession->ip != $ip || $clientSession->uid != $userID || ( ! $userID && ! self::h5v_guest_owner_valid( $clientSession ) ))
 					{
 						/* translators: 1: Username of the client already present, 2: Date and time of last activity. */
 						echo esc_html( sprintf( __( 'Call is Busy. Another client is already present: %1$s Last: %2$s', 'webcam-2way-videochat' ), $clientSession->username, wp_date(DATE_RFC2822, $clientSession->edate ) ) );
@@ -505,6 +508,13 @@ if (!class_exists("VWvideoChat"))
 					}			
 						
 					$userMeta['createdBy'] = 'parse_request';
+					if ( ! $userID ) {
+						$userMeta['h5v_guest_owner'] = self::h5v_guest_owner_digest();
+						if ( ! $userMeta['h5v_guest_owner'] ) {
+							echo '<div class="ui segment red">' . esc_html__( 'Unable to create a secure application session. Please reload the page.', 'webcam-2way-videochat' ) . '</div>';
+							exit;
+						}
+					}
 						if ($options['debugMode']) $userMeta['notFound'] = 'No active session for same user, room and IP.';
 					
 
@@ -534,13 +544,14 @@ if (!class_exists("VWvideoChat"))
 
 					$sessionID = $wpdb->insert_id;
 
-						$session = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE session = %s AND rid = %d AND status = %d AND ip = %s ORDER BY edate DESC LIMIT 0,1", $userName, $roomID, 0, $ip ) );
+						$session = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE id = %d", $sessionID ) );
 				}
 				else 
 					{
 						$sessionID = intval($session->id);
 						
-						$userMetaS = serialize($userMeta);
+						$existingMeta = ! empty( $session->meta ) ? unserialize( $session->meta, array( 'allowed_classes' => false ) ) : array();
+						$userMetaS = serialize( array_merge( is_array( $existingMeta ) ? $existingMeta : array(), $userMeta ) );
 
 						$wpdb->update(
 							$table_sessions,
@@ -550,7 +561,7 @@ if (!class_exists("VWvideoChat"))
 							array( '%d' )
 						);
 
-						$session = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE session = %s AND rid = %d AND status = %d AND ip = %s ORDER BY edate DESC LIMIT 0,1", $userName, $roomID, 0, $ip ) );
+						$session = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE id = %d", $sessionID ) );
 				}
 				
 				
@@ -1319,6 +1330,7 @@ if (!class_exists("VWvideoChat"))
 			add_action( 'admin_bar_menu', array( $plugin, 'admin_bar_menu' ), 90 );
 
 			add_action( 'init', array( $plugin, 'init' ) );
+			add_action( 'init', array( $plugin, 'h5v_guest_cookie_init' ), 1 );
 			add_filter( 'query_vars', array( $plugin, 'query_vars' ) );
 			add_action( 'parse_request', array( $plugin, 'parse_request' ) );
 
