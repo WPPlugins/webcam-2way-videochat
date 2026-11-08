@@ -390,7 +390,12 @@ trait Options {
 	static function getOptions()
 	{
 		$options = get_option('VWvideoChatOptions');
-		if (!$options) $options =  self::adminOptionsDefault();
+		if ( ! is_array( $options ) ) $options = self::adminOptionsDefault();
+		if ( empty( $options['webKey'] ) || 'VideoWhisper' === $options['webKey'] ) {
+			add_option( 'vw2w_rtmp_generated_key', wp_generate_password( 64, false, false ), '', false );
+			$options['webKey'] = get_option( 'vw2w_rtmp_generated_key' );
+			update_option( 'VWvideoChatOptions', $options );
+		}
 
 		$options_default = self::adminOptionsDefault();
 		if ( empty( $options['vwsRemoteURL'] ) ) {
@@ -565,7 +570,7 @@ margin: 0px !important;
 				'overLink' => 'https://videowhisper.com',
 
 				'tokenKey' => 'VideoWhisper',
-				'webKey' => 'VideoWhisper',
+				'webKey' => '',
 
 				'serverRTMFP' => 'rtmfp://stratus.adobe.com/f1533cc06e4de4b56399b10d-1a624022ff71/',
 				'p2pGroup' => 'VideoWhisper',
@@ -793,6 +798,10 @@ Service takes no responsibility and assumes no liability for any Content posted,
 			$automatedModeUrl = admin_url( 'admin.php?page=videocalls&tab=server' );
 ?>
 <h3>Server Configuration</h3>
+<div data-vw2w-server="wowza" style="display:none;" class="notice notice-warning inline"><p><?php
+	/* translators: %1$s: link to VideoWhisper support. */
+	echo wp_kses_post( sprintf( __( 'Wowza compatibility with this release has not been verified. The server module and configuration may need updates. For assistance, contact %1$s.', 'webcam-2way-videochat' ), '<a href="https://consult.videowhisper.com/">consult.videowhisper.com</a>' ) );
+?></p></div>
 <p>Choose one of the two setup paths below. <strong>Automated</strong> is the recommended path for most sites. <strong>Manual</strong> is for operators managing their own WebRTC infrastructure or legacy settings.</p>
 
 <div style="display: flex; gap: 20px; flex-wrap: wrap; margin: 20px 0;">

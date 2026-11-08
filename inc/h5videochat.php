@@ -894,8 +894,9 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 	//! WebRTC
 		static function webrtcStreamQuery($userID, $postID, $broadcaster, $stream_webrtc, $options = null, $transcoding = 0, $room ='', $privateUID = 0)
 		{
+			// TODO: Verify the migrated web key with the external Wowza module and configuration.
 
-			if (!$options) $options = get_option('VWvideoChatOptions');
+			if ( ! is_array( $options ) || empty( $options['webKey'] ) || 'VideoWhisper' === $options['webKey'] ) $options = self::getOptions();
 			$clientIP = self::get_ip_address();
 
 			if (!$room) $room = $stream_webrtc; //same as stream name

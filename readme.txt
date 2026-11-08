@@ -145,9 +145,13 @@ registered by this migration.
 
 The plugin includes these translations: Romanian (ro_RO), Spanish (es_ES), German (de_DE), French (fr_FR), Brazilian Portuguese (pt_BR), Japanese (ja), Italian (it_IT), Dutch (nl_NL), Polish (pl_PL), Turkish (tr_TR) and Arabic (ar). WordPress selects the site language for visitors and each user’s chosen language for the dashboard. WordPress.org language packs take precedence when installed.
 
-**Translation disclaimer:** translations are provided as is. They were created with machine assistance and may contain inaccuracies, so please review them for accuracy before relying on them for your audience. Corrections and new languages are welcome through the support channels.
+**Translation disclaimer:** bundled translations may be generated or reviewed by AI agents and are provided as a starting point. Review them for your site, especially billing, access and consent wording. Corrections and new languages are welcome through the support channels. Some setup diagnostics and the new Wowza compatibility notice are currently available in English.
 
 == Changelog ==
+
+= 6.1.11 =
+* Security: replace missing or factory-default streaming web keys with a site-specific key while preserving custom keys.
+* Compatibility: Wowza module and server configuration compatibility is unverified; contact support for assistance.
 
 = 6.1.10 =
 * Security: protect guest videochat sessions with a browser-held session cookie, restrict participant metadata and bind room activity to the validated session. Existing guest sessions need to reload.

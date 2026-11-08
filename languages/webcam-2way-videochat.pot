@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2.
 msgid ""
 msgstr ""
-"Project-Id-Version: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat 6.1.10\n"
+"Project-Id-Version: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat 6.1.11\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/webcam-2way-videochat\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-02T14:45:42+00:00\n"
+"POT-Creation-Date: 2026-11-07T15:17:10+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: webcam-2way-videochat\n"
@@ -253,133 +253,133 @@ msgid "Private Call"
 msgstr ""
 
 #: inc/h5videochat.php:812
-#: inc/h5videochat.php:1028
+#: inc/h5videochat.php:1029
 msgid "Exit"
 msgstr ""
 
 #. translators: 1: Booth name, 2: Username.
-#: inc/h5videochat.php:955
+#: inc/h5videochat.php:956
 #, php-format
 msgid "Welcome to private booth \"%1$s\", %2$s!"
 msgstr ""
 
-#: inc/h5videochat.php:956
+#: inc/h5videochat.php:957
 msgid "You are room owner."
 msgstr ""
 
 #. translators: %s: Chat type, e.g. Audio chat.
 #. translators: %s: Chat type, e.g. Text chat.
-#: inc/h5videochat.php:959
-#: inc/h5videochat.php:962
+#: inc/h5videochat.php:960
+#: inc/h5videochat.php:963
 #, php-format
 msgid "Chat Type: %s"
 msgstr ""
 
 #. translators: %s: Chat type, e.g. Audio chat.
-#: inc/h5videochat.php:959
+#: inc/h5videochat.php:960
 msgid "Audio chat"
 msgstr ""
 
 #. translators: %s: Chat type, e.g. Text chat.
-#: inc/h5videochat.php:962
+#: inc/h5videochat.php:963
 msgid "Text chat"
 msgstr ""
 
 #. translators: 1: Match booth ID, 2: First session ID, 3: Second session ID, 4: Username, 5: Session ID.
-#: inc/h5videochat.php:970
+#: inc/h5videochat.php:971
 #, php-format
 msgid "Welcome to this random match booth %1$d:%2$d-%3$d, %4$s #%5$d!"
 msgstr ""
 
 #. translators: 1: Own gender, 2: Own country, 3: Gender looked for (or "any user"), 4: Country looked for (or "any location").
-#: inc/h5videochat.php:977
+#: inc/h5videochat.php:978
 #, php-format
 msgid "Matchmaking: You are %1$s from %2$s looking for %3$s from %4$s."
 msgstr ""
 
 #. translators: 1: Own gender, 2: Own country, 3: Gender looked for (or "any user"), 4: Country looked for (or "any location").
-#: inc/h5videochat.php:977
+#: inc/h5videochat.php:978
 msgid "any user"
 msgstr ""
 
 #. translators: 1: Own gender, 2: Own country, 3: Gender looked for (or "any user"), 4: Country looked for (or "any location").
-#: inc/h5videochat.php:977
+#: inc/h5videochat.php:978
 msgid "any location"
 msgstr ""
 
-#: inc/h5videochat.php:980
+#: inc/h5videochat.php:981
 msgid "⏳ No waiting user was found. You are waiting for a new user to enter."
 msgstr ""
 
-#: inc/h5videochat.php:1034
+#: inc/h5videochat.php:1035
 msgid "Use Next button to find a different match."
 msgstr ""
 
-#: inc/h5videochat.php:1159
+#: inc/h5videochat.php:1160
 msgid "Request Failed"
 msgstr ""
 
-#: inc/h5videochat.php:1211
+#: inc/h5videochat.php:1212
 msgid "Could not move uploaded file."
 msgstr ""
 
-#: inc/h5videochat.php:1279
-#: inc/h5videochat.php:1287
-#: inc/h5videochat.php:1294
-#: inc/h5videochat.php:1314
+#: inc/h5videochat.php:1280
+#: inc/h5videochat.php:1288
+#: inc/h5videochat.php:1295
+#: inc/h5videochat.php:1315
 msgid "Invalid session. Reload the page and try again."
 msgstr ""
 
-#: inc/h5videochat.php:1573
-#: inc/h5videochat.php:1691
+#: inc/h5videochat.php:1574
+#: inc/h5videochat.php:1692
 msgid "Match room failed!"
 msgstr ""
 
 #. translators: 1: ID of the user that left, 2: Match booth ID, 3: First session ID, 4: Second session ID.
-#: inc/h5videochat.php:1576
+#: inc/h5videochat.php:1577
 #, php-format
 msgid "User #%1$d left: Moving to a new match booth #%2$d:%3$d-%4$d"
 msgstr ""
 
 #. translators: %s: Error details.
-#: inc/h5videochat.php:1609
-#: inc/h5videochat.php:1718
+#: inc/h5videochat.php:1610
+#: inc/h5videochat.php:1719
 #, php-format
 msgid "Next match error: %s"
 msgstr ""
 
-#: inc/h5videochat.php:1711
+#: inc/h5videochat.php:1712
 msgid "You requested a new match."
 msgstr ""
 
-#: inc/h5videochat.php:1724
+#: inc/h5videochat.php:1725
 msgid "No room for recording."
 msgstr ""
 
-#: inc/h5videochat.php:1725
+#: inc/h5videochat.php:1726
 msgid "Bad uploader!"
 msgstr ""
 
 #. translators: %s: File name and error details.
-#: inc/h5videochat.php:1772
+#: inc/h5videochat.php:1773
 #, php-format
 msgid "Error uploading %s"
 msgstr ""
 
-#: inc/h5videochat.php:1783
+#: inc/h5videochat.php:1784
 msgid "Recording upload failed: file missing!"
 msgstr ""
 
-#: inc/h5videochat.php:1857
+#: inc/h5videochat.php:1858
 msgid "Only room owner can edit room options."
 msgstr ""
 
-#: inc/h5videochat.php:1870
+#: inc/h5videochat.php:1871
 msgid "Not implemented."
 msgstr ""
 
 #. translators: %s: Task name.
-#: inc/h5videochat.php:2000
+#: inc/h5videochat.php:2001
 #, php-format
 msgid "Not implemented in this integration: %s"
 msgstr ""
@@ -421,91 +421,97 @@ msgstr ""
 msgid "Settings for Live Webcams"
 msgstr ""
 
-#: inc/options.php:675
+#: inc/options.php:680
 msgid "Invalid nonce!"
 msgstr ""
 
-#: inc/options.php:1108
+#. translators: %1$s: link to VideoWhisper support.
+#: inc/options.php:803
+#, php-format
+msgid "Wowza compatibility with this release has not been verified. The server module and configuration may need updates. For assistance, contact %1$s."
+msgstr ""
+
+#: inc/options.php:1117
 #: inc/requirements.php:31
 msgid "Setup Pages"
 msgstr ""
 
-#: inc/options.php:1117
+#: inc/options.php:1126
 msgid "Update Pages"
 msgstr ""
 
-#: inc/options.php:1264
+#: inc/options.php:1273
 #: inc/requirements.php:165
 msgid "Setup Overview"
 msgstr ""
 
-#: inc/options.php:1274
+#: inc/options.php:1283
 msgid "Setup Checkpoints"
 msgstr ""
 
-#: inc/options.php:1490
+#: inc/options.php:1499
 msgid "Room Setup & Access"
 msgstr ""
 
-#: inc/options.php:1491
+#: inc/options.php:1500
 msgid "Who can create rooms"
 msgstr ""
 
-#: inc/options.php:1493
-#: inc/options.php:1519
+#: inc/options.php:1502
+#: inc/options.php:1528
 msgid "All Members"
 msgstr ""
 
-#: inc/options.php:1494
-#: inc/options.php:1520
+#: inc/options.php:1503
+#: inc/options.php:1529
 msgid "Members in List"
 msgstr ""
 
-#: inc/options.php:1496
+#: inc/options.php:1505
 msgid "Members in List: allowed to broadcast video (comma separated user names, roles, emails, IDs)"
 msgstr ""
 
-#: inc/options.php:1502
+#: inc/options.php:1511
 msgid "Disabled"
 msgstr ""
 
-#: inc/options.php:1503
+#: inc/options.php:1512
 msgid "On Registration"
 msgstr ""
 
-#: inc/options.php:1504
+#: inc/options.php:1513
 msgid "On Login"
 msgstr ""
 
-#: inc/options.php:1505
+#: inc/options.php:1514
 msgid "On Management Page"
 msgstr ""
 
-#: inc/options.php:1506
+#: inc/options.php:1515
 msgid "Always"
 msgstr ""
 
-#: inc/options.php:1515
+#: inc/options.php:1524
 msgid "Participants"
 msgstr ""
 
-#: inc/options.php:1516
+#: inc/options.php:1525
 msgid "Who can enter videochat"
 msgstr ""
 
-#: inc/options.php:1518
+#: inc/options.php:1527
 msgid "Anybody"
 msgstr ""
 
-#: inc/options.php:1522
+#: inc/options.php:1531
 msgid "Members in List: Allowed to participate (comma separated user names, roles, emails, IDs)"
 msgstr ""
 
-#: inc/options.php:1630
+#: inc/options.php:1639
 msgid "End User License Agreement"
 msgstr ""
 
-#: inc/options.php:1635
+#: inc/options.php:1644
 msgid "Cross Domain Policy"
 msgstr ""
 
