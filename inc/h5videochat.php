@@ -775,9 +775,6 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
             'Voice consultation request' => __( 'Voice consultation request', 'webcam-2way-videochat' ),
             'Private call request' => __( 'Private call request', 'webcam-2way-videochat' ),
             'Cancel' => __( 'Cancel', 'webcam-2way-videochat' ),
-            'Voice consultation request' => __( 'Voice consultation request', 'webcam-2way-videochat' ),
-            'Private call request' => __( 'Private call request', 'webcam-2way-videochat' ),
-            'Cancel' => __( 'Cancel', 'webcam-2way-videochat' ),
             'Microphone level' => __( 'Microphone level', 'webcam-2way-videochat' ),
 
             'End call' => __( 'End call', 'webcam-2way-videochat' ),

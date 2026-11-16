@@ -344,7 +344,7 @@ trait WebcamApp {
 		}
 
 		if ( self::h5SocketLoginValid( $user, $pin ) ) {
-			wp_send_json( array( 'login' => true ) );
+			wp_send_json( array( 'login' => true, 'site' => trailingslashit( home_url() ) ) );
 			return;
 		}
 
@@ -382,6 +382,7 @@ trait WebcamApp {
 		wp_send_json(
 			array(
 				'login' => $login_valid,
+				'site' => $login_valid ? trailingslashit( home_url() ) : '',
 				'message' => $login_valid ? __( 'Login accepted', 'webcam-2way-videochat' ) : __( 'Authentication failed', 'webcam-2way-videochat' ),
 				'error' => $login_valid ? '' : __( 'Authentication failed', 'webcam-2way-videochat' ),
 			)
@@ -1202,8 +1203,8 @@ trait WebcamApp {
 		$('#vws-step-accounts').show();
 		var siteDomain = getClientSiteDomain();
 		var orderedAccounts = (accounts || []).slice().sort(function(left, right) {
-			var leftRecommended = normalizeAccountName(left.name) === siteDomain ? 1 : 0;
-			var rightRecommended = normalizeAccountName(right.name) === siteDomain ? 1 : 0;
+			var leftRecommended = ((left.lifecycle && left.lifecycle.domain === siteDomain) || normalizeAccountName(left.name) === siteDomain) ? 1 : 0;
+			var rightRecommended = ((right.lifecycle && right.lifecycle.domain === siteDomain) || normalizeAccountName(right.name) === siteDomain) ? 1 : 0;
 			if (leftRecommended !== rightRecommended) {
 				return rightRecommended - leftRecommended;
 			}
@@ -1213,7 +1214,7 @@ trait WebcamApp {
 		if (orderedAccounts.length > 0) {
 			html += '<table class="widefat fixed striped"><thead><tr><th>' + escHtml(L.account) + '</th><th>' + escHtml(L.token) + '</th><th>' + escHtml(L.action) + '</th></tr></thead><tbody>';
 			orderedAccounts.forEach(function(a) {
-				var recommended = normalizeAccountName(a.name) === siteDomain;
+				var recommended = (a.lifecycle && a.lifecycle.domain === siteDomain) || normalizeAccountName(a.name) === siteDomain;
 				html += '<tr><td>' + escHtml(a.name);
 				if (recommended) {
 					html += ' <strong style="color:#00a32a;">' + escHtml(L.recommended) + '</strong>';
@@ -1227,8 +1228,11 @@ trait WebcamApp {
 		}
 
 		var limit = parseInt(accountsLimit, 10) || 0;
-		if (limit > 0 && orderedAccounts.length >= limit) {
-			html += '<p style="color:#b32d2e; margin-top:10px;">' + fmt(L.accountLimit, orderedAccounts.length, limit) + '</p>';
+		var trialAware = (accounts || []).some(function(a) { return a.lifecycle && a.lifecycle.contract === 1 && a.lifecycle.quota_policy_active === true; });
+		var freeUsed = (accounts || []).filter(function(a) { return a.lifecycle && a.lifecycle.quota_counted === true; }).length;
+
+		if ((trialAware && limit === 0) || (limit > 0 && (trialAware ? freeUsed : orderedAccounts.length) >= limit)) {
+			html += '<p style="color:#b32d2e; margin-top:10px;">' + fmt(L.accountLimit, trialAware ? freeUsed : orderedAccounts.length, limit) + '</p>';
 		} else {
 			html += '<div id="vws-new-account-section" style="margin-top:12px;">';
 			html += '<button type="button" class="button" id="vws-show-new-account">' + escHtml(L.createNewAccount) + '</button>';

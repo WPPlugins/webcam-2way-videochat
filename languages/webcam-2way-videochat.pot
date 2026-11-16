@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2.
 msgid ""
 msgstr ""
-"Project-Id-Version: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat 6.1.14\n"
+"Project-Id-Version: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat 6.1.15\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/webcam-2way-videochat\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-16T19:19:06+00:00\n"
+"POT-Creation-Date: 2026-11-16T21:38:12+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: webcam-2way-videochat\n"
@@ -37,6 +37,169 @@ msgstr ""
 #. Author URI of the plugin
 #: webcam-2way-videochat.php:10
 msgid "https://videowhisper.com/"
+msgstr ""
+
+#. translators: %d: days until the account's next trial deadline.
+#: inc/crm-client-adapter.php:19
+#, php-format
+msgid "%d day remains until the next deadline."
+msgid_plural "%d days remain until the next deadline."
+msgstr[0] ""
+msgstr[1] ""
+
+#: inc/crm-client-adapter.php:22
+msgid "Disconnected locally. The provider could not confirm revocation; its limited site session will expire automatically. Contact support if you need it revoked sooner."
+msgstr ""
+
+#: inc/crm-client-adapter.php:23
+msgid "VideoWhisper account connection"
+msgstr ""
+
+#: inc/crm-client-adapter.php:24
+msgid "Account / trial status"
+msgstr ""
+
+#: inc/crm-client-adapter.php:25
+msgid "Review the connected account, trial time and support options. Trial pauses are enforced by the service; hiding a notice does not change account access."
+msgstr ""
+
+#: inc/crm-client-adapter.php:26
+msgid "Active trial"
+msgstr ""
+
+#: inc/crm-client-adapter.php:27
+msgid "Trial deadline approaching"
+msgstr ""
+
+#: inc/crm-client-adapter.php:28
+msgid "Account paused"
+msgstr ""
+
+#: inc/crm-client-adapter.php:29
+msgid "Verify this website domain"
+msgstr ""
+
+#: inc/crm-client-adapter.php:30
+msgid "Your plan changed; the previous trial no longer applies"
+msgstr ""
+
+#: inc/crm-client-adapter.php:31
+msgid "Existing account; no trial restriction"
+msgstr ""
+
+#: inc/crm-client-adapter.php:32
+msgid "Status needs review"
+msgstr ""
+
+#. translators: %s: a localized date or time.
+#: inc/crm-client-adapter.php:34
+#, php-format
+msgid "Next deadline: %s"
+msgstr ""
+
+#. translators: %d: remaining trial days.
+#: inc/crm-client-adapter.php:36
+#, php-format
+msgid "Days remaining until the next deadline: %d"
+msgstr ""
+
+#. translators: %s: a localized date or time.
+#: inc/crm-client-adapter.php:38
+#, php-format
+msgid "Status checked: %s"
+msgstr ""
+
+#: inc/crm-client-adapter.php:39
+msgid "My Accounts"
+msgstr ""
+
+#: inc/crm-client-adapter.php:40
+msgid "Upgrade"
+msgstr ""
+
+#: inc/crm-client-adapter.php:41
+msgid "Renew / account details"
+msgstr ""
+
+#: inc/crm-client-adapter.php:42
+msgid "Contact support"
+msgstr ""
+
+#: inc/crm-client-adapter.php:43
+#: inc/webcamapp.php:808
+msgid "Name"
+msgstr ""
+
+#: inc/crm-client-adapter.php:44
+msgid "Contact email"
+msgstr ""
+
+#: inc/crm-client-adapter.php:45
+msgid "Confirmation or login code"
+msgstr ""
+
+#: inc/crm-client-adapter.php:46
+msgid "Register with VideoWhisper"
+msgstr ""
+
+#: inc/crm-client-adapter.php:47
+msgid "Email me a login code"
+msgstr ""
+
+#: inc/crm-client-adapter.php:48
+msgid "Confirm connection"
+msgstr ""
+
+#: inc/crm-client-adapter.php:49
+msgid "I agree to connect to VideoWhisper CRM and send this site URL, plugin identity and my submitted contact details to consult.videowhisper.com. Connecting is optional and does not grant paid services automatically."
+msgstr ""
+
+#: inc/crm-client-adapter.php:50
+msgid "Save consent and refresh status"
+msgstr ""
+
+#: inc/crm-client-adapter.php:51
+msgid "Verify domain"
+msgstr ""
+
+#: inc/crm-client-adapter.php:52
+msgid "Show notices again"
+msgstr ""
+
+#: inc/crm-client-adapter.php:53
+msgid "Disconnect this plugin"
+msgstr ""
+
+#: inc/crm-client-adapter.php:54
+msgid "The connection action could not be completed. Check the connection details, code or provider configuration, then retry. Existing credentials were retained."
+msgstr ""
+
+#: inc/crm-client-adapter.php:55
+msgid "Connection can provide support with site and plugin details already filled in. A reviewed organization trial may provide a limited Promptaur Pro service incentive when configured by VideoWhisper. No paid plugin is installed automatically, and this plugin remains usable without connecting."
+msgstr ""
+
+#: inc/crm-client-adapter.php:56
+msgid "Privacy policy"
+msgstr ""
+
+#: inc/crm-client-adapter.php:57
+msgid "Terms"
+msgstr ""
+
+#: inc/crm-client-adapter.php:58
+msgid "This status may be out of date. Refresh it before relying on the displayed deadline."
+msgstr ""
+
+#: inc/crm-client-adapter.php:59
+msgid "Hide for 24 hours"
+msgstr ""
+
+#: inc/crm-client-adapter.php:60
+msgid "Hide notices for this account"
+msgstr ""
+
+#: inc/crm-client-adapter.php:61
+msgid "Connection proof rejected."
 msgstr ""
 
 #: inc/h5videochat.php:245
@@ -97,27 +260,27 @@ msgid "You are not in the allowed users list!"
 msgstr ""
 
 #: inc/h5videochat.php:441
-#: webcam-2way-videochat.php:1002
-#: webcam-2way-videochat.php:1301
+#: webcam-2way-videochat.php:1004
+#: webcam-2way-videochat.php:1303
 msgid "Please login first or register an account if you do not have one!"
 msgstr ""
 
 #: inc/h5videochat.php:472
 #: inc/h5videochat.php:523
-#: webcam-2way-videochat.php:514
-#: webcam-2way-videochat.php:642
+#: webcam-2way-videochat.php:516
+#: webcam-2way-videochat.php:644
 msgid "Unable to create a secure application session. Please reload the page."
 msgstr ""
 
 #. translators: 1: URL of HTML5 Videochat page, 2: URL of VideoWhisper website
 #: inc/h5videochat.php:551
-#: webcam-2way-videochat.php:666
+#: webcam-2way-videochat.php:668
 #, php-format
 msgid "You need to enable JavaScript to run this app. For more details see <a href=\"%1$s\">HTML5 Videochat</a> or <a href=\"%2$s\">contact HTML5 videochat developers</a>."
 msgstr ""
 
 #: inc/h5videochat.php:580
-#: webcam-2way-videochat.php:637
+#: webcam-2way-videochat.php:639
 msgid "Warning: Possible duplicate JS files in application folder! Only latest versions should be deployed."
 msgstr ""
 
@@ -137,305 +300,302 @@ msgid "Error, session not found."
 msgstr ""
 
 #: inc/h5videochat.php:773
-#: inc/h5videochat.php:789
+#: inc/h5videochat.php:786
 msgid "Please wait for the current request, then try again."
 msgstr ""
 
 #: inc/h5videochat.php:774
-#: inc/h5videochat.php:790
+#: inc/h5videochat.php:787
 msgid "The request could not be confirmed. Check the connection before trying again."
 msgstr ""
 
 #: inc/h5videochat.php:775
-#: inc/h5videochat.php:778
 msgid "Voice consultation request"
 msgstr ""
 
 #: inc/h5videochat.php:776
-#: inc/h5videochat.php:779
 msgid "Private call request"
 msgstr ""
 
 #: inc/h5videochat.php:777
-#: inc/h5videochat.php:780
-#: inc/webcamapp.php:686
-#: webcam-2way-videochat.php:1174
+#: inc/webcamapp.php:687
+#: webcam-2way-videochat.php:1176
 msgid "Cancel"
 msgstr ""
 
-#: inc/h5videochat.php:781
+#: inc/h5videochat.php:778
 msgid "Microphone level"
 msgstr ""
 
-#: inc/h5videochat.php:783
+#: inc/h5videochat.php:780
 #: inc/webcamapp.php:26
 msgid "End call"
 msgstr ""
 
-#: inc/h5videochat.php:784
+#: inc/h5videochat.php:781
 msgid "Start microphone"
 msgstr ""
 
-#: inc/h5videochat.php:785
+#: inc/h5videochat.php:782
 msgid "Stop microphone"
 msgstr ""
 
-#: inc/h5videochat.php:786
+#: inc/h5videochat.php:783
 msgid "Mute microphone"
 msgstr ""
 
-#: inc/h5videochat.php:787
+#: inc/h5videochat.php:784
 msgid "Unmute microphone"
 msgstr ""
 
-#: inc/h5videochat.php:788
+#: inc/h5videochat.php:785
 msgid "Billing connection delayed. End the call if this continues."
 msgstr ""
 
-#: inc/h5videochat.php:792
+#: inc/h5videochat.php:789
 msgid "Send"
 msgstr ""
 
-#: inc/h5videochat.php:793
+#: inc/h5videochat.php:790
 msgid "Type your message"
 msgstr ""
 
-#: inc/h5videochat.php:795
+#: inc/h5videochat.php:792
 msgid "Chat"
 msgstr ""
 
-#: inc/h5videochat.php:796
+#: inc/h5videochat.php:793
 msgid "Camera"
 msgstr ""
 
-#: inc/h5videochat.php:797
+#: inc/h5videochat.php:794
 msgid "Users"
 msgstr ""
 
-#: inc/h5videochat.php:798
+#: inc/h5videochat.php:795
 msgid "Options"
 msgstr ""
 
-#: inc/h5videochat.php:799
+#: inc/h5videochat.php:796
 msgid "Files"
 msgstr ""
 
-#: inc/h5videochat.php:800
+#: inc/h5videochat.php:797
 msgid "Presentation"
 msgstr ""
 
-#: inc/h5videochat.php:802
+#: inc/h5videochat.php:799
 msgid "Tap for Sound"
 msgstr ""
 
-#: inc/h5videochat.php:803
+#: inc/h5videochat.php:800
 msgid "Enable Audio"
 msgstr ""
 
-#: inc/h5videochat.php:804
+#: inc/h5videochat.php:801
 msgid "Mute"
 msgstr ""
 
-#: inc/h5videochat.php:805
+#: inc/h5videochat.php:802
 msgid "Reload"
 msgstr ""
 
-#: inc/h5videochat.php:807
+#: inc/h5videochat.php:804
 msgid "Packet Loss: Download Connection Issue"
 msgstr ""
 
-#: inc/h5videochat.php:808
+#: inc/h5videochat.php:805
 msgid "Packet Loss: Upload Connection Issue"
 msgstr ""
 
-#: inc/h5videochat.php:810
+#: inc/h5videochat.php:807
 msgid "Broadcast"
 msgstr ""
 
-#: inc/h5videochat.php:811
+#: inc/h5videochat.php:808
 msgid "Stop Broadcast"
 msgstr ""
 
-#: inc/h5videochat.php:812
+#: inc/h5videochat.php:809
 msgid "Make a selection to start!"
 msgstr ""
 
-#: inc/h5videochat.php:814
+#: inc/h5videochat.php:811
 msgid "Gift"
 msgstr ""
 
-#: inc/h5videochat.php:815
+#: inc/h5videochat.php:812
 msgid "Gifts"
 msgstr ""
 
-#: inc/h5videochat.php:817
+#: inc/h5videochat.php:814
 msgid "Lights On"
 msgstr ""
 
-#: inc/h5videochat.php:818
+#: inc/h5videochat.php:815
 msgid "Dark Mode"
 msgstr ""
 
-#: inc/h5videochat.php:819
+#: inc/h5videochat.php:816
 msgid "Enter Fullscreen"
 msgstr ""
 
-#: inc/h5videochat.php:820
+#: inc/h5videochat.php:817
 msgid "Exit Fullscreen"
 msgstr ""
 
-#: inc/h5videochat.php:822
+#: inc/h5videochat.php:819
 msgid "Site Menu"
 msgstr ""
 
-#: inc/h5videochat.php:824
+#: inc/h5videochat.php:821
 msgid "Next"
 msgstr ""
 
-#: inc/h5videochat.php:825
+#: inc/h5videochat.php:822
 msgid "Next: Random Videochat Room"
 msgstr ""
 
-#: inc/h5videochat.php:827
+#: inc/h5videochat.php:824
 msgid "Profile"
 msgstr ""
 
-#: inc/h5videochat.php:828
+#: inc/h5videochat.php:825
 msgid "Show"
 msgstr ""
 
-#: inc/h5videochat.php:830
+#: inc/h5videochat.php:827
 msgid "Private Call"
 msgstr ""
 
-#: inc/h5videochat.php:831
-#: inc/h5videochat.php:1048
+#: inc/h5videochat.php:828
+#: inc/h5videochat.php:1045
 msgid "Exit"
 msgstr ""
 
 #. translators: 1: Booth name, 2: Username.
-#: inc/h5videochat.php:975
+#: inc/h5videochat.php:972
 #, php-format
 msgid "Welcome to private booth \"%1$s\", %2$s!"
 msgstr ""
 
-#: inc/h5videochat.php:976
+#: inc/h5videochat.php:973
 msgid "You are room owner."
 msgstr ""
 
 #. translators: %s: Chat type, e.g. Audio chat.
 #. translators: %s: Chat type, e.g. Text chat.
+#: inc/h5videochat.php:976
 #: inc/h5videochat.php:979
-#: inc/h5videochat.php:982
 #, php-format
 msgid "Chat Type: %s"
 msgstr ""
 
 #. translators: %s: Chat type, e.g. Audio chat.
-#: inc/h5videochat.php:979
+#: inc/h5videochat.php:976
 msgid "Audio chat"
 msgstr ""
 
 #. translators: %s: Chat type, e.g. Text chat.
-#: inc/h5videochat.php:982
+#: inc/h5videochat.php:979
 msgid "Text chat"
 msgstr ""
 
 #. translators: 1: Match booth ID, 2: First session ID, 3: Second session ID, 4: Username, 5: Session ID.
-#: inc/h5videochat.php:990
+#: inc/h5videochat.php:987
 #, php-format
 msgid "Welcome to this random match booth %1$d:%2$d-%3$d, %4$s #%5$d!"
 msgstr ""
 
 #. translators: 1: Own gender, 2: Own country, 3: Gender looked for (or "any user"), 4: Country looked for (or "any location").
-#: inc/h5videochat.php:997
+#: inc/h5videochat.php:994
 #, php-format
 msgid "Matchmaking: You are %1$s from %2$s looking for %3$s from %4$s."
 msgstr ""
 
 #. translators: 1: Own gender, 2: Own country, 3: Gender looked for (or "any user"), 4: Country looked for (or "any location").
-#: inc/h5videochat.php:997
+#: inc/h5videochat.php:994
 msgid "any user"
 msgstr ""
 
 #. translators: 1: Own gender, 2: Own country, 3: Gender looked for (or "any user"), 4: Country looked for (or "any location").
-#: inc/h5videochat.php:997
+#: inc/h5videochat.php:994
 msgid "any location"
 msgstr ""
 
-#: inc/h5videochat.php:1000
+#: inc/h5videochat.php:997
 msgid "⏳ No waiting user was found. You are waiting for a new user to enter."
 msgstr ""
 
-#: inc/h5videochat.php:1054
+#: inc/h5videochat.php:1051
 msgid "Use Next button to find a different match."
 msgstr ""
 
-#: inc/h5videochat.php:1179
+#: inc/h5videochat.php:1176
 msgid "Request Failed"
 msgstr ""
 
-#: inc/h5videochat.php:1231
+#: inc/h5videochat.php:1228
 msgid "Could not move uploaded file."
 msgstr ""
 
-#: inc/h5videochat.php:1299
-#: inc/h5videochat.php:1307
-#: inc/h5videochat.php:1314
-#: inc/h5videochat.php:1334
+#: inc/h5videochat.php:1296
+#: inc/h5videochat.php:1304
+#: inc/h5videochat.php:1311
+#: inc/h5videochat.php:1331
 msgid "Invalid session. Reload the page and try again."
 msgstr ""
 
-#: inc/h5videochat.php:1593
-#: inc/h5videochat.php:1711
+#: inc/h5videochat.php:1590
+#: inc/h5videochat.php:1708
 msgid "Match room failed!"
 msgstr ""
 
 #. translators: 1: ID of the user that left, 2: Match booth ID, 3: First session ID, 4: Second session ID.
-#: inc/h5videochat.php:1596
+#: inc/h5videochat.php:1593
 #, php-format
 msgid "User #%1$d left: Moving to a new match booth #%2$d:%3$d-%4$d"
 msgstr ""
 
 #. translators: %s: Error details.
-#: inc/h5videochat.php:1629
-#: inc/h5videochat.php:1738
+#: inc/h5videochat.php:1626
+#: inc/h5videochat.php:1735
 #, php-format
 msgid "Next match error: %s"
 msgstr ""
 
-#: inc/h5videochat.php:1731
+#: inc/h5videochat.php:1728
 msgid "You requested a new match."
 msgstr ""
 
-#: inc/h5videochat.php:1744
+#: inc/h5videochat.php:1741
 msgid "No room for recording."
 msgstr ""
 
-#: inc/h5videochat.php:1745
+#: inc/h5videochat.php:1742
 msgid "Bad uploader!"
 msgstr ""
 
 #. translators: %s: File name and error details.
-#: inc/h5videochat.php:1792
+#: inc/h5videochat.php:1789
 #, php-format
 msgid "Error uploading %s"
 msgstr ""
 
-#: inc/h5videochat.php:1803
+#: inc/h5videochat.php:1800
 msgid "Recording upload failed: file missing!"
 msgstr ""
 
-#: inc/h5videochat.php:1877
+#: inc/h5videochat.php:1874
 msgid "Only room owner can edit room options."
 msgstr ""
 
-#: inc/h5videochat.php:1890
+#: inc/h5videochat.php:1887
 msgid "Not implemented."
 msgstr ""
 
 #. translators: %s: Task name.
-#: inc/h5videochat.php:2020
+#: inc/h5videochat.php:2017
 #, php-format
 msgid "Not implemented in this integration: %s"
 msgstr ""
@@ -445,7 +605,7 @@ msgid "Add Plugins"
 msgstr ""
 
 #: inc/options.php:53
-#: inc/webcamapp.php:743
+#: inc/webcamapp.php:744
 msgid "Contact"
 msgstr ""
 
@@ -824,12 +984,12 @@ msgid "Callback setup has not been checked. Use Update Settings in the VideoWhis
 msgstr ""
 
 #: inc/streaming-security.php:202
-#: inc/webcamapp.php:1383
+#: inc/webcamapp.php:1387
 msgid "POST required."
 msgstr ""
 
 #: inc/streaming-security.php:204
-#: inc/webcamapp.php:1387
+#: inc/webcamapp.php:1391
 msgid "Permission denied."
 msgstr ""
 
@@ -1002,7 +1162,7 @@ msgid "The other participant is connected. Media may be off; use the conversatio
 msgstr ""
 
 #: inc/webcamapp.php:211
-#: inc/webcamapp.php:1543
+#: inc/webcamapp.php:1547
 msgid "Webcam App is disabled in VideoCalls settings."
 msgstr ""
 
@@ -1011,9 +1171,9 @@ msgid "VideoWhisper WebRTC server address and account are required for Webcam Ap
 msgstr ""
 
 #: inc/webcamapp.php:342
-#: inc/webcamapp.php:385
 #: inc/webcamapp.php:386
-#: inc/webcamapp.php:393
+#: inc/webcamapp.php:387
+#: inc/webcamapp.php:394
 msgid "Authentication failed"
 msgstr ""
 
@@ -1021,632 +1181,628 @@ msgstr ""
 msgid "Webcam App is disabled"
 msgstr ""
 
-#: inc/webcamapp.php:385
+#: inc/webcamapp.php:386
 msgid "Login accepted"
 msgstr ""
 
-#: inc/webcamapp.php:642
-#: inc/webcamapp.php:793
+#: inc/webcamapp.php:643
+#: inc/webcamapp.php:794
 msgid "Connect"
 msgstr ""
 
-#: inc/webcamapp.php:643
+#: inc/webcamapp.php:644
 msgid "Connecting..."
 msgstr ""
 
 #. translators: %1$s: URL of the Remote Connect service
-#: inc/webcamapp.php:645
+#: inc/webcamapp.php:646
 #, php-format
 msgid "<strong>Remote Connect API is not available</strong> at <code>%1$s</code>."
 msgstr ""
 
 #. translators: %1$s: error detail returned by the server
-#: inc/webcamapp.php:647
+#: inc/webcamapp.php:648
 #, php-format
 msgid "Server: %1$s"
 msgstr ""
 
-#: inc/webcamapp.php:648
+#: inc/webcamapp.php:649
 msgid "Hold Ctrl/Cmd to select multiple."
 msgstr ""
 
 #. translators: %1$s: URL of the terms of service
-#: inc/webcamapp.php:650
+#: inc/webcamapp.php:651
 #, php-format
 msgid "I agree to the <a href=\"%1$s\" target=\"_blank\">terms of service</a>"
 msgstr ""
 
-#: inc/webcamapp.php:651
+#: inc/webcamapp.php:652
 msgid "Enter the PIN from your email and click <strong>Login</strong>."
 msgstr ""
 
-#: inc/webcamapp.php:652
+#: inc/webcamapp.php:653
 msgid "Please agree to the terms of service."
 msgstr ""
 
-#: inc/webcamapp.php:653
+#: inc/webcamapp.php:654
 msgid "Request failed"
 msgstr ""
 
 #. translators: %1$s: website domain name
-#: inc/webcamapp.php:655
+#: inc/webcamapp.php:656
 #, php-format
 msgid "Request Reminder for %1$s"
 msgstr ""
 
-#: inc/webcamapp.php:656
+#: inc/webcamapp.php:657
 msgid "This sends a login PIN to the original email used for this domain."
 msgstr ""
 
-#: inc/webcamapp.php:657
+#: inc/webcamapp.php:658
 msgid "Sending..."
 msgstr ""
 
-#: inc/webcamapp.php:658
+#: inc/webcamapp.php:659
 msgid "Reminder sent."
 msgstr ""
 
-#: inc/webcamapp.php:659
+#: inc/webcamapp.php:660
 msgid "Login with the original email to access the account for this domain."
 msgstr ""
 
-#: inc/webcamapp.php:660
+#: inc/webcamapp.php:661
 msgid "Login Now"
 msgstr ""
 
-#: inc/webcamapp.php:661
+#: inc/webcamapp.php:662
 msgid "Reminder request failed."
 msgstr ""
 
-#: inc/webcamapp.php:662
+#: inc/webcamapp.php:663
 msgid "Please enter your email address."
 msgstr ""
 
-#: inc/webcamapp.php:663
+#: inc/webcamapp.php:664
 msgid "PIN sent! Check your email."
 msgstr ""
 
-#: inc/webcamapp.php:664
-#: inc/webcamapp.php:823
+#: inc/webcamapp.php:665
+#: inc/webcamapp.php:824
 msgid "Send PIN"
 msgstr ""
 
-#: inc/webcamapp.php:665
+#: inc/webcamapp.php:666
 msgid "Please enter your email and PIN."
 msgstr ""
 
-#: inc/webcamapp.php:666
+#: inc/webcamapp.php:667
 msgid "Logging in..."
 msgstr ""
 
-#: inc/webcamapp.php:667
-#: inc/webcamapp.php:826
+#: inc/webcamapp.php:668
+#: inc/webcamapp.php:827
 msgid "Login"
 msgstr ""
 
-#: inc/webcamapp.php:668
+#: inc/webcamapp.php:669
 msgid "PIN verification failed"
 msgstr ""
 
 #. translators: %1$s: website domain name
-#: inc/webcamapp.php:670
+#: inc/webcamapp.php:671
 #, php-format
 msgid "An account for <strong>%1$s</strong> already exists under a different contact."
 msgstr ""
 
-#: inc/webcamapp.php:671
+#: inc/webcamapp.php:672
 msgid "Request Reminder"
 msgstr ""
 
-#: inc/webcamapp.php:672
+#: inc/webcamapp.php:673
 msgid "Connect Other Email"
 msgstr ""
 
-#: inc/webcamapp.php:673
+#: inc/webcamapp.php:674
 msgid "Confirmation failed"
 msgstr ""
 
-#: inc/webcamapp.php:674
+#: inc/webcamapp.php:675
 msgid "Account"
 msgstr ""
 
-#: inc/webcamapp.php:675
+#: inc/webcamapp.php:676
 msgid "Token"
 msgstr ""
 
-#: inc/webcamapp.php:676
+#: inc/webcamapp.php:677
 msgid "Action"
 msgstr ""
 
-#: inc/webcamapp.php:677
+#: inc/webcamapp.php:678
 msgid "Recommended"
 msgstr ""
 
-#: inc/webcamapp.php:678
+#: inc/webcamapp.php:679
 msgid "Use This Account (Recommended)"
 msgstr ""
 
-#: inc/webcamapp.php:679
+#: inc/webcamapp.php:680
 msgid "Use This Account"
 msgstr ""
 
-#: inc/webcamapp.php:680
+#: inc/webcamapp.php:681
 msgid "No accounts found for this contact. Create a new account below."
 msgstr ""
 
 #. translators: 1: number of accounts in use, 2: maximum number of accounts allowed
-#: inc/webcamapp.php:682
+#: inc/webcamapp.php:683
 #, php-format
 msgid "<strong>Account limit reached</strong> (%1$s/%2$s)."
 msgstr ""
 
-#: inc/webcamapp.php:683
+#: inc/webcamapp.php:684
 msgid "Create New Account"
 msgstr ""
 
-#: inc/webcamapp.php:684
+#: inc/webcamapp.php:685
 msgid "Website / Domain:"
 msgstr ""
 
-#: inc/webcamapp.php:685
+#: inc/webcamapp.php:686
 msgid "Create Account"
 msgstr ""
 
-#: inc/webcamapp.php:687
+#: inc/webcamapp.php:688
 msgid "Loading..."
 msgstr ""
 
-#: inc/webcamapp.php:688
+#: inc/webcamapp.php:689
 msgid "Failed to retrieve settings."
 msgstr ""
 
-#: inc/webcamapp.php:689
+#: inc/webcamapp.php:690
 msgid "Please enter a website / domain."
 msgstr ""
 
-#: inc/webcamapp.php:690
+#: inc/webcamapp.php:691
 msgid "Creating..."
 msgstr ""
 
-#: inc/webcamapp.php:691
+#: inc/webcamapp.php:692
 msgid "Account created!"
 msgstr ""
 
-#: inc/webcamapp.php:692
-msgid "Account creation failed"
-msgstr ""
-
 #: inc/webcamapp.php:693
-#: inc/webcamapp.php:849
-msgid "Connected successfully."
+msgid "Account creation failed"
 msgstr ""
 
 #: inc/webcamapp.php:694
 #: inc/webcamapp.php:850
-msgid "Streaming settings have been imported and the linked account details have been updated on VideoWhisper."
+msgid "Connected successfully."
 msgstr ""
 
 #: inc/webcamapp.php:695
-msgid "Connected with warning."
+#: inc/webcamapp.php:851
+msgid "Streaming settings have been imported and the linked account details have been updated on VideoWhisper."
 msgstr ""
 
 #: inc/webcamapp.php:696
-msgid "Use Sync Account after correcting the CRM allow-list or endpoint settings."
+msgid "Connected with warning."
 msgstr ""
 
 #: inc/webcamapp.php:697
-msgid "Failed to save settings locally."
+msgid "Use Sync Account after correcting the CRM allow-list or endpoint settings."
 msgstr ""
 
 #: inc/webcamapp.php:698
+msgid "Failed to save settings locally."
+msgstr ""
+
+#: inc/webcamapp.php:699
 msgid "Disconnect from VideoWhisper? Server settings will be kept but connection state will be cleared."
 msgstr ""
 
-#: inc/webcamapp.php:701
+#: inc/webcamapp.php:702
 msgid "VideoWhisper Account Services"
 msgstr ""
 
 #. translators: %s: URL of the VideoWhisper account service
-#: inc/webcamapp.php:706
+#: inc/webcamapp.php:707
 #, php-format
 msgid "Connect to <a href=\"%s\" target=\"_blank\">VideoWhisper</a> to register for a free streaming account, import server settings, and sync the linked account details from this page."
 msgstr ""
 
-#: inc/webcamapp.php:713
+#: inc/webcamapp.php:714
 msgid "Webcam App connection checks"
 msgstr ""
 
-#: inc/webcamapp.php:714
+#: inc/webcamapp.php:715
 msgid "A connected account does not confirm that the streaming server can authenticate calls. These checks describe the saved settings and the last callback setup result; they do not test a live call."
 msgstr ""
 
-#: inc/webcamapp.php:717
+#: inc/webcamapp.php:718
 msgid "Webcam App is disabled. Select and enable it in VideoCalls settings before testing."
 msgstr ""
 
-#: inc/webcamapp.php:720
+#: inc/webcamapp.php:721
 msgid "The streaming account name is missing. Sync the account or ask the provider for the correct settings."
 msgstr ""
 
-#: inc/webcamapp.php:723
+#: inc/webcamapp.php:724
 msgid "The WebRTC server address is missing. Sync the account or ask the provider for the correct settings."
 msgstr ""
 
-#: inc/webcamapp.php:726
+#: inc/webcamapp.php:727
 msgid "The streaming callback token is missing. Sync the account or ask the provider to configure it."
 msgstr ""
 
-#: inc/webcamapp.php:728
+#: inc/webcamapp.php:729
 msgid "The streaming callback token differs from the connected-account token. Reconnect or reselect the account and sync its settings."
 msgstr ""
 
-#: inc/webcamapp.php:732
+#: inc/webcamapp.php:733
 msgid "If a call still fails, ask the provider to verify the account is loaded on the selected WebRTC server, the login callback is reachable from that server, and the server has reloaded the current account settings. Do not send tokens or user PINs in a support request."
 msgstr ""
 
-#: inc/webcamapp.php:737
+#: inc/webcamapp.php:738
 msgid "Connected Account"
 msgstr ""
 
-#: inc/webcamapp.php:740
+#: inc/webcamapp.php:741
 msgid "Account Name"
 msgstr ""
 
-#: inc/webcamapp.php:741
+#: inc/webcamapp.php:742
 msgid "Account Token"
 msgstr ""
 
-#: inc/webcamapp.php:746
+#: inc/webcamapp.php:747
 msgid "Plan"
 msgstr ""
 
-#: inc/webcamapp.php:749
+#: inc/webcamapp.php:750
 msgid "Plan Properties"
 msgstr ""
 
-#: inc/webcamapp.php:758
+#: inc/webcamapp.php:759
 msgid "Created"
 msgstr ""
 
-#: inc/webcamapp.php:761
+#: inc/webcamapp.php:762
 msgid "Last Sync"
 msgstr ""
 
-#: inc/webcamapp.php:764
-#: inc/webcamapp.php:771
+#: inc/webcamapp.php:765
+#: inc/webcamapp.php:772
 msgid "Session Expires"
 msgstr ""
 
-#: inc/webcamapp.php:767
+#: inc/webcamapp.php:768
 msgid "Expired"
 msgstr ""
 
-#: inc/webcamapp.php:771
+#: inc/webcamapp.php:772
 msgid "Never"
 msgstr ""
 
-#: inc/webcamapp.php:775
+#: inc/webcamapp.php:776
 msgid "Update Settings pushes this plugin’s callback URLs to the connected account without importing local server settings. Sync Account retrieves/imports the latest account, server and plan settings, then pushes this plugin’s callbacks. Both actions intentionally replace another plugin/site’s callback selection for this account; other apps sharing it may need reconfiguration when reused."
 msgstr ""
 
-#: inc/webcamapp.php:777
+#: inc/webcamapp.php:778
 msgid "Sync Account"
 msgstr ""
 
-#: inc/webcamapp.php:778
+#: inc/webcamapp.php:779
 msgid "Update Settings"
 msgstr ""
 
-#: inc/webcamapp.php:779
+#: inc/webcamapp.php:780
 msgid "Disconnect"
 msgstr ""
 
-#: inc/webcamapp.php:786
+#: inc/webcamapp.php:787
 msgid "Not connected."
 msgstr ""
 
-#: inc/webcamapp.php:786
+#: inc/webcamapp.php:787
 msgid "Register or login below to connect your VideoWhisper account."
 msgstr ""
 
-#: inc/webcamapp.php:791
+#: inc/webcamapp.php:792
 msgid "Reconnect or Change Account"
 msgstr ""
 
-#: inc/webcamapp.php:791
+#: inc/webcamapp.php:792
 msgid "Connect to VideoWhisper"
 msgstr ""
 
-#: inc/webcamapp.php:794
+#: inc/webcamapp.php:795
 msgid "Show the registration and login form provided by the Remote Connect service."
 msgstr ""
 
-#: inc/webcamapp.php:800
+#: inc/webcamapp.php:801
 msgid "New Contact (Register)"
 msgstr ""
 
-#: inc/webcamapp.php:801
+#: inc/webcamapp.php:802
 msgid "Existing Contact (Login)"
 msgstr ""
 
-#: inc/webcamapp.php:805
+#: inc/webcamapp.php:806
 msgid "Step 1: Register"
 msgstr ""
 
-#: inc/webcamapp.php:807
-msgid "Name"
-msgstr ""
-
-#: inc/webcamapp.php:808
-#: inc/webcamapp.php:820
+#: inc/webcamapp.php:809
+#: inc/webcamapp.php:821
 msgid "Email"
 msgstr ""
 
-#: inc/webcamapp.php:808
+#: inc/webcamapp.php:809
 msgid "A confirmation code will be sent to this email address — it is required to complete registration."
 msgstr ""
 
-#: inc/webcamapp.php:812
+#: inc/webcamapp.php:813
 msgid "Register"
 msgstr ""
 
-#: inc/webcamapp.php:817
+#: inc/webcamapp.php:818
 msgid "Step 1: Login"
 msgstr ""
 
-#: inc/webcamapp.php:818
+#: inc/webcamapp.php:819
 msgid "Enter your email and request a login PIN. If you already have a PIN, enter it directly and click <strong>Login</strong>."
 msgstr ""
 
-#: inc/webcamapp.php:821
+#: inc/webcamapp.php:822
 msgid "PIN"
 msgstr ""
 
-#: inc/webcamapp.php:831
+#: inc/webcamapp.php:832
 msgid "Step 2: Confirm Email"
 msgstr ""
 
-#: inc/webcamapp.php:832
+#: inc/webcamapp.php:833
 msgid "A confirmation PIN has been sent to your email. Check your inbox (and spam folder)."
 msgstr ""
 
-#: inc/webcamapp.php:833
+#: inc/webcamapp.php:834
 msgid "Can't find it? Also check other categories like <em>Updates</em> in your email client. Confirmation emails can sometimes take a while to arrive, especially when using email forwarders."
 msgstr ""
 
-#: inc/webcamapp.php:835
+#: inc/webcamapp.php:836
 msgid "Confirmation PIN"
 msgstr ""
 
-#: inc/webcamapp.php:837
+#: inc/webcamapp.php:838
 msgid "Confirm"
 msgstr ""
 
-#: inc/webcamapp.php:842
+#: inc/webcamapp.php:843
 msgid "Step 3: Select Account"
 msgstr ""
 
-#: inc/webcamapp.php:857
+#: inc/webcamapp.php:858
 msgid "Advanced Settings: Custom Connect CRM"
 msgstr ""
 
-#: inc/webcamapp.php:858
+#: inc/webcamapp.php:859
 msgid "Remote Connect URL"
 msgstr ""
 
-#: inc/webcamapp.php:860
+#: inc/webcamapp.php:861
 msgid "The VideoWhisper CRM site that provides free accounts and streaming services. Change this only when deploying a separate CRM and streaming server to share accounts."
 msgstr ""
 
-#: inc/webcamapp.php:861
+#: inc/webcamapp.php:862
 msgid "Save Changes"
 msgstr ""
 
-#: inc/webcamapp.php:1405
+#: inc/webcamapp.php:1409
 msgid "Disconnected."
 msgstr ""
 
-#: inc/webcamapp.php:1527
+#: inc/webcamapp.php:1531
 msgid "Settings saved."
 msgstr ""
 
-#: inc/webcamapp.php:1627
+#: inc/webcamapp.php:1631
 msgid "Direct calls let each participant choose video with chat, microphone with chat, or text only before joining. Text participation requests no devices. Use media=audio or media=text in the app shortcode to select a starting mode. For pay-per-minute consultations, use PPV Live Webcams with the HTML5 app."
 msgstr ""
 
 #. translators: %s: Room name.
-#: webcam-2way-videochat.php:447
+#: webcam-2way-videochat.php:449
 #, php-format
 msgid "Room %s is not available!"
 msgstr ""
 
 #. translators: %s: Room name.
-#: webcam-2way-videochat.php:453
+#: webcam-2way-videochat.php:455
 #, php-format
 msgid "Access is not permitted in this room (%s)!"
 msgstr ""
 
 #. translators: 1: Username of the client already present, 2: Date and time of last activity.
-#: webcam-2way-videochat.php:504
+#: webcam-2way-videochat.php:506
 #, php-format
 msgid "Call is Busy. Another client is already present: %1$s Last: %2$s"
 msgstr ""
 
 #. translators: %s: Current username.
-#: webcam-2way-videochat.php:506
+#: webcam-2way-videochat.php:508
 #, php-format
 msgid "Your username: %s"
 msgstr ""
 
-#: webcam-2way-videochat.php:680
+#: webcam-2way-videochat.php:682
 msgid "Call URL"
 msgstr ""
 
 #. translators: 1: URL of VideoWhisper website, 2: URL of HTML5 Videochat page
-#: webcam-2way-videochat.php:687
+#: webcam-2way-videochat.php:689
 #, php-format
 msgid "Powered by <a href=\"%1$s\">VideoWhisper Live Video Site Builder</a> / <a href=\"%2$s\">HTML5 Videochat</a>."
 msgstr ""
 
-#: webcam-2way-videochat.php:1007
-#: webcam-2way-videochat.php:1306
+#: webcam-2way-videochat.php:1009
+#: webcam-2way-videochat.php:1308
 msgid "You are not allowed to setup rooms!"
 msgstr ""
 
-#: webcam-2way-videochat.php:1008
-#: webcam-2way-videochat.php:1307
+#: webcam-2way-videochat.php:1010
+#: webcam-2way-videochat.php:1309
 msgid "Please login first or register an username if you do not have one!"
 msgstr ""
 
-#: webcam-2way-videochat.php:1016
+#: webcam-2way-videochat.php:1018
 msgid "Room management is restricted."
 msgstr ""
 
-#: webcam-2way-videochat.php:1018
+#: webcam-2way-videochat.php:1020
 msgid "This page allows creating and managing video chat rooms for registered members that have broadcasting enabled."
 msgstr ""
 
 #. translators: %d: Deleted room ID.
-#: webcam-2way-videochat.php:1043
+#: webcam-2way-videochat.php:1045
 #, php-format
 msgid "Room #%d was deleted."
 msgstr ""
 
-#: webcam-2way-videochat.php:1063
+#: webcam-2way-videochat.php:1065
 msgid "Room access updated."
 msgstr ""
 
-#: webcam-2way-videochat.php:1105
+#: webcam-2way-videochat.php:1107
 msgid "My Video Calls"
 msgstr ""
 
-#: webcam-2way-videochat.php:1105
+#: webcam-2way-videochat.php:1107
 msgid "Create rooms, share links, and enter the selected call interface from one place."
 msgstr ""
 
-#: webcam-2way-videochat.php:1110
+#: webcam-2way-videochat.php:1112
 msgid "Rooms"
 msgstr ""
 
-#: webcam-2way-videochat.php:1111
-#: webcam-2way-videochat.php:1136
+#: webcam-2way-videochat.php:1113
+#: webcam-2way-videochat.php:1138
 msgid "Online"
 msgstr ""
 
-#: webcam-2way-videochat.php:1112
+#: webcam-2way-videochat.php:1114
 msgid "Interface"
 msgstr ""
 
-#: webcam-2way-videochat.php:1120
+#: webcam-2way-videochat.php:1122
 msgid "Existing Rooms"
 msgstr ""
 
-#: webcam-2way-videochat.php:1121
+#: webcam-2way-videochat.php:1123
 msgid "Room links follow the URL mode selected on the Integration tab."
 msgstr ""
 
-#: webcam-2way-videochat.php:1136
+#: webcam-2way-videochat.php:1138
 msgid "Call Booth"
 msgstr ""
 
-#: webcam-2way-videochat.php:1136
+#: webcam-2way-videochat.php:1138
 msgid "Share Link"
 msgstr ""
 
-#: webcam-2way-videochat.php:1136
+#: webcam-2way-videochat.php:1138
 msgid "Access"
 msgstr ""
 
-#: webcam-2way-videochat.php:1136
+#: webcam-2way-videochat.php:1138
 msgid "Actions"
 msgstr ""
 
-#: webcam-2way-videochat.php:1149
+#: webcam-2way-videochat.php:1151
 msgid "Copy"
 msgstr ""
 
-#: webcam-2way-videochat.php:1154
+#: webcam-2way-videochat.php:1156
 msgid "online"
 msgstr ""
 
-#: webcam-2way-videochat.php:1160
+#: webcam-2way-videochat.php:1162
 msgid "Enter"
 msgstr ""
 
-#: webcam-2way-videochat.php:1160
+#: webcam-2way-videochat.php:1162
 msgid "Copy Link"
 msgstr ""
 
-#: webcam-2way-videochat.php:1160
+#: webcam-2way-videochat.php:1162
 msgid "Edit Access"
 msgstr ""
 
-#: webcam-2way-videochat.php:1160
+#: webcam-2way-videochat.php:1162
 msgid "Delete"
 msgstr ""
 
 #. translators: %s: Room name.
-#: webcam-2way-videochat.php:1169
+#: webcam-2way-videochat.php:1171
 #, php-format
 msgid "Edit Access for %s"
 msgstr ""
 
-#: webcam-2way-videochat.php:1170
-#: webcam-2way-videochat.php:1195
+#: webcam-2way-videochat.php:1172
+#: webcam-2way-videochat.php:1197
 msgid "Access List"
 msgstr ""
 
-#: webcam-2way-videochat.php:1171
-#: webcam-2way-videochat.php:1197
+#: webcam-2way-videochat.php:1173
+#: webcam-2way-videochat.php:1199
 msgid "Use comma separated usernames, roles, emails, or IDs to restrict access. Leave as all for an open room."
 msgstr ""
 
-#: webcam-2way-videochat.php:1174
+#: webcam-2way-videochat.php:1176
 msgid "Save Access"
 msgstr ""
 
-#: webcam-2way-videochat.php:1180
+#: webcam-2way-videochat.php:1182
 msgid "No rooms yet"
 msgstr ""
 
-#: webcam-2way-videochat.php:1180
+#: webcam-2way-videochat.php:1182
 msgid "Create your first call room below. A share link will be generated automatically."
 msgstr ""
 
-#: webcam-2way-videochat.php:1190
+#: webcam-2way-videochat.php:1192
 msgid "Create a New Call"
 msgstr ""
 
-#: webcam-2way-videochat.php:1194
+#: webcam-2way-videochat.php:1196
 msgid "Room Name"
 msgstr ""
 
-#: webcam-2way-videochat.php:1199
+#: webcam-2way-videochat.php:1201
 msgid "Create Room"
 msgstr ""
 
-#: webcam-2way-videochat.php:1204
+#: webcam-2way-videochat.php:1206
 msgid "The maximum number of rooms has been reached for this account."
 msgstr ""
 
 #. translators: %s: URL of VideoWhisper website
-#: webcam-2way-videochat.php:1211
+#: webcam-2way-videochat.php:1213
 #, php-format
 msgid "Powered by <a href=\"%s\">VideoWhisper - Turnkey Live Video Sites</a>."
 msgstr ""
 
-#: webcam-2way-videochat.php:1226
+#: webcam-2way-videochat.php:1228
 msgid "No room name. Use valid characters!"
 msgstr ""
 
 #. translators: %s: Room name.
-#: webcam-2way-videochat.php:1257
+#: webcam-2way-videochat.php:1259
 #, php-format
 msgid "Room \"%s\" was created."
 msgstr ""
 
 #. translators: %s: Room name.
-#: webcam-2way-videochat.php:1262
+#: webcam-2way-videochat.php:1264
 #, php-format
 msgid "Room name \"%s\" is already in use. Please choose another name!"
 msgstr ""
