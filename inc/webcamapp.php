@@ -7,6 +7,33 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 trait WebcamApp {
+	static function webcamAppMediaText() {
+		return array(
+			'Join a private call' => __( 'Join a private call', 'webcam-2way-videochat' ),
+			'Call ended' => __( 'Call ended', 'webcam-2way-videochat' ),
+			'Choose how you participate. You can receive the other participant’s media and use text chat.' => __( 'Choose how you participate. You can receive the other participant’s media and use text chat.', 'webcam-2way-videochat' ),
+			'Your participation' => __( 'Your participation', 'webcam-2way-videochat' ),
+			'Video and microphone + chat' => __( 'Video and microphone + chat', 'webcam-2way-videochat' ),
+			'Microphone + chat' => __( 'Microphone + chat', 'webcam-2way-videochat' ),
+			'Text chat only' => __( 'Text chat only', 'webcam-2way-videochat' ),
+			'No camera or microphone permission is needed.' => __( 'No camera or microphone permission is needed.', 'webcam-2way-videochat' ),
+			'Only microphone permission will be requested.' => __( 'Only microphone permission will be requested.', 'webcam-2way-videochat' ),
+			'Camera and microphone permission will be requested.' => __( 'Camera and microphone permission will be requested.', 'webcam-2way-videochat' ),
+			'Join call' => __( 'Join call', 'webcam-2way-videochat' ),
+			'Rejoin call' => __( 'Rejoin call', 'webcam-2way-videochat' ),
+			'Enable sound' => __( 'Enable sound', 'webcam-2way-videochat' ),
+			'Retry microphone/camera' => __( 'Retry microphone/camera', 'webcam-2way-videochat' ),
+			'End call' => __( 'End call', 'webcam-2way-videochat' ),
+			'Default microphone' => __( 'Default microphone', 'webcam-2way-videochat' ),
+			'Microphone' => __( 'Microphone', 'webcam-2way-videochat' ),
+			'Voice call' => __( 'Voice call', 'webcam-2way-videochat' ),
+			'Text conversation' => __( 'Text conversation', 'webcam-2way-videochat' ),
+			'Video call' => __( 'Video call', 'webcam-2way-videochat' ),
+			'Waiting for another participant to join this private room.' => __( 'Waiting for another participant to join this private room.', 'webcam-2way-videochat' ),
+			'The other participant is connected. Media may be off; use the conversation below.' => __( 'The other participant is connected. Media may be off; use the conversation below.', 'webcam-2way-videochat' ),
+		);
+	}
+
 	static function webcamAppSetup() {
 		add_action( 'wp_ajax_vw_2w_webcamapp_config', array( 'VWvideoChat', 'webcamAppConfigAjax' ) );
 		add_action( 'wp_ajax_nopriv_vw_2w_webcamapp_config', array( 'VWvideoChat', 'webcamAppConfigAjax' ) );
@@ -234,7 +261,11 @@ trait WebcamApp {
 
 		$countries = array_values( self::countryOptions() );
 
+		$mediaMode = sanitize_key( wp_unslash( $_REQUEST['media'] ?? 'video' ) );
+		if ( ! in_array( $mediaMode, array( 'video', 'audio', 'text' ), true ) ) { $mediaMode = 'video'; }
 		$config = array(
+			'media' => array( 'mode' => $mediaMode, 'allowedModes' => array( 'video', 'audio', 'text' ) ),
+			'text' => self::webcamAppMediaText(),
 			'channel' => $room ? sanitize_file_name( $room ) : '{generate}',
 			'username' => $username ? $username : '{generate}',
 			'view' => $view,
@@ -1517,6 +1548,7 @@ trait WebcamApp {
 				'room' => '',
 				'view' => '',
 				'match' => 0,
+				'media' => 'video',
 			),
 			$args
 		);
@@ -1531,6 +1563,7 @@ trait WebcamApp {
 				'room' => $room,
 				'view' => $view,
 				'match' => $match,
+				'media' => sanitize_key( $args['media'] ),
 			),
 			admin_url( 'admin-ajax.php' )
 		);
@@ -1591,6 +1624,7 @@ trait WebcamApp {
 			);
 			?>
 <h3>Webcam App</h3>
+<p><?php esc_html_e( 'Direct calls let each participant choose video with chat, microphone with chat, or text only before joining. Text participation requests no devices. Use media=audio or media=text in the app shortcode to select a starting mode. For pay-per-minute consultations, use PPV Live Webcams with the HTML5 app.', 'webcam-2way-videochat' ); ?></p>
 <p>Use the Webcam Streaming WebRTC app for private 2-way calls and random matching powered by the VideoWhisper WebRTC server.</p>
 
 <h4>Enable Webcam App</h4>

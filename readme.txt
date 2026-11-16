@@ -17,6 +17,8 @@ Add private 1-to-1 video call rooms and random video chat to WordPress with brow
 
 == Description ==
 
+In Webcam App CallChat rooms, each participant can choose video with microphone, microphone only, or text only before joining. Text participation requests no camera or microphone and can still receive the other participant’s media.
+
 For guest visitors, the plugin sets an essential HttpOnly browser-session cookie on frontend visits to protect HTML5 videochat sessions. It expires when the browser session ends; starting or resuming a guest videochat requires cookies.
 
 Easily set up video call rooms or random video chat from WordPress. Choose the legacy HTML5 Videochat interface or the new Webcam App with CallChat and RandomChat. No downloads required. Just share the room link for instant connection.
@@ -148,6 +150,13 @@ The plugin includes these translations: Romanian (ro_RO), Spanish (es_ES), Germa
 **Translation disclaimer:** bundled translations may be generated or reviewed by AI agents and are provided as a starting point. Review them for your site, especially billing, access and consent wording. Corrections and new languages are welcome through the support channels. Some setup diagnostics and the new Wowza compatibility notice are currently available in English.
 
 == Changelog ==
+
+= 6.1.13 =
+* Adds audio/text participation and device-free text joining in the bundled Webcam App.
+* Updates the shared HTML5 client with audio controls, explicit ending and serialized status updates.
+* Adds translated app/configuration messages; bundled locale catalogs need updating for these new messages.
+
+
 
 = 6.1.11 =
 * Security: replace missing or factory-default streaming web keys with a site-specific key while preserving custom keys.

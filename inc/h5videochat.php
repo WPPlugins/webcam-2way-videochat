@@ -770,6 +770,25 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 
 		//returns texts
 		return array(
+            'Please wait for the current request, then try again.' => __( 'Please wait for the current request, then try again.', 'webcam-2way-videochat' ),
+            'The request could not be confirmed. Check the connection before trying again.' => __( 'The request could not be confirmed. Check the connection before trying again.', 'webcam-2way-videochat' ),
+            'Voice consultation request' => __( 'Voice consultation request', 'webcam-2way-videochat' ),
+            'Private call request' => __( 'Private call request', 'webcam-2way-videochat' ),
+            'Cancel' => __( 'Cancel', 'webcam-2way-videochat' ),
+            'Voice consultation request' => __( 'Voice consultation request', 'webcam-2way-videochat' ),
+            'Private call request' => __( 'Private call request', 'webcam-2way-videochat' ),
+            'Cancel' => __( 'Cancel', 'webcam-2way-videochat' ),
+            'Microphone level' => __( 'Microphone level', 'webcam-2way-videochat' ),
+
+            'End call' => __( 'End call', 'webcam-2way-videochat' ),
+            'Start microphone' => __( 'Start microphone', 'webcam-2way-videochat' ),
+            'Stop microphone' => __( 'Stop microphone', 'webcam-2way-videochat' ),
+            'Mute microphone' => __( 'Mute microphone', 'webcam-2way-videochat' ),
+            'Unmute microphone' => __( 'Unmute microphone', 'webcam-2way-videochat' ),
+            'Billing connection delayed. End the call if this continues.' => __( 'Billing connection delayed. End the call if this continues.', 'webcam-2way-videochat' ),
+            'Please wait for the current request, then try again.' => __( 'Please wait for the current request, then try again.', 'webcam-2way-videochat' ),
+            'The request could not be confirmed. Check the connection before trying again.' => __( 'The request could not be confirmed. Check the connection before trying again.', 'webcam-2way-videochat' ),
+
 			'Send' => __('Send', 'webcam-2way-videochat'),
 			'Type your message' => __('Type your message', 'webcam-2way-videochat'),
 
