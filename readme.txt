@@ -11,7 +11,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: trunk
+Stable tag: 6.1.14
 
 Add private 1-to-1 video call rooms and random video chat to WordPress with browser-based WebRTC and shareable room links.
 
@@ -150,6 +150,10 @@ The plugin includes these translations: Romanian (ro_RO), Spanish (es_ES), Germa
 **Translation disclaimer:** bundled translations may be generated or reviewed by AI agents and are provided as a starting point. Review them for your site, especially billing, access and consent wording. Corrections and new languages are welcome through the support channels. Some setup diagnostics and the new Wowza compatibility notice are currently available in English.
 
 == Changelog ==
+
+= 6.1.14 =
+* Keeps status attempts five seconds apart during private calls, including fast HTTP failures, to avoid retrying every second.
+
 
 = 6.1.13 =
 * Adds audio/text participation and device-free text joining in the bundled Webcam App.
