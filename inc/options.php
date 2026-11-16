@@ -398,6 +398,7 @@ trait Options {
 		}
 
 		$options_default = self::adminOptionsDefault();
+		$options = array_replace( $options_default, $options );
 		if ( empty( $options['vwsRemoteURL'] ) ) {
 			$options['vwsRemoteURL'] = $options_default['vwsRemoteURL'];
 		}
@@ -660,7 +661,7 @@ Service takes no responsibility and assumes no liability for any Content posted,
 
 			$defaults = array_merge( $defaults, self::webcamAppDefaults() );
 
-			return $defaults;
+			return \VWS_Videochat_Host_V1::defaults( $defaults, self::videochatContext() );
 
 		}
 
@@ -749,6 +750,7 @@ Service takes no responsibility and assumes no liability for any Content posted,
 	 <a href="admin.php?page=videocalls&tab=setup" class="nav-tab <?php echo $active_tab=='setup'?'nav-tab-active':'';?>">Setup</a>	
 	<a href="admin.php?page=videocalls&tab=support" class="nav-tab <?php echo $active_tab=='support'?'nav-tab-active':'';?>">Support</a>
 
+<?php \VWS_Videochat_Host_V1::nav( self::videochatContext(), $active_tab ); ?>
 </h2>
 
 	<?php $form_action = isset( $_SERVER['REQUEST_URI'] ) ? esc_url( wp_nonce_url( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ), 'vwsec' ) ) : ''; ?>
@@ -1654,7 +1656,9 @@ In example <a href="https://semantic-ui.com/elements/button.html">Semantic UI Bu
 
 			if (!in_array($active_tab, array( 'setup','support', 'reset', 'requirements', 'billing', 'tips', 'appearance', 'videowhisper')) ) submit_button();
 		
-		echo '</form><style>
+		echo '</form>';
+\VWS_Videochat_Host_V1::section( self::videochatContext(), $active_tab );
+echo '<style>
 .vwInfo
 {
 background-color: #fffffa;

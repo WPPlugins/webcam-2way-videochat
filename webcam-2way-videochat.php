@@ -3,7 +3,7 @@
 Plugin Name: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat
 Plugin URI: https://videowhisper.com/?p=WordPress-Webcam-2Way-VideoChat
 Description: <strong>2Way VideoCalls and Random Chat - HTML5 Webcam Videochat</strong> provides instant web based 1 on 1 private video call rooms using HTML5 Videochat.  <a href='https://videowhisper.com/tickets_submit.php?topic=2Way+VideoCalls+Plugin'>Contact Support</a> | <a href='admin.php?page=videocalls&tab=setup'>Setup</a>
-Version: 6.1.15
+Version: 6.1.16
 Requires at least: 6.9
 Requires PHP: 8.2
 Author: VideoWhisper.com
@@ -19,6 +19,7 @@ defined( 'ABSPATH' ) or exit;
 
 // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Plugin-owned realtime room/session tables require direct fresh reads/writes; all external values remain prepared.
 
+require_once __DIR__ . '/inc/videochat-host.php';
 require_once plugin_dir_path( __FILE__ ) .'/inc/options.php';
 require_once plugin_dir_path( __FILE__ ) .'/inc/h5videochat.php';
 require_once plugin_dir_path( __FILE__ ) .'/inc/webcamapp.php';
@@ -36,6 +37,7 @@ if (!class_exists("VWvideoChat"))
 	{
 
 		use VideoWhisper\VideoCalls\Options;
+		use VideoWhisper\VideoCalls\VideochatHost;
 		use VideoWhisper\VideoCalls\H5Videochat;
 		use VideoWhisper\VideoCalls\WebcamApp;
 		use VideoWhisper\VideoCalls\StreamingSecurity;
@@ -607,17 +609,18 @@ if (!class_exists("VWvideoChat"))
 	$dataCode = '';
 	$cssCode = '';
 
-	$CSSfiles = scandir(dirname(  __FILE__ ) . '/static/css/');
+	if ( ! self::videochatEnqueueLegacy( 'vw-videochat-webcam-2way-videochat' ) ) {
+$CSSfiles = scandir(dirname(  __FILE__ ) . '/static/css/');
 		foreach
 		($CSSfiles as $filename)
-			if (strpos($filename,'.css')&&!strpos($filename,'.css.map'))
+			if (preg_match( '/\.css$/', $filename ))
 				wp_enqueue_style( 'vw-call-app' . ++$k, plugin_dir_url(  __FILE__ ) . '/static/css/' . $filename, array(), (string) filemtime( dirname(  __FILE__ ) . '/static/css/' . $filename ) );
 
 			$countMain = 0;
 		$countRuntime = 0;
 		$JSfiles = scandir(dirname(  __FILE__ ) . '/static/js/');
 		foreach ($JSfiles as $filename)
-			if ( strpos($filename,'.js') && !strpos($filename,'.js.map')) // && !strstr($filename,'runtime~')
+			if ( preg_match( '/\.js$/', $filename )) // && !strstr($filename,'runtime~')
 				{
 				wp_enqueue_script('vw-call-app'. ++$k , plugin_dir_url(  __FILE__ ) . '/static/js/' . $filename, array(), (string) filemtime( dirname(  __FILE__ ) . '/static/js/' . $filename ), true);
 
@@ -629,6 +632,9 @@ if (!class_exists("VWvideoChat"))
 
 
 
+
+			if ($countMain>1 || $countRuntime>1) $htmlCode .=   '<div class="ui segment red">' . esc_html__( 'Warning: Possible duplicate JS files in application folder! Only latest versions should be deployed.', 'webcam-2way-videochat' ) . '</div>';
+}
 			echo '<head>';
 			wp_head();
 			
@@ -636,7 +642,7 @@ if (!class_exists("VWvideoChat"))
 	
 			echo '<body>';
 
-			if ($countMain>1 || $countRuntime>1) $htmlCode .=   '<div class="ui segment red">' . esc_html__( 'Warning: Possible duplicate JS files in application folder! Only latest versions should be deployed.', 'webcam-2way-videochat' ) . '</div>';
+
 
 		$ajaxurl    = self::h5v_app_ajax_url();
 		$sessionKey = self::h5v_app_session_key( $session );
@@ -657,7 +663,8 @@ if (!class_exists("VWvideoChat"))
 				$app_data['checkWait'] = true;
 				$app_data['whitelabel'] = self::is_true( $options['whitelabel'] );
 			}
-			$dataCode .= 'window.VideoWhisper = ' . wp_json_encode( $app_data ); // each element sanitized previously
+			$app_data['extensions'] = \VWS_Videochat_Host_V1::config( self::videochatContext( 'legacy', 'videowhisperVideochat' ) );
+$dataCode .= 'window.VideoWhisper = ' . wp_json_encode( $app_data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ); // each element sanitized previously
 
 			
 			$cssCode .= wp_strip_all_tags( html_entity_decode(stripslashes( sanitize_textarea_field( $options['appCSS'] ) )) );

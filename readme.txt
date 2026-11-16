@@ -11,7 +11,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: 6.1.15
+Stable tag: 6.1.16
 
 Add private 1-to-1 video call rooms and random video chat to WordPress with browser-based WebRTC and shareable room links.
 
@@ -120,7 +120,8 @@ https://videowhisper.com/?p=Requirements
 4. HTML5 Videochat Call in Dark Mode
 5. HTML5 Videochat Call in Light Mode
 6. WP user page to manage video chat rooms
-
+7. Join a private call with microphone and chat
+8. Join a private call with text only; no device permission needed
 
 == Demo ==
 * Videochat website including mobile app:
@@ -157,6 +158,12 @@ The native account connection can show trial deadlines, verification requirement
 After consent, status/verification requests send the existing private account credential in the HTTPS body to https://consult.videowhisper.com/ . A public proof endpoint returns only a fresh, site-bound HMAC; support links prefill the public site URL and plugin name. Status refresh can run at most hourly when WordPress cron runs. Notice snooze/hide preferences apply only to the current administrator and account; service enforcement remains on the server. Service terms: https://www.videowhisper.com/view.php?p=Terms+of+Use . Privacy: https://www.videowhisper.com/view.php?p=Privacy+Policy . New trial-status strings currently use English fallback; existing bundled locales need those new entries translated/reviewed for these additions.
 
 == Changelog ==
+
+= 6.1.16 =
+* Refresh the HTML5 Videochat runtime using the maintained Vite build chain, preserving existing license checks and app behavior. Complete dependency audit: zero known findings on 2026-11-17.
+* Load only actual JavaScript and CSS entries; preserve matching third-party notices.
+* Add versioned local app-provider, settings and default hooks for companion plugins; no companion is required. Refresh WebRTC app assets and audio-mode screenshot descriptions.
+
 
 = 6.1.15 =
 * Adds consented private account-status checks, remaining trial time, domain verification and administrator notice controls. Service trial limits apply only after the provider enables an opted-in plan; updates do not activate restrictions.

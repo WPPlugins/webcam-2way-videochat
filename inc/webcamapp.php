@@ -1581,11 +1581,10 @@ trait WebcamApp {
 		$css_version = file_exists( $plugin_path . '/static/webcamapp/' . $css_file ) ? (string) filemtime( $plugin_path . '/static/webcamapp/' . $css_file ) : '1.0.0';
 		$js_version  = file_exists( $plugin_path . '/static/webcamapp/' . $js_file ) ? (string) filemtime( $plugin_path . '/static/webcamapp/' . $js_file ) : '1.0.0';
 
-		wp_enqueue_style( 'vw-2w-webcamapp', $plugin_url . '/static/webcamapp/' . $css_file, array(), $css_version );
-		wp_enqueue_script( 'vw-2w-webcamapp', $plugin_url . '/static/webcamapp/' . $js_file, array(), $js_version, true );
+		self::videochatEnqueueWebrtc( $plugin_url . '/static/webcamapp/' . $css_file, $plugin_url . '/static/webcamapp/' . $js_file, 'vw-2w-webcamapp', $css_version, $js_version );
 		wp_add_inline_script(
 			'vw-2w-webcamapp',
-			'window.videowhisperConfig = { configUrl: ' . wp_json_encode( $config_url ) . ' }; document.cookie = "webcamapp=DoNotCache";',
+			'window.videowhisperConfig = { configUrl: ' . wp_json_encode( $config_url ) . ' }; window.videowhisperConfig.extensions = ' . wp_json_encode( \VWS_Videochat_Host_V1::config( self::videochatContext( 'webrtc', 'root' ) ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . '; document.cookie = "webcamapp=DoNotCache";',
 			'before'
 		);
 

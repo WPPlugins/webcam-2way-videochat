@@ -541,7 +541,8 @@ if ($options['whitelabel']) {
 	$appData['checkWait'] = true;
 	$appData['whitelabel'] = self::is_true( $options['whitelabel'] );
 }
-$dataCode = 'window.VideoWhisper = ' . wp_json_encode( $appData );
+$appData['extensions'] = \VWS_Videochat_Host_V1::config( self::videochatContext( 'legacy', 'videowhisperVideochat' ) );
+$dataCode = 'window.VideoWhisper = ' . wp_json_encode( $appData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
 
 $cssCode = wp_strip_all_tags( html_entity_decode( stripslashes( $options['appCSS'] ) ) );
 
@@ -557,19 +558,20 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 	. '<style>#videowhisperAppContainer{display:block;min-height:725px;height:inherit;background-color:#eee;position:relative;z-index:102 !important;}#videowhisperVideochat{display:block;width:100%;height:100%;position:absolute;z-index:102 !important;}' . $cssCode . '</style>';
 
 
-		$CSSfiles = scandir(dirname(dirname(  __FILE__ )) . '/static/css/');
+		if ( ! self::videochatEnqueueLegacy( 'vw-videochat-webcam-2way-videochat' ) ) {
+$CSSfiles = scandir(dirname(dirname(  __FILE__ )) . '/static/css/');
 		$k = 0;
 		
 		foreach
 		($CSSfiles as $filename)
-			if (strpos($filename,'.css')&&!strpos($filename,'.css.map'))
+			if (preg_match( '/\.css$/', $filename ))
 				wp_enqueue_style( 'vw-call-app' . ++$k, dirname(plugin_dir_url(  __FILE__ )) . '/static/css/' . $filename, array(), (string) filemtime( dirname(dirname(  __FILE__ )) . '/static/css/' . $filename ) );
 
 			$countMain = 0;
 		$countRuntime = 0;
 		$JSfiles = scandir(dirname(dirname(  __FILE__ )) . '/static/js/');
 		foreach ($JSfiles as $filename)
-			if ( strpos($filename,'.js') && !strpos($filename,'.js.map')) // && !strstr($filename,'runtime~')
+			if ( preg_match( '/\.js$/', $filename )) // && !strstr($filename,'runtime~')
 				{
 				wp_enqueue_script('vw-call-app'. ++$k , dirname(plugin_dir_url(  __FILE__ )) . '/static/js/' . $filename, array(), (string) filemtime( dirname(dirname(  __FILE__ )) . '/static/js/' . $filename ), true);
 
@@ -578,6 +580,8 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 			}
 
 		if ($countMain>1 || $countRuntime>1) $htmlCode .=   '<div class="ui segment red">' . esc_html__( 'Warning: Possible duplicate JS files in application folder! Only latest versions should be deployed.', 'webcam-2way-videochat' ) . '</div>';
+}
+
 		
 
 		if ($options['matchmaking']) $bodyCode .= '<div class="ui segment fluid">' . do_shortcode('[videowhisper_videochat_filters]') . '<small>' . esc_html__( 'Select filters for next match.', 'webcam-2way-videochat' ) . '</small></div>';
