@@ -282,7 +282,7 @@ trait WebcamApp {
 			'stream' => array(
 				'width' => intval( $options['webcamAppStreamWidth'] ?? 640 ),
 				'height' => intval( $options['webcamAppStreamHeight'] ?? 360 ),
-				'framerate' => intval( $options['webcamAppStreamFramerate'] ?? 15 ),
+				'frameRate' => intval( $options['webcamAppStreamFramerate'] ?? 15 ),
 				'videoBitrate' => intval( $options['webcamAppStreamVideoBitrate'] ?? 750 ),
 				'audioBitrate' => intval( $options['webcamAppStreamAudioBitrate'] ?? 32 ),
 			),
@@ -324,6 +324,8 @@ trait WebcamApp {
 			);
 		}
 
+		// The current bundled mixed app still reads the old spelling. New app inputs normalize this mirror.
+		$config['stream'] = \VideoWhisper_Streaming_Properties_V1::for_legacy_client( $config['stream'] );
 		wp_send_json( $config );
 	}
 
@@ -1616,12 +1618,12 @@ trait WebcamApp {
 		}
 
 			$options = self::getOptions();
-			$plan_props = ! empty( $options['vwsPlanProperties'] ) ? json_decode( $options['vwsPlanProperties'], true ) : array();
+			$plan_props = \VideoWhisper_Streaming_Properties_V1::normalize( ! empty( $options['vwsPlanProperties'] ) ? json_decode( $options['vwsPlanProperties'], true ) : array() );
 			$has_plan_limits = is_array( $plan_props ) && ! empty( $options['vwsAccountToken'] );
 			$stream_limits = array(
 				'width' => $has_plan_limits && ! empty( $plan_props['width'] ) ? intval( $plan_props['width'] ) : 1920,
 				'height' => $has_plan_limits && ! empty( $plan_props['height'] ) ? intval( $plan_props['height'] ) : 1080,
-				'framerate' => $has_plan_limits && ! empty( $plan_props['framerate'] ) ? intval( $plan_props['framerate'] ) : 60,
+				'frameRate' => $has_plan_limits && ! empty( $plan_props['frameRate'] ) ? intval( $plan_props['frameRate'] ) : 60,
 				'bitrate' => $has_plan_limits && ! empty( $plan_props['bitrate'] ) ? intval( $plan_props['bitrate'] ) : 4000,
 				'audioBitrate' => $has_plan_limits && ! empty( $plan_props['audioBitrate'] ) ? intval( $plan_props['audioBitrate'] ) : 320,
 			);
@@ -1651,8 +1653,8 @@ trait WebcamApp {
 	<br>Default: 360. <?php echo $has_plan_limits ? 'Connected plan maximum: ' . esc_html( $stream_limits['height'] ) . '.' : 'Connect a VideoWhisper account to show plan maximums.'; ?>
 
 	<h4>Frame Rate</h4>
-	<input type="number" name="webcamAppStreamFramerate" value="<?php echo esc_attr( $options['webcamAppStreamFramerate'] ?? 15 ); ?>" min="10" max="<?php echo esc_attr( $stream_limits['framerate'] ); ?>" />
-	<br>Default: 15 fps. <?php echo $has_plan_limits ? 'Connected plan maximum: ' . esc_html( $stream_limits['framerate'] ) . ' fps.' : 'Connect a VideoWhisper account to show plan maximums.'; ?>
+	<input type="number" name="webcamAppStreamFramerate" value="<?php echo esc_attr( $options['webcamAppStreamFramerate'] ?? 15 ); ?>" min="10" max="<?php echo esc_attr( $stream_limits['frameRate'] ); ?>" />
+	<br>Default: 15 fps. <?php echo $has_plan_limits ? 'Connected plan maximum: ' . esc_html( $stream_limits['frameRate'] ) . ' fps.' : 'Connect a VideoWhisper account to show plan maximums.'; ?>
 
 	<h4>Video Bitrate</h4>
 	<input type="number" name="webcamAppStreamVideoBitrate" value="<?php echo esc_attr( $options['webcamAppStreamVideoBitrate'] ?? 750 ); ?>" min="100" max="<?php echo esc_attr( $stream_limits['bitrate'] ); ?>" /> kbps

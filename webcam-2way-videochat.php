@@ -3,7 +3,7 @@
 Plugin Name: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat
 Plugin URI: https://videowhisper.com/?p=WordPress-Webcam-2Way-VideoChat
 Description: <strong>2Way VideoCalls and Random Chat - HTML5 Webcam Videochat</strong> provides instant web based 1 on 1 private video call rooms using HTML5 Videochat.  <a href='https://videowhisper.com/tickets_submit.php?topic=2Way+VideoCalls+Plugin'>Contact Support</a> | <a href='admin.php?page=videocalls&tab=setup'>Setup</a>
-Version: 6.1.16
+Version: 6.1.18
 Requires at least: 6.9
 Requires PHP: 8.2
 Author: VideoWhisper.com
@@ -19,6 +19,7 @@ defined( 'ABSPATH' ) or exit;
 
 // phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,PluginCheck.Security.DirectDB.UnescapedDBParameter -- Plugin-owned realtime room/session tables require direct fresh reads/writes; all external values remain prepared.
 
+require_once __DIR__ . '/inc/class-videowhisper-streaming-properties-v1.php';
 require_once __DIR__ . '/inc/videochat-host.php';
 require_once plugin_dir_path( __FILE__ ) .'/inc/options.php';
 require_once plugin_dir_path( __FILE__ ) .'/inc/h5videochat.php';

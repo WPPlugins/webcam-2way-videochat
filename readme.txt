@@ -11,7 +11,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: 6.1.16
+Stable tag: 6.1.18
 
 Add private 1-to-1 video call rooms and random video chat to WordPress with browser-based WebRTC and shareable room links.
 
@@ -158,6 +158,15 @@ The native account connection can show trial deadlines, verification requirement
 After consent, status/verification requests send the existing private account credential in the HTTPS body to https://consult.videowhisper.com/ . A public proof endpoint returns only a fresh, site-bound HMAC; support links prefill the public site URL and plugin name. Status refresh can run at most hourly when WordPress cron runs. Notice snooze/hide preferences apply only to the current administrator and account; service enforcement remains on the server. Service terms: https://www.videowhisper.com/view.php?p=Terms+of+Use . Privacy: https://www.videowhisper.com/view.php?p=Privacy+Policy . New trial-status strings currently use English fallback; existing bundled locales need those new entries translated/reviewed for these additions.
 
 == Changelog ==
+
+= 6.1.18 =
+* Standardize streaming frameRate with compatible reads of saved framerate values and conservative conflicting plan ceilings. Keep existing app/site settings and service permissions.
+* Compatibility at version-one wire boundaries mirrors the canonical value for older installed clients; no independent second frame-rate setting.
+* A coordinated server update must precede renaming stored plans; preparing this candidate activates no trial, billing or plan change.
+
+= 6.1.17 =
+* Include the companion integration API guide in the published package as VIDEOCHAT-HOST-API.txt. Runtime behavior is unchanged.
+
 
 = 6.1.16 =
 * Refresh the HTML5 Videochat runtime using the maintained Vite build chain, preserving existing license checks and app behavior. Complete dependency audit: zero known findings on 2026-11-17.
