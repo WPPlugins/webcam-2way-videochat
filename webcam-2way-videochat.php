@@ -3,7 +3,7 @@
 Plugin Name: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat
 Plugin URI: https://videowhisper.com/?p=WordPress-Webcam-2Way-VideoChat
 Description: <strong>2Way VideoCalls and Random Chat - HTML5 Webcam Videochat</strong> provides instant web based 1 on 1 private video call rooms using HTML5 Videochat.  <a href='https://videowhisper.com/tickets_submit.php?topic=2Way+VideoCalls+Plugin'>Contact Support</a> | <a href='admin.php?page=videocalls&tab=setup'>Setup</a>
-Version: 6.1.18
+Version: 6.1.20
 Requires at least: 6.9
 Requires PHP: 8.2
 Author: VideoWhisper.com
@@ -363,6 +363,10 @@ if (!class_exists("VWvideoChat"))
 		}
 
 
+		private static function usesWebcamCallApp( $options ) {
+			return 'webcamapp' === ( $options['videoCallApp'] ?? 'html5videochat' ) && ! empty( $options['webcamAppEnabled'] );
+		}
+
 		static function parse_request( &$wp )
 		{
 			$error = '';
@@ -407,17 +411,6 @@ if (!class_exists("VWvideoChat"))
 			
 			if ($userID == 0 )
 			{
-				
-				//use a cookie for visitor username persistence
-					$cookie_username = isset( $_COOKIE['htmlchat_username'] ) ? sanitize_file_name( wp_unslash( $_COOKIE['htmlchat_username'] ) ) : '';
-					if ( $cookie_username ) $userName = $cookie_username;
-					else
-					{
-						$userName =  'G_' . base_convert(time()%36 * wp_rand(0, 36*36), 10, 36);
-						setcookie('htmlchat_username', $userName);
-					}
-				$isVisitor = 1 ;
-	
 				$userkeys = array('Guest', 0);
 			
 			}
@@ -438,9 +431,7 @@ if (!class_exists("VWvideoChat"))
 		$room = $r;
 			
 				global $wpdb;
-					$table_name = self::db_table( "vw_2wsessions" );
 						$table_videocalls = self::db_table( "vw_2wrooms" );
-						$table_sessions = self::db_table( "vw_2w_sessions" );
 
 
 					$rm = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_videocalls` where status = %d AND name = %s", 1, $room ) );
@@ -463,8 +454,35 @@ if (!class_exists("VWvideoChat"))
 					 echo esc_html( $error );
 					 exit();	
 					}
-				
-				
+
+			// Webcam App owns call admission and presence on its signaling server.
+			if ( self::usesWebcamCallApp( $options ) ) {
+				$markup = self::webcamAppRender(
+					array(
+						'room' => $rm->name,
+						'view' => 'CallChat',
+					)
+				);
+				echo '<head>';
+				wp_head();
+				echo '</head><body>';
+				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The app renderer escapes dynamic values.
+				echo $markup;
+				wp_footer();
+				echo '</body>';
+				exit();
+			}
+
+			if ( ! $userID ) {
+				// Persist the legacy display name for this browser.
+				$userName = isset( $_COOKIE['htmlchat_username'] ) ? sanitize_file_name( wp_unslash( $_COOKIE['htmlchat_username'] ) ) : '';
+				if ( ! $userName ) {
+					$userName = 'G_' . base_convert( time() % 36 * wp_rand( 0, 36 * 36 ), 10, 36 );
+					setcookie( 'htmlchat_username', $userName );
+				}
+			}
+
+			$table_sessions = self::db_table( 'vw_2w_sessions' );
 			//session		
 				$isPerformer = $owner = ( $rm->owner == $userID ? 1 : 0 ) ;
 				$roomID = $postID = intval($rm->id);
@@ -479,7 +497,7 @@ if (!class_exists("VWvideoChat"))
 					$clientSession = 0;
 					if ($rm->client)
 					{
-					$clientSession = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` where id = %d AND status = %d", $rm->client, 0 ) ); //only if client active status
+					$clientSession = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE id = %d AND rid = %d AND type = 1 AND status = 0 AND edate >= %d", $rm->client, $roomID, $exptime ) );
 					}
 	
 
@@ -488,7 +506,7 @@ if (!class_exists("VWvideoChat"))
 				$ip = self::get_ip_address();
 
 					//online session
-						$session = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE session = %s AND rid = %d AND status = %d AND ip = %s ORDER BY edate DESC LIMIT 0,1", $userName, $roomID, 0, $ip ) );
+						$session = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM `$table_sessions` WHERE session = %s AND rid = %d AND type = 1 AND status = 0 AND ip = %s AND edate >= %d ORDER BY edate DESC LIMIT 1", $userName, $roomID, $ip, $exptime ) );
 						if ( $session && ( (int) $session->uid !== $userID || ( ! $userID && ! self::h5v_guest_owner_valid( $session ) ) ) ) {
 							$session = null;
 						}
@@ -586,24 +604,6 @@ if (!class_exists("VWvideoChat"))
 
 //
 
-
-		if ( ( $options['videoCallApp'] ?? 'html5videochat' ) === 'webcamapp' && ! empty( $options['webcamAppEnabled'] ) ) {
-			$call_room = sanitize_file_name( $room );
-			echo '<head>';
-			wp_head();
-			echo '</head>';
-			echo '<body>';
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Renderer returns the plugin app markup required to boot the call UI.
-				echo self::webcamAppRender(
-				array(
-					'room' => esc_attr( $call_room ),
-					'view' => 'CallChat',
-				)
-			);
-		wp_footer();
-		echo '</body>';
-		exit;
-	}
 
 	$k = 0;
 	$htmlCode = '';
@@ -1031,7 +1031,6 @@ $dataCode .= 'window.VideoWhisper = ' . wp_json_encode( $app_data, JSON_HEX_TAG 
 
 				if ($loggedin)
 				{
-					$table_name = esc_sql( $wpdb->prefix . "vw_2wsessions" );
 					$table_videocalls = esc_sql( $wpdb->prefix . "vw_2wrooms" );
 					$table_sessions = esc_sql( $wpdb->prefix . "vw_2w_sessions" );
 				$edit_access_id = intval( $_GET['edit_access'] ?? 0 );
@@ -1084,11 +1083,6 @@ $dataCode .= 'window.VideoWhisper = ' . wp_json_encode( $app_data, JSON_HEX_TAG 
 				//! auto room
 				if (in_array($options['autoRoom'], array('manage','always') ) ) VWvideoChat::createRoom($username, $current_user);
 
-					//clean online users
-					$ztime=time();
-					$exptime=$ztime-$options['sessionExpire'];
-						$wpdb->query( $wpdb->prepare( "DELETE FROM `$table_name` WHERE edate < %d", $exptime ) );
-
 				//! list rooms
 				$wpdb->flush();
 
@@ -1096,17 +1090,20 @@ $dataCode .= 'window.VideoWhisper = ' . wp_json_encode( $app_data, JSON_HEX_TAG 
 
 				$roomsNo = count($rooms);
 				$roomLimit = intval( $options['maxRooms'] );
+				$uses_webcam_app = self::usesWebcamCallApp( $options );
 				$activeParticipants = 0;
-
-				foreach ( $rooms as $listed_room ) {
-					$activeParticipants += intval(
-						$wpdb->get_var(
-							$wpdb->prepare(
-								"SELECT COUNT(*) FROM `$table_sessions` WHERE status='0' AND room=%s",
-								$listed_room->name
-							)
-						)
-					);
+				$room_participants = array();
+				if ( ! $uses_webcam_app ) {
+					$expires_before = time() - (int) $options['sessionExpire'];
+					foreach ( $rooms as $listed_room ) {
+						$participants = $wpdb->get_col( $wpdb->prepare(
+							"SELECT username FROM `$table_sessions` WHERE rid = %d AND type = 1 AND status = 0 AND edate >= %d",
+							$listed_room->id,
+							$expires_before
+						) );
+						$room_participants[ $listed_room->id ] = $participants;
+						$activeParticipants += count( $participants );
+					}
 				}
 
 				echo '<div class="ui stackable grid">';
@@ -1116,10 +1113,12 @@ $dataCode .= 'window.VideoWhisper = ' . wp_json_encode( $app_data, JSON_HEX_TAG 
 				echo '</div>';
 				echo '</div>';
 				echo '<div class="six wide column">';
-				echo '<div class="ui three mini cards">';
+				echo $uses_webcam_app ? '<div class="ui two mini cards">' : '<div class="ui three mini cards">';
 				echo '<div class="card"><div class="content"><div class="ui tiny header">' . esc_html__( 'Rooms', 'webcam-2way-videochat' ) . '</div><div class="description"><strong>' . esc_html( $roomsNo ) . '</strong>' . ( $roomLimit ? ' / ' . esc_html( $roomLimit ) : '' ) . '</div></div></div>';
-				echo '<div class="card"><div class="content"><div class="ui tiny header">' . esc_html__( 'Online', 'webcam-2way-videochat' ) . '</div><div class="description"><strong>' . esc_html( $activeParticipants ) . '</strong></div></div></div>';
-				echo '<div class="card"><div class="content"><div class="ui tiny header">' . esc_html__( 'Interface', 'webcam-2way-videochat' ) . '</div><div class="description"><strong>' . esc_html( ( $options['videoCallApp'] ?? 'html5videochat' ) === 'webcamapp' ? 'Webcam App' : 'HTML5 Videochat' ) . '</strong></div></div></div>';
+				if ( ! $uses_webcam_app ) {
+					echo '<div class="card"><div class="content"><div class="ui tiny header">' . esc_html__( 'Online', 'webcam-2way-videochat' ) . '</div><div class="description"><strong>' . esc_html( $activeParticipants ) . '</strong></div></div></div>';
+				}
+				echo '<div class="card"><div class="content"><div class="ui tiny header">' . esc_html__( 'Interface', 'webcam-2way-videochat' ) . '</div><div class="description"><strong>' . ( $uses_webcam_app ? esc_html__( 'Webcam App', 'webcam-2way-videochat' ) : esc_html__( 'HTML5 Videochat', 'webcam-2way-videochat' ) ) . '</strong></div></div></div>';
 				echo '</div>';
 				echo '</div>';
 				echo '</div>';
@@ -1146,11 +1145,11 @@ $dataCode .= 'window.VideoWhisper = ' . wp_json_encode( $app_data, JSON_HEX_TAG 
 					echo '<thead><tr><th>' . esc_html__( 'Call Booth', 'webcam-2way-videochat' ) . '</th><th>' . esc_html__( 'Share Link', 'webcam-2way-videochat' ) . '</th><th>' . esc_html__( 'Online', 'webcam-2way-videochat' ) . '</th><th>' . esc_html__( 'Access', 'webcam-2way-videochat' ) . '</th><th class="right aligned">' . esc_html__( 'Actions', 'webcam-2way-videochat' ) . '</th></tr></thead><tbody>';
 					foreach ($rooms as $rd)
 					{
-							$rm=$wpdb->get_row( $wpdb->prepare( "SELECT count(*) as no, group_concat(username separator ' <BR> ') as users, room as room FROM `$table_sessions` where status = %d AND room = %s GROUP BY room", 0, $rd->name ) );
 						$delete_url = wp_nonce_url( add_query_arg( 'delete', absint( $rd->id ), $this_page ), 'vw2wvc_delete_room_' . absint( $rd->id ) );
 						$edit_access_url = add_query_arg( 'edit_access', absint( $rd->id ), $this_page );
 						$room_url = VWvideoChat::roomLink( $rd->name );
-						$online_count = intval( $rm->no ?? 0 );
+						$participants = $room_participants[ $rd->id ] ?? array();
+						$online_count = count( $participants );
 						$access_label = trim( (string) $rd->access ) ? $rd->access : 'all';
 
 						echo '<tr>';
@@ -1161,9 +1160,14 @@ $dataCode .= 'window.VideoWhisper = ' . wp_json_encode( $app_data, JSON_HEX_TAG 
 							echo '<div style="margin-top:8px;"><span class="ui basic label">' . esc_html( $options['appSchema'] ) . '://call?room=' . esc_html( rawurlencode( $rd->name ) ) . '</span></div>';
 						}
 						echo '</td>';
-						echo '<td><span class="ui ' . ( $online_count ? 'green' : 'grey' ) . ' basic label">' . esc_html( $online_count ) . ' ' . esc_html__( 'online', 'webcam-2way-videochat' ) . '</span>';
-						if ( $online_count > 0 && ! empty( $rm->users ) ) {
-							echo '<div style="margin-top:8px;">' . wp_kses_post( $rm->users ) . '</div>';
+						echo '<td>';
+						if ( $uses_webcam_app ) {
+							echo esc_html__( 'Shown in the call', 'webcam-2way-videochat' );
+						} else {
+							echo '<span class="ui ' . ( $online_count ? 'green' : 'grey' ) . ' basic label">' . esc_html( $online_count ) . ' ' . esc_html__( 'online', 'webcam-2way-videochat' ) . '</span>';
+							if ( $participants ) {
+								echo '<div style="margin-top:8px;">' . implode( '<br>', array_map( 'esc_html', $participants ) ) . '</div>';
+							}
 						}
 						echo '</td>';
 						echo '<td><span class="ui basic label">' . esc_html( $access_label ) . '</span></td>';

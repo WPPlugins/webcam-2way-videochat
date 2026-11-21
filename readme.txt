@@ -11,7 +11,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: 6.1.18
+Stable tag: 6.1.20
 
 Add private 1-to-1 video call rooms and random video chat to WordPress with browser-based WebRTC and shareable room links.
 
@@ -159,10 +159,16 @@ After consent, status/verification requests send the existing private account cr
 
 == Changelog ==
 
+= 6.1.20 =
+* Restore the bundled default Webcam App watermark. Saved custom watermark images and links are preserved.
+
+= 6.1.19 =
+* Fix false “Call is Busy” errors when opening a Webcam App booth or following its invite link.
+* Show Webcam App presence inside the call and exclude expired HTML5 Videochat sessions from the room dashboard.
+
 = 6.1.18 =
-* Standardize streaming frameRate with compatible reads of saved framerate values and conservative conflicting plan ceilings. Keep existing app/site settings and service permissions.
-* Compatibility at version-one wire boundaries mirrors the canonical value for older installed clients; no independent second frame-rate setting.
-* A coordinated server update must precede renaming stored plans; preparing this candidate activates no trial, billing or plan change.
+* Standardize frameRate with legacy framerate compatibility and conservative conflicting plan ceilings.
+* Keep saved options and old installed clients compatible. Coordinated server update must precede stored-plan migration.
 
 = 6.1.17 =
 * Include the companion integration API guide in the published package as VIDEOCHAT-HOST-API.txt. Runtime behavior is unchanged.
