@@ -11,11 +11,21 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.1
-Stable tag: 6.1.20
-
+Stable tag: 7.0.0
 Add private 1-to-1 video call rooms and random video chat to WordPress with browser-based WebRTC and shareable room links.
 
 == Description ==
+
+= Free and Pro app migration =
+
+This release includes separate GPL Free app builds. Outgoing video targets 640 × 360 at up to 15 frames per second, with up to 750 kbps video and 32 kbps audio. CallChat supports video, microphone-only and text participation. Operators with eligible VideoWhisper access can install the optional Videochat Pro companion separately through VideoWhisper Updater. It supplies advanced capture controls and the classic Pro interfaces.
+
+Current VideoWhisper clients can connect VideoWhisper Updater to their account and install Videochat Pro. If you relied on full mode, connect Updater and test the companion on a staging site before updating. [Contact VideoWhisper Support](https://consult.videowhisper.com/) for help connecting Updater or to review an active legacy purchase for equivalent full-mode access.
+
+To continue using the previous app or to roll back, download [version 6.1.20](https://downloads.wordpress.org/plugin/webcam-2way-videochat.6.1.20.zip) and upload it in Plugins → Add New → Upload Plugin. Choose to replace the installed version when WordPress prompts you. This version retains the legacy license check. Back up the site and complete active calls first. If you plan to stay on that version, review automatic updates for this plugin. See VIDEOCHAT-SOURCES.txt for source, build and rollback details.
+
+The update preserves existing settings and uses the Free app when the companion is unavailable.
+
 
 In Webcam App CallChat rooms, each participant can choose video with microphone, microphone only, or text only before joining. Text participation requests no camera or microphone and can still receive the other participant’s media.
 
@@ -159,6 +169,12 @@ After consent, status/verification requests send the existing private account cr
 
 == Changelog ==
 
+= 7.0.0 =
+* Bundle the GPL Free videochat builds and retain the optional local Pro provider.
+* Use the fixed Developers capture profile for outgoing Free media.
+* Preserve the current host permissions, settings, and session behavior.
+
+
 = 6.1.20 =
 * Restore the bundled default Webcam App watermark. Saved custom watermark images and links are preserved.
 
@@ -267,6 +283,10 @@ After consent, status/verification requests send the existing private account cr
 * Plugin settings including permissions for videochat room setup, videochat access
 
 == Upgrade Notice ==
+
+= 7.0.0 =
+This update separates the Free and Pro apps. If you use full mode, connect VideoWhisper Updater and test Videochat Pro before upgrading. Your previous version is linked in the migration instructions.
+
 
 = 6.1.9 =
 Adds translations in 11 languages and makes more interface text translatable. No settings or content changes.
