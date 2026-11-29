@@ -4,45 +4,24 @@ Author: VideoWhisper.com
 Author URI: https://videowhisper.com
 Plugin Name: 2Way VideoCalls and Random Chat - WebRTC Webcam Videochat
 Plugin URI: https://2wayvideochat.com/
-Donate link: https://site2stream.com/live/
 Tags: video call, videochat, chatroulette, webrtc, speed dating
 License: GPLv2
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
-Tested up to: 7.1
-Stable tag: 7.0.0
+Tested up to: 7.2
+Stable tag: 7.0.0.2
 Add private 1-to-1 video call rooms and random video chat to WordPress with browser-based WebRTC and shareable room links.
 
 == Description ==
 
-= Free and Pro app migration =
+Add private one-to-one video calls and random chat to your WordPress site. Members can create a room, share its link and meet in their browsers. Use private rooms for office hours, community conversations or one-to-one support. Set up a separate random chat page for members who want to meet someone new.
 
-This release includes separate GPL Free app builds. Outgoing video targets 640 × 360 at up to 15 frames per second, with up to 750 kbps video and 32 kbps audio. CallChat supports video, microphone-only and text participation. Operators with eligible VideoWhisper access can install the optional Videochat Pro companion separately through VideoWhisper Updater. It supplies advanced capture controls and the classic Pro interfaces.
+* Create and manage rooms from the frontend. Choose who can create rooms and who can join.
+* In CallChat, participants can join with video, microphone only or text. Text participation can receive the other person's media.
+* Use RandomChat to match available users, offer configured country or gender filters and let users move to a new match.
 
-Current VideoWhisper clients can connect VideoWhisper Updater to their account and install Videochat Pro. If you relied on full mode, connect Updater and test the companion on a staging site before updating. [Contact VideoWhisper Support](https://consult.videowhisper.com/) for help connecting Updater or to review an active legacy purchase for equivalent full-mode access.
-
-To continue using the previous app or to roll back, download [version 6.1.20](https://downloads.wordpress.org/plugin/webcam-2way-videochat.6.1.20.zip) and upload it in Plugins → Add New → Upload Plugin. Choose to replace the installed version when WordPress prompts you. This version retains the legacy license check. Back up the site and complete active calls first. If you plan to stay on that version, review automatic updates for this plugin. See VIDEOCHAT-SOURCES.txt for source, build and rollback details.
-
-The update preserves existing settings and uses the Free app when the companion is unavailable.
-
-
-In Webcam App CallChat rooms, each participant can choose video with microphone, microphone only, or text only before joining. Text participation requests no camera or microphone and can still receive the other participant’s media.
-
-For guest visitors, the plugin sets an essential HttpOnly browser-session cookie on frontend visits to protect HTML5 videochat sessions. It expires when the browser session ends; starting or resuming a guest videochat requires cookies.
-
-Easily set up video call rooms or random video chat from WordPress. Choose the legacy HTML5 Videochat interface or the new Webcam App with CallChat and RandomChat. No downloads required. Just share the room link for instant connection.
-
-This plugin implements 2 videochat modes: 
-1. Private 2 Way Video Call Rooms
-2. Random Videochat with Country/Gender Matchmaking
-
-New: P2P WebRTC is now supported with the new VideoWhisper WebRTC server + STUN/TURN, recommended for optimal latency and quality in private calls. The plugin can now also use the Webcam Streaming WebRTC app as an alternative room interface for CallChat and RandomChat.
-Use the optional account setup screen to connect a compatible streaming provider. Review its current service terms and account policy.
-
-VideoCall rooms can be managed by users from frontend and shared by access link.
-Random videochat is accessible on a custom page, where users are randomly matched with other users that access that page. 
-Videochat pages should be added to cache exceptions. 
+Live calls require a compatible WebRTC or streaming server. Configure it under **VideoCalls → Settings**, then create a room and try its invitation in a second browser.
 
 = Live Site / Demo =
 [2Way Videochat - Random Chat](https://2wayvideochat.com/random-videochat/  "2Way Videochat Random Chat") - random videochat
@@ -66,7 +45,7 @@ Videochat pages should be added to cache exceptions.
 * Next button in app to move to next match, without reloading page
 * Matchmaking by Gender, Country (example: I am Male from US looking for Female from any country.)
 * Custom Gender options (plugin settings)
-* AJAX filter dropdows, updating without page reload
+* AJAX filter dropdowns, updating without page reload
 * Automatically select own country by GeoIP if available
 
 = WordPress 2Way VideoCalls and Random Chat - HTML5 Webcam Videocha Plugin =
@@ -87,7 +66,6 @@ A Video Chat page is added to the website where members can create and manage th
 
 There is a settings page with multiple parameters and permissions. Who can setup rooms and access application can be configured (everybody, members, list of members/roles).
 
-For a more advanced setup with monetization including pay per minute & gifts, see [PaidVideochat Pay Per Minute Webcams Turnkey Site Platform](https://paidvideochat.com "PaidVideochat - WP Pay Per Minute Webcams Turnkey Site Platform"), [Random Matchmaking Videochat - Speed Video Dating with Match Criteria & Monetization](https://paidvideochat.com/random-videochat-match/).
 
 = Hosting Requirements =
 
@@ -142,6 +120,15 @@ http://2wayvideochat.com/
 More information, the latest updates, other plugins and non-WordPress editions can be found at https://videowhisper.com/ .
 
 == Frequently Asked Questions ==
+
+= Where are the source, build and rollback instructions? =
+
+See the included VIDEOCHAT-SOURCES.txt for the app source repositories, build instructions and the previous combined-app release. Back up your site and finish any active calls before replacing the plugin.
+
+
+= Do visitors need cookies? =
+
+The plugin sets an essential HttpOnly browser-session cookie on frontend visits to protect guest HTML5 videochat sessions. It expires when the browser session ends. Guests need cookies to start or resume a session.
 = Where do I report security bugs found in this plugin? =
 Please report security bugs found in the source code of the plugin through the [Patchstack Vulnerability Disclosure Program](https://patchstack.com/database/vdp/a2760d60-5b56-4fdc-82f0-4c625826c9b3). The Patchstack team will assist you with verification, CVE assignment, and notify the developers of this plugin.
 
@@ -169,8 +156,15 @@ After consent, status/verification requests send the existing private account cr
 
 == Changelog ==
 
+= 7.0.0.2 =
+* Apply existing private-room access rules to Webcam App setup.
+* Fix playback when a camera starts as soon as a room opens.
+
+= 7.0.0.1 =
+* Load the registration form before submitting and retain the declared plugin, site, and answers.
+
 = 7.0.0 =
-* Bundle the GPL Free videochat builds and retain the optional local Pro provider.
+* Bundle the GPL videochat apps.
 * Use the fixed Developers capture profile for outgoing Free media.
 * Preserve the current host permissions, settings, and session behavior.
 
@@ -285,7 +279,7 @@ After consent, status/verification requests send the existing private account cr
 == Upgrade Notice ==
 
 = 7.0.0 =
-This update separates the Free and Pro apps. If you use full mode, connect VideoWhisper Updater and test Videochat Pro before upgrading. Your previous version is linked in the migration instructions.
+Includes updated browser videochat apps. Verify your streaming connection and test an existing room or channel after updating.
 
 
 = 6.1.9 =

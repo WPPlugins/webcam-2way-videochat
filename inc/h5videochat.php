@@ -1919,7 +1919,8 @@ $CSSfiles = scandir(dirname(dirname(  __FILE__ )) . '/static/css/');
 			//if ($options['debugMode']) $userMeta['updateMediaMeta'] = $session->meta;
 
 			$userMeta['connected'] = $connected;
-			$userMeta['connectedUpdate'] = time();
+			// The player requires the first connected update to follow the session start.
+			$userMeta['connectedUpdate'] = $connected ? max( time(), (int) $session->sdate + 1 ) : time();
 
 			//also update external broadcast info on web media publishing
 			$webStatusInterval = $options['webStatusInterval'] ?? 60;

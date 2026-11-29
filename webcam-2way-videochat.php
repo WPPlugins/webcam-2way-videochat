@@ -3,7 +3,7 @@
 Plugin Name: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat
 Plugin URI: https://videowhisper.com/?p=WordPress-Webcam-2Way-VideoChat
 Description: <strong>2Way VideoCalls and Random Chat - HTML5 Webcam Videochat</strong> provides instant web based 1 on 1 private video call rooms using HTML5 Videochat.  <a href='https://videowhisper.com/tickets_submit.php?topic=2Way+VideoCalls+Plugin'>Contact Support</a> | <a href='admin.php?page=videocalls&tab=setup'>Setup</a>
-Version: 7.0.0
+Version: 7.0.0.2
 Requires at least: 6.9
 Requires PHP: 8.2
 Author: VideoWhisper.com
@@ -409,22 +409,8 @@ if (!class_exists("VWvideoChat"))
 			
 			$userID = intval($current_user->ID);
 			
-			if ($userID == 0 )
-			{
-				$userkeys = array('Guest', 0);
-			
-			}
-			else
-			{
-			$userName = urlencode($current_user->user_nicename);
-
-			//access keys
-			$userkeys = $current_user->roles;
-			$userkeys[] = $userName;
-			$userkeys[] = $current_user->user_login;
-			$userkeys[] = $current_user->ID;
-			$userkeys[] = $current_user->user_email;
-			$userkeys[] = $current_user->display_name;
+			if ( $userID ) {
+				$userName = urlencode( $current_user->user_nicename );
 			}
 			
 		//room	
@@ -442,7 +428,7 @@ if (!class_exists("VWvideoChat"))
 						/* translators: %s: Room name. */
 						$error = sprintf( __( 'Room %s is not available!', 'webcam-2way-videochat' ), $room );
 					}
-					else if (!VWvideoChat::inList($userkeys, $rm->access))
+					else if ( ! self::roomAccessAllowed( $rm, $current_user ) )
 						{
 							$loggedin=0;
 							/* translators: %s: Room name. */
@@ -711,6 +697,11 @@ $dataCode .= 'window.VideoWhisper = ' . wp_json_encode( $app_data, JSON_HEX_TAG 
 		}
 
 
+
+		static function roomAccessAllowed( $room, $user ) {
+			$keys = $user->ID ? array_merge( $user->roles, array( urlencode( $user->user_nicename ), $user->user_login, $user->ID, $user->user_email, $user->display_name ) ) : array( 'Guest', 0 );
+			return 1 === (int) $room->status && self::inList( $keys, $room->access );
+		}
 
 		//if any key matches any listing
 		static function inList($keys, $data)

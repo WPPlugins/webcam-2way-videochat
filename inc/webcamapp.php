@@ -231,7 +231,7 @@ trait WebcamApp {
 		}
 
 			// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Public app config routing parameters; no privileged state is changed.
-			$room = sanitize_text_field( wp_unslash( $_REQUEST['room'] ?? '' ) );
+			$room = sanitize_file_name( wp_unslash( $_REQUEST['room'] ?? '' ) );
 			$view = sanitize_text_field( wp_unslash( $_REQUEST['view'] ?? '' ) );
 			$match = intval( wp_unslash( $_REQUEST['match'] ?? 0 ) );
 			// phpcs:enable WordPress.Security.NonceVerification.Recommended
@@ -241,6 +241,15 @@ trait WebcamApp {
 		}
 
 		$current_user = wp_get_current_user();
+		if ( $room ) {
+			global $wpdb;
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Admission uses the current managed booth rules.
+			$booth = $wpdb->get_row( $wpdb->prepare( 'SELECT status, access FROM %i WHERE name = %s LIMIT 1', self::db_table( 'vw_2wrooms' ), $room ) );
+			if ( $booth && ! self::roomAccessAllowed( $booth, $current_user ) ) {
+				/* translators: %s: Room name. */
+				wp_send_json( array( 'deny' => sprintf( __( 'Access is not permitted in this room (%s)!', 'webcam-2way-videochat' ), $room ) ) );
+			}
+		}
 		if ( $current_user && $current_user->ID ) {
 			$username = self::webcamAppResolveCurrentUsername( $current_user, $options );
 			$pin = self::webcamAppGetUserCredential( $current_user->ID );
@@ -266,7 +275,7 @@ trait WebcamApp {
 		$config = array(
 			'media' => array( 'mode' => $mediaMode, 'allowedModes' => array( 'video', 'audio', 'text' ) ),
 			'text' => self::webcamAppMediaText(),
-			'channel' => $room ? sanitize_file_name( $room ) : '{generate}',
+			'channel' => $room ?: '{generate}',
 			'username' => $username ? $username : '{generate}',
 			'view' => $view,
 			'enableGET' => true,
@@ -879,6 +888,7 @@ trait WebcamApp {
 	var confirmationParam = new URLSearchParams(window.location.search).get('confirmation') || '';
 	var state = { contact_id: 0, pin: '', token: '', remote_token: '', remote_token_expires: 0 };
 	var formFields = [];
+	var registrationReady = false;
 	var enforceReferrerMatch = false;
 
 	function getClientSiteDomain() {
@@ -910,6 +920,9 @@ trait WebcamApp {
 	}
 
 	function loadConfig() {
+		registrationReady = false;
+		formFields = [];
+		$('#vws-form-fields, #vws-form-terms').empty();
 		var btn = $('#vws-connect-btn');
 		btn.prop('disabled', true).text(L.connecting);
 		$('#vws-connect-result').html('');
@@ -924,8 +937,8 @@ trait WebcamApp {
 				return;
 			}
 			enforceReferrerMatch = !!data.enforce_referrer_match;
-			formFields = [];
-			if (data.form && data.fields) {
+			registrationReady = !!(data.form && Array.isArray(data.fields));
+			if (registrationReady) {
 				var html = '<table class="form-table">';
 				data.fields.forEach(function(f) {
 					formFields.push(f.name);
@@ -1011,23 +1024,27 @@ trait WebcamApp {
 	}
 
 	$('#vws-register-btn').on('click', function() {
+		if (!registrationReady) {
+			$('#vws-register-result').text(<?php echo wp_json_encode( __( 'Load the registration form before registering.', 'webcam-2way-videochat' ) ); ?>);
+			return;
+		}
 		var btn = $(this);
 		btn.prop('disabled', true);
 		var fields = {};
 		formFields.forEach(function(name) {
-			var el = $('#vws-field-' + name.replace(/[^a-zA-Z0-9]/g, '\\$&'));
+			var el = $(document.getElementById('vws-field-' + name));
 			if (!el.length) return;
 			if (el.hasClass('vws-checkbox-group')) {
 				var checked = [];
 				el.find('input:checked').each(function() {
 					checked.push($(this).val());
 				});
-				fields[name] = checked.join(', ');
+				fields[name] = checked;
 			} else if (el.is(':checkbox')) {
 				fields[name] = el.is(':checked') ? '1' : '0';
 			} else if (el.is('select[multiple]')) {
 				var selected = el.val();
-				fields[name] = selected ? selected.join(', ') : '';
+				fields[name] = selected || [];
 			} else {
 				fields[name] = el.val();
 			}
