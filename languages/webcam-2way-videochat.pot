@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2.
 msgid ""
 msgstr ""
-"Project-Id-Version: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat 7.0.0.2\n"
+"Project-Id-Version: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat 7.0.0.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/webcam-2way-videochat\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-29T15:26:09+00:00\n"
+"POT-Creation-Date: 2026-11-30T16:49:03+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: webcam-2way-videochat\n"
@@ -37,6 +37,78 @@ msgstr ""
 #. Author URI of the plugin
 #: webcam-2way-videochat.php:10
 msgid "https://videowhisper.com/"
+msgstr ""
+
+#: inc/class-booth-bookings.php:29
+msgid "2Way scheduled video call"
+msgstr ""
+
+#: inc/class-booth-bookings.php:118
+msgid "My Bookings"
+msgstr ""
+
+#: inc/class-booth-bookings.php:135
+msgid "Schedule a call"
+msgstr ""
+
+#: inc/class-booth-bookings.php:158
+msgid "Scheduled calls"
+msgstr ""
+
+#: inc/class-booth-bookings.php:161
+msgid "Scheduling settings saved."
+msgstr ""
+
+#: inc/class-booth-bookings.php:163
+msgid "Scheduling settings could not be saved. Check that Booking pages are published and the service is active."
+msgstr ""
+
+#: inc/class-booth-bookings.php:165
+msgid "Choose an active 2Way scheduled video service. Both participants must be allowed in this booth. Keep booked booths open until their appointments end."
+msgstr ""
+
+#: inc/class-booth-bookings.php:166
+msgid "Services and availability"
+msgstr ""
+
+#: inc/class-booth-bookings.php:172
+msgid "Booking service"
+msgstr ""
+
+#: inc/class-booth-bookings.php:174
+msgid "Pause new bookings for this booth"
+msgstr ""
+
+#: inc/class-booth-bookings.php:179
+msgid "Booking page"
+msgstr ""
+
+#: inc/class-booth-bookings.php:181
+msgid "Published default Booking page"
+msgstr ""
+
+#: inc/class-booth-bookings.php:186
+msgid "Save booking service"
+msgstr ""
+
+#: inc/class-booth-bookings.php:204
+msgid "You cannot edit scheduling for this booth."
+msgstr ""
+
+#: inc/class-booth-bookings.php:235
+msgid "Book a video call"
+msgstr ""
+
+#: inc/class-booth-bookings.php:252
+msgid "This scheduled call is unavailable. Check My Bookings for the current appointment."
+msgstr ""
+
+#: inc/class-booth-bookings.php:257
+msgid "Scheduled video call"
+msgstr ""
+
+#: inc/class-booth-bookings.php:260
+msgid "Back to My Bookings"
 msgstr ""
 
 #. translators: %d: days until the account's next trial deadline.
@@ -260,27 +332,27 @@ msgid "You are not in the allowed users list!"
 msgstr ""
 
 #: inc/h5videochat.php:441
-#: webcam-2way-videochat.php:1003
-#: webcam-2way-videochat.php:1306
+#: webcam-2way-videochat.php:1007
+#: webcam-2way-videochat.php:1314
 msgid "Please login first or register an account if you do not have one!"
 msgstr ""
 
 #: inc/h5videochat.php:472
 #: inc/h5videochat.php:523
-#: webcam-2way-videochat.php:523
-#: webcam-2way-videochat.php:637
+#: webcam-2way-videochat.php:528
+#: webcam-2way-videochat.php:641
 msgid "Unable to create a secure application session. Please reload the page."
 msgstr ""
 
 #. translators: 1: URL of HTML5 Videochat page, 2: URL of VideoWhisper website
 #: inc/h5videochat.php:552
-#: webcam-2way-videochat.php:662
+#: webcam-2way-videochat.php:666
 #, php-format
 msgid "You need to enable JavaScript to run this app. For more details see <a href=\"%1$s\">HTML5 Videochat</a> or <a href=\"%2$s\">contact HTML5 videochat developers</a>."
 msgstr ""
 
 #: inc/h5videochat.php:582
-#: webcam-2way-videochat.php:623
+#: webcam-2way-videochat.php:628
 msgid "Warning: Possible duplicate JS files in application folder! Only latest versions should be deployed."
 msgstr ""
 
@@ -319,7 +391,7 @@ msgstr ""
 
 #: inc/h5videochat.php:781
 #: inc/webcamapp.php:698
-#: webcam-2way-videochat.php:1179
+#: webcam-2way-videochat.php:1185
 msgid "Cancel"
 msgstr ""
 
@@ -786,7 +858,7 @@ msgid "A WebRTC relay address was not configured, yet."
 msgstr ""
 
 #: inc/requirements.php:60
-#: webcam-2way-videochat.php:1112
+#: webcam-2way-videochat.php:1116
 msgid "HTML5 Videochat"
 msgstr ""
 
@@ -1193,7 +1265,7 @@ msgstr ""
 
 #. translators: %s: Room name.
 #: inc/webcamapp.php:250
-#: webcam-2way-videochat.php:435
+#: webcam-2way-videochat.php:437
 #, php-format
 msgid "Access is not permitted in this room (%s)!"
 msgstr ""
@@ -1643,200 +1715,204 @@ msgid "Direct calls let each participant choose video with chat, microphone with
 msgstr ""
 
 #. translators: %s: Room name.
-#: webcam-2way-videochat.php:429
+#: webcam-2way-videochat.php:431
 #, php-format
 msgid "Room %s is not available!"
 msgstr ""
 
 #. translators: 1: Username of the client already present, 2: Date and time of last activity.
-#: webcam-2way-videochat.php:513
+#: webcam-2way-videochat.php:518
 #, php-format
 msgid "Call is Busy. Another client is already present: %1$s Last: %2$s"
 msgstr ""
 
 #. translators: %s: Current username.
-#: webcam-2way-videochat.php:515
+#: webcam-2way-videochat.php:520
 #, php-format
 msgid "Your username: %s"
 msgstr ""
 
-#: webcam-2way-videochat.php:676
+#: webcam-2way-videochat.php:680
 msgid "Call URL"
 msgstr ""
 
 #. translators: 1: URL of VideoWhisper website, 2: URL of HTML5 Videochat page
-#: webcam-2way-videochat.php:683
+#: webcam-2way-videochat.php:687
 #, php-format
 msgid "Powered by <a href=\"%1$s\">VideoWhisper Live Video Site Builder</a> / <a href=\"%2$s\">HTML5 Videochat</a>."
 msgstr ""
 
-#: webcam-2way-videochat.php:1008
-#: webcam-2way-videochat.php:1311
+#: webcam-2way-videochat.php:1012
+#: webcam-2way-videochat.php:1319
 msgid "You are not allowed to setup rooms!"
 msgstr ""
 
-#: webcam-2way-videochat.php:1009
-#: webcam-2way-videochat.php:1312
+#: webcam-2way-videochat.php:1013
+#: webcam-2way-videochat.php:1320
 msgid "Please login first or register an username if you do not have one!"
 msgstr ""
 
-#: webcam-2way-videochat.php:1017
+#: webcam-2way-videochat.php:1023
 msgid "Room management is restricted."
 msgstr ""
 
-#: webcam-2way-videochat.php:1019
+#: webcam-2way-videochat.php:1025
 msgid "This page allows creating and managing video chat rooms for registered members that have broadcasting enabled."
 msgstr ""
 
 #. translators: %d: Deleted room ID.
-#: webcam-2way-videochat.php:1043
+#: webcam-2way-videochat.php:1044
 #, php-format
 msgid "Room #%d was deleted."
 msgstr ""
 
-#: webcam-2way-videochat.php:1063
+#: webcam-2way-videochat.php:1046
+msgid "The room could not be deleted. Keep rooms with confirmed appointments until those appointments end or are canceled."
+msgstr ""
+
+#: webcam-2way-videochat.php:1067
 msgid "Room access updated."
 msgstr ""
 
-#: webcam-2way-videochat.php:1103
+#: webcam-2way-videochat.php:1107
 msgid "My Video Calls"
 msgstr ""
 
-#: webcam-2way-videochat.php:1103
+#: webcam-2way-videochat.php:1107
 msgid "Create rooms, share links, and enter the selected call interface from one place."
 msgstr ""
 
-#: webcam-2way-videochat.php:1108
+#: webcam-2way-videochat.php:1112
 msgid "Rooms"
 msgstr ""
 
-#: webcam-2way-videochat.php:1110
-#: webcam-2way-videochat.php:1136
+#: webcam-2way-videochat.php:1114
+#: webcam-2way-videochat.php:1140
 msgid "Online"
 msgstr ""
 
-#: webcam-2way-videochat.php:1112
+#: webcam-2way-videochat.php:1116
 msgid "Interface"
 msgstr ""
 
-#: webcam-2way-videochat.php:1112
+#: webcam-2way-videochat.php:1116
 msgid "Webcam App"
 msgstr ""
 
-#: webcam-2way-videochat.php:1120
+#: webcam-2way-videochat.php:1124
 msgid "Existing Rooms"
 msgstr ""
 
-#: webcam-2way-videochat.php:1121
+#: webcam-2way-videochat.php:1125
 msgid "Room links follow the URL mode selected on the Integration tab."
 msgstr ""
 
-#: webcam-2way-videochat.php:1136
+#: webcam-2way-videochat.php:1140
 msgid "Call Booth"
 msgstr ""
 
-#: webcam-2way-videochat.php:1136
+#: webcam-2way-videochat.php:1140
 msgid "Share Link"
 msgstr ""
 
-#: webcam-2way-videochat.php:1136
+#: webcam-2way-videochat.php:1140
 msgid "Access"
 msgstr ""
 
-#: webcam-2way-videochat.php:1136
+#: webcam-2way-videochat.php:1140
 msgid "Actions"
 msgstr ""
 
-#: webcam-2way-videochat.php:1149
+#: webcam-2way-videochat.php:1153
 msgid "Copy"
 msgstr ""
 
-#: webcam-2way-videochat.php:1156
+#: webcam-2way-videochat.php:1160
 msgid "Shown in the call"
 msgstr ""
 
-#: webcam-2way-videochat.php:1158
+#: webcam-2way-videochat.php:1162
 msgid "online"
 msgstr ""
 
-#: webcam-2way-videochat.php:1165
+#: webcam-2way-videochat.php:1169
 msgid "Enter"
 msgstr ""
 
-#: webcam-2way-videochat.php:1165
+#: webcam-2way-videochat.php:1169
 msgid "Copy Link"
 msgstr ""
 
-#: webcam-2way-videochat.php:1165
+#: webcam-2way-videochat.php:1169
 msgid "Edit Access"
 msgstr ""
 
-#: webcam-2way-videochat.php:1165
+#: webcam-2way-videochat.php:1171
 msgid "Delete"
 msgstr ""
 
 #. translators: %s: Room name.
-#: webcam-2way-videochat.php:1174
+#: webcam-2way-videochat.php:1180
 #, php-format
 msgid "Edit Access for %s"
 msgstr ""
 
-#: webcam-2way-videochat.php:1175
-#: webcam-2way-videochat.php:1200
+#: webcam-2way-videochat.php:1181
+#: webcam-2way-videochat.php:1208
 msgid "Access List"
 msgstr ""
 
-#: webcam-2way-videochat.php:1176
-#: webcam-2way-videochat.php:1202
+#: webcam-2way-videochat.php:1182
+#: webcam-2way-videochat.php:1210
 msgid "Use comma separated usernames, roles, emails, or IDs to restrict access. Leave as all for an open room."
 msgstr ""
 
-#: webcam-2way-videochat.php:1179
+#: webcam-2way-videochat.php:1185
 msgid "Save Access"
 msgstr ""
 
-#: webcam-2way-videochat.php:1185
+#: webcam-2way-videochat.php:1191
 msgid "No rooms yet"
 msgstr ""
 
-#: webcam-2way-videochat.php:1185
+#: webcam-2way-videochat.php:1191
 msgid "Create your first call room below. A share link will be generated automatically."
 msgstr ""
 
-#: webcam-2way-videochat.php:1195
+#: webcam-2way-videochat.php:1203
 msgid "Create a New Call"
 msgstr ""
 
-#: webcam-2way-videochat.php:1199
+#: webcam-2way-videochat.php:1207
 msgid "Room Name"
 msgstr ""
 
-#: webcam-2way-videochat.php:1204
+#: webcam-2way-videochat.php:1212
 msgid "Create Room"
 msgstr ""
 
-#: webcam-2way-videochat.php:1209
+#: webcam-2way-videochat.php:1217
 msgid "The maximum number of rooms has been reached for this account."
 msgstr ""
 
 #. translators: %s: URL of VideoWhisper website
-#: webcam-2way-videochat.php:1216
+#: webcam-2way-videochat.php:1224
 #, php-format
 msgid "Powered by <a href=\"%s\">VideoWhisper - Turnkey Live Video Sites</a>."
 msgstr ""
 
-#: webcam-2way-videochat.php:1231
+#: webcam-2way-videochat.php:1239
 msgid "No room name. Use valid characters!"
 msgstr ""
 
 #. translators: %s: Room name.
-#: webcam-2way-videochat.php:1262
+#: webcam-2way-videochat.php:1270
 #, php-format
 msgid "Room \"%s\" was created."
 msgstr ""
 
 #. translators: %s: Room name.
-#: webcam-2way-videochat.php:1267
+#: webcam-2way-videochat.php:1275
 #, php-format
 msgid "Room name \"%s\" is already in use. Please choose another name!"
 msgstr ""

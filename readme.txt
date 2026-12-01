@@ -10,7 +10,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 7.0.0.2
+Stable tag: 7.0.0.4
 Add private 1-to-1 video call rooms and random video chat to WordPress with browser-based WebRTC and shareable room links.
 
 == Description ==
@@ -20,6 +20,10 @@ Add private one-to-one video calls and random chat to your WordPress site. Membe
 * Create and manage rooms from the frontend. Choose who can create rooms and who can join.
 * In CallChat, participants can join with video, microphone only or text. Text participation can receive the other person's media.
 * Use RandomChat to match available users, offer configured country or gender filters and let users move to a new match.
+
+With [VideoWhisper Appointment Booking](https://wordpress.org/plugins/videowhisper-appointment-booking/) 0.10.2 or later, room owners can use **Schedule a call** in the existing room dashboard. Create a **2Way scheduled video call** service in Booking, then select it and a published Booking page for one owned booth. Clients open the booking link and join from **My Bookings**. The scheduled video call uses a private, low-resolution relay on the same WordPress site. It opens for the two named participants while their booking is active and closes at the booked end. Use HTTPS and a database that supports MEMORY tables.
+
+In the Appointment Booking 0.13.0, site admins can check or disable the 2Way connection under **VideoWhisper → Appointment Booking → Integrations**. This workflow offers free private call appointments.
 
 Live calls require a compatible WebRTC or streaming server. Configure it under **VideoCalls → Settings**, then create a room and try its invitation in a second browser.
 
@@ -110,6 +114,7 @@ https://videowhisper.com/?p=Requirements
 6. WP user page to manage video chat rooms
 7. Join a private call with microphone and chat
 8. Join a private call with text only; no device permission needed
+9. Select a scheduled video call service and a published Appointment Booking page for an owned booth.
 
 == Demo ==
 * Videochat website including mobile app:
@@ -155,6 +160,12 @@ The native account connection can show trial deadlines, verification requirement
 After consent, status/verification requests send the existing private account credential in the HTTPS body to https://consult.videowhisper.com/ . A public proof endpoint returns only a fresh, site-bound HMAC; support links prefill the public site URL and plugin name. Status refresh can run at most hourly when WordPress cron runs. Notice snooze/hide preferences apply only to the current administrator and account; service enforcement remains on the server. Service terms: https://www.videowhisper.com/view.php?p=Terms+of+Use . Privacy: https://www.videowhisper.com/view.php?p=Privacy+Policy . New trial-status strings currently use English fallback; existing bundled locales need those new entries translated/reviewed for these additions.
 
 == Changelog ==
+
+= 7.0.0.4 =
+* Add a published Booking page selector to 2Way booth setup.
+
+= 7.0.0.3 =
+* Add optional free scheduled video calls in the existing room dashboard with VideoWhisper Appointment Booking.
 
 = 7.0.0.2 =
 * Apply existing private-room access rules to Webcam App setup.

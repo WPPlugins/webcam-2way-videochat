@@ -3,7 +3,7 @@
 Plugin Name: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat
 Plugin URI: https://videowhisper.com/?p=WordPress-Webcam-2Way-VideoChat
 Description: <strong>2Way VideoCalls and Random Chat - HTML5 Webcam Videochat</strong> provides instant web based 1 on 1 private video call rooms using HTML5 Videochat.  <a href='https://videowhisper.com/tickets_submit.php?topic=2Way+VideoCalls+Plugin'>Contact Support</a> | <a href='admin.php?page=videocalls&tab=setup'>Setup</a>
-Version: 7.0.0.2
+Version: 7.0.0.4
 Requires at least: 6.9
 Requires PHP: 8.2
 Author: VideoWhisper.com
@@ -21,6 +21,7 @@ defined( 'ABSPATH' ) or exit;
 
 require_once __DIR__ . '/inc/class-videowhisper-streaming-properties-v1.php';
 require_once __DIR__ . '/inc/videochat-host.php';
+require_once __DIR__ . '/inc/class-booth-bookings.php';
 require_once plugin_dir_path( __FILE__ ) .'/inc/options.php';
 require_once plugin_dir_path( __FILE__ ) .'/inc/h5videochat.php';
 require_once plugin_dir_path( __FILE__ ) .'/inc/webcamapp.php';
@@ -136,6 +137,7 @@ if (!class_exists("VWvideoChat"))
 			add_shortcode('videowhisper_videochat_manage', array( 'VWvideoChat', 'videowhisper_videochat_manage'));
 			add_shortcode('videowhisper_videochat_random', array( 'VWvideoChat', 'videowhisper_videochat_random'));
 			add_shortcode('videowhisper_videochat_filters', array( 'VWvideoChat', 'videowhisper_videochat_filters'));
+			VideoCalls\Booth_Bookings::register();
 
 			$options = self::getAdminOptions();
 			self::webcamAppSetup();
@@ -441,6 +443,8 @@ if (!class_exists("VWvideoChat"))
 					 exit();	
 					}
 
+			VideoCalls\Booth_Bookings::scheduled_route( $rm );
+
 			// Webcam App owns call admission and presence on its signaling server.
 			if ( self::usesWebcamCallApp( $options ) ) {
 				$markup = self::webcamAppRender(
@@ -452,6 +456,7 @@ if (!class_exists("VWvideoChat"))
 				echo '<head>';
 				wp_head();
 				echo '</head><body>';
+				VideoCalls\Booth_Bookings::client_link( $rm );
 				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The app renderer escapes dynamic values.
 				echo $markup;
 				wp_footer();
@@ -628,8 +633,7 @@ $CSSfiles = scandir(dirname(  __FILE__ ) . '/static/css/');
 			echo '</head>';
 	
 			echo '<body>';
-
-
+			VideoCalls\Booth_Bookings::client_link( $rm );
 
 		$ajaxurl    = self::h5v_app_ajax_url();
 		$sessionKey = self::h5v_app_session_key( $session );
@@ -1011,6 +1015,8 @@ $dataCode .= 'window.VideoWhisper = ' . wp_json_encode( $app_data, JSON_HEX_TAG 
 			}
 
 
+			VideoCalls\Booth_Bookings::dashboard();
+
 			if (!$loggedin)
 			{
 				echo '<div class="ui warning message">';
@@ -1030,17 +1036,15 @@ $dataCode .= 'window.VideoWhisper = ' . wp_json_encode( $app_data, JSON_HEX_TAG 
 					if ($delid=intval($_GET['delete'] ?? 0 ))
 					{
 						if ( isset( $_GET['_wpnonce'] ) && wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'vw2wvc_delete_room_' . $delid ) ) {
-							$wpdb->delete(
-								$table_videocalls,
-								array(
-									'owner' => $current_user->ID,
-									'id'    => $delid,
-								),
-								array( '%d', '%d' )
-							);
-							$wpdb->flush();
-							/* translators: %d: Deleted room ID. */
-							echo '<div class="ui positive message">' . sprintf( esc_html__( 'Room #%d was deleted.', 'webcam-2way-videochat' ), intval( $delid ) ) . '</div>';
+							$removed = VideoCalls\Booth_Bookings::remove( (int) $delid, $current_user->ID, static function () use ( $wpdb, $table_videocalls, $current_user, $delid ): bool {
+								return 1 === $wpdb->delete( $table_videocalls, array( 'owner' => $current_user->ID, 'id' => $delid ), array( '%d', '%d' ) );
+							} );
+							if ( $removed ) {
+								/* translators: %d: Deleted room ID. */
+								echo '<div class="ui positive message">' . sprintf( esc_html__( 'Room #%d was deleted.', 'webcam-2way-videochat' ), intval( $delid ) ) . '</div>';
+							} else {
+								echo '<div class="ui warning message">' . esc_html__( 'The room could not be deleted. Keep rooms with confirmed appointments until those appointments end or are canceled.', 'webcam-2way-videochat' ) . '</div>';
+							}
 						}
 					}
 
@@ -1162,7 +1166,9 @@ $dataCode .= 'window.VideoWhisper = ' . wp_json_encode( $app_data, JSON_HEX_TAG 
 						}
 						echo '</td>';
 						echo '<td><span class="ui basic label">' . esc_html( $access_label ) . '</span></td>';
-						echo '<td class="right aligned"><div class="ui mini buttons"><a class="ui primary button" href="' . esc_url( $room_url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Enter', 'webcam-2way-videochat' ) . '</a><button type="button" class="ui button" onclick="copyRoomLink(this, ' . esc_attr( wp_json_encode( $room_url ) ) . ')">' . esc_html__( 'Copy Link', 'webcam-2way-videochat' ) . '</button><a class="ui button" href="' . esc_url( $edit_access_url ) . '">' . esc_html__( 'Edit Access', 'webcam-2way-videochat' ) . '</a><a class="ui basic red button" href="' . esc_url( $delete_url ) . '">' . esc_html__( 'Delete', 'webcam-2way-videochat' ) . '</a></div></td>';
+						echo '<td class="right aligned"><div class="ui mini buttons"><a class="ui primary button" href="' . esc_url( $room_url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Enter', 'webcam-2way-videochat' ) . '</a><button type="button" class="ui button" onclick="copyRoomLink(this, ' . esc_attr( wp_json_encode( $room_url ) ) . ')">' . esc_html__( 'Copy Link', 'webcam-2way-videochat' ) . '</button><a class="ui button" href="' . esc_url( $edit_access_url ) . '">' . esc_html__( 'Edit Access', 'webcam-2way-videochat' ) . '</a>';
+						VideoCalls\Booth_Bookings::setup_link( $rd, $this_page );
+						echo '<a class="ui basic red button" href="' . esc_url( $delete_url ) . '">' . esc_html__( 'Delete', 'webcam-2way-videochat' ) . '</a></div></td>';
 						echo '</tr>';
 					}
 					echo '</tbody></table>';
@@ -1187,6 +1193,8 @@ $dataCode .= 'window.VideoWhisper = ' . wp_json_encode( $app_data, JSON_HEX_TAG 
 				echo '</div>';
 				echo '</div>';
 
+
+				VideoCalls\Booth_Bookings::setup();
 
 					//! create room form
 					if (!$room && (!$roomLimit || $roomsNo < $roomLimit) ) {
