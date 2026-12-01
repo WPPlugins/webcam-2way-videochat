@@ -15,6 +15,14 @@ The exact source tags publish the build scripts, lockfiles, source and dependenc
 notices. Both application sources use GPL-3.0-or-later. The WordPress host
 license and third-party notices are included with the relevant components.
 
+Product documentation and live WordPress demos
+Product site: https://2wayvideochat.com/
+WordPress setup: https://2wayvideochat.com/start-own-site/
+Live demo: https://demo.2wayvideochat.com/
+Video and audio calls: https://demo.2wayvideochat.com/video-calls/
+Random video chat: https://demo.2wayvideochat.com/random-videochat/
+Booked video calls: https://demo.2wayvideochat.com/book-a-call/
+
 Previous WordPress release and rollback archive
 https://plugins.svn.wordpress.org/webcam-2way-videochat/tags/6.1.20/
 https://downloads.wordpress.org/plugin/webcam-2way-videochat.6.1.20.zip

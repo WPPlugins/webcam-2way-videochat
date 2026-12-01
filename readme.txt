@@ -10,7 +10,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 7.0.0.4
+Stable tag: 7.0.0.5
 Add private 1-to-1 video call rooms and random video chat to WordPress with browser-based WebRTC and shareable room links.
 
 == Description ==
@@ -27,9 +27,12 @@ In the Appointment Booking 0.13.0, site admins can check or disable the 2Way con
 
 Live calls require a compatible WebRTC or streaming server. Configure it under **VideoCalls → Settings**, then create a room and try its invitation in a second browser.
 
-= Live Site / Demo =
-[2Way Videochat - Random Chat](https://2wayvideochat.com/random-videochat/  "2Way Videochat Random Chat") - random videochat
-[2Way Videochat - Calls](https://2wayvideochat.com/video-calls/  "2Way Videochat Calls") - web/mobile video calls, registration required to setup
+= Live demos =
+
+* [2Way VideoCalls demo](https://demo.2wayvideochat.com/) — choose a workflow.
+* [Video and audio calls](https://demo.2wayvideochat.com/video-calls/) — try the shared test room as a guest or sign in to create your own room.
+* [Random video chat](https://demo.2wayvideochat.com/random-videochat/) — join the guest matching queue. Use two browser profiles or devices to test a match.
+* [Booked video calls](https://demo.2wayvideochat.com/book-a-call/) — explore a sample calendar and try booking with a test partner.
 
 
 = HTML5 2 Way Videochat : Video Calls =
@@ -116,9 +119,9 @@ https://videowhisper.com/?p=Requirements
 8. Join a private call with text only; no device permission needed
 9. Select a scheduled video call service and a published Appointment Booking page for an owned booth.
 
-== Demo ==
-* Videochat website including mobile app:
-http://2wayvideochat.com/
+== Product documentation ==
+* [2Way VideoCalls product site](https://2wayvideochat.com/)
+* [WordPress setup and requirements](https://2wayvideochat.com/start-own-site/)
 
 
 == Extra ==
@@ -160,6 +163,9 @@ The native account connection can show trial deadlines, verification requirement
 After consent, status/verification requests send the existing private account credential in the HTTPS body to https://consult.videowhisper.com/ . A public proof endpoint returns only a fresh, site-bound HMAC; support links prefill the public site URL and plugin name. Status refresh can run at most hourly when WordPress cron runs. Notice snooze/hide preferences apply only to the current administrator and account; service enforcement remains on the server. Service terms: https://www.videowhisper.com/view.php?p=Terms+of+Use . Privacy: https://www.videowhisper.com/view.php?p=Privacy+Policy . New trial-status strings currently use English fallback; existing bundled locales need those new entries translated/reviewed for these additions.
 
 == Changelog ==
+
+= 7.0.0.5 =
+* Point the documentation to the standalone WordPress demo and set the plugin homepage to the product site.
 
 = 7.0.0.4 =
 * Add a published Booking page selector to 2Way booth setup.
