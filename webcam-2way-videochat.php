@@ -3,7 +3,7 @@
 Plugin Name: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat
 Plugin URI: https://2wayvideochat.com/
 Description: <strong>2Way VideoCalls and Random Chat - HTML5 Webcam Videochat</strong> provides instant web based 1 on 1 private video call rooms using HTML5 Videochat.  <a href='https://videowhisper.com/tickets_submit.php?topic=2Way+VideoCalls+Plugin'>Contact Support</a> | <a href='admin.php?page=videocalls&tab=setup'>Setup</a>
-Version: 7.0.0.5
+Version: 7.0.0.6
 Requires at least: 6.9
 Requires PHP: 8.2
 Author: VideoWhisper.com
@@ -673,8 +673,7 @@ $dataCode .= 'window.VideoWhisper = ' . wp_json_encode( $app_data, JSON_HEX_TAG 
 
 
 			//room link
-				$request_path = isset( $_SERVER['REQUEST_URI'] ) ? strtok( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ), '?' ) : '';
-				$roomURL      = home_url( $request_path );
+				$roomURL = self::roomLink( $rm->name );
 				// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only room parameter controls whether to display the current call URL.
 				$room_arg     = isset( $_GET['r'] ) ? sanitize_text_field( wp_unslash( $_GET['r'] ) ) : '';
 				if ( ! $room_arg ) echo '<div class="ui segment"><h4 class="ui header">' . esc_html__( 'Call URL', 'webcam-2way-videochat' ) . '</h4>' . esc_url( $roomURL ) .'</div>';
@@ -753,8 +752,12 @@ $dataCode .= 'window.VideoWhisper = ' . wp_json_encode( $app_data, JSON_HEX_TAG 
 			switch ($options['roomLink'])
 			{
 			case 'rewrite':
-				return site_url() . '/videochat/' . urlencode(sanitize_file_name($room));
-				break;
+				global $wp_rewrite;
+				$name = sanitize_file_name( $room );
+				if ( ! $wp_rewrite->using_permalinks() || ! preg_match( '/^[A-Za-z0-9._-]+$/D', $name ) ) {
+					return add_query_arg( 'vw2wvc_room', rawurlencode( $name ), home_url( '/' ) );
+				}
+				return home_url( '/' . $wp_rewrite->root . 'videochat/' . rawurlencode( $name ) );
 
 			case 'plugin':
 				return plugin_dir_url( __FILE__ ) . '2wvc/?r=' . urlencode($room);
