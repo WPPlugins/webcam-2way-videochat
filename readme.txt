@@ -10,7 +10,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 7.0.0.6
+Stable tag: 7.0.0.7
 Add private 1-to-1 video call rooms and random video chat to WordPress with browser-based WebRTC and shareable room links.
 
 == Description ==
@@ -163,6 +163,10 @@ The native account connection can show trial deadlines, verification requirement
 After consent, status/verification requests send the existing private account credential in the HTTPS body to https://consult.videowhisper.com/ . A public proof endpoint returns only a fresh, site-bound HMAC; support links prefill the public site URL and plugin name. Status refresh can run at most hourly when WordPress cron runs. Notice snooze/hide preferences apply only to the current administrator and account; service enforcement remains on the server. Service terms: https://www.videowhisper.com/view.php?p=Terms+of+Use . Privacy: https://www.videowhisper.com/view.php?p=Privacy+Policy . New trial-status strings currently use English fallback; existing bundled locales need those new entries translated/reviewed for these additions.
 
 == Changelog ==
+
+= 7.0.0.7 =
+* Use the current Free Webcam App build and respect lower host bitrate limits.
+* Connect an eligible streaming account using an existing VideoWhisper Updater contact.
 
 = 7.0.0.6 =
 * Generated booth invitations now open on Plain and Post name permalink settings.

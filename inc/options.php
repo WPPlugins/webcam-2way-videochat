@@ -753,6 +753,14 @@ Service takes no responsibility and assumes no liability for any Content posted,
 <?php \VWS_Videochat_Host_V1::nav( self::videochatContext(), $active_tab ); ?>
 </h2>
 
+	<?php
+	$shared_connect = 'videowhisper' === $active_tab && StreamingConnect\Connection::uses_shared_admin();
+	if ( $shared_connect ) {
+		StreamingConnect\Connection::render();
+		self::streamingSecuritySettings( 'connection' );
+		StreamingConnect\Connection::render_legacy_link( true );
+	}
+	?>
 	<?php $form_action = isset( $_SERVER['REQUEST_URI'] ) ? esc_url( wp_nonce_url( esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ), 'vwsec' ) ) : ''; ?>
 	<form method="post" action="<?php echo esc_url( $form_action ); ?>">
 <?php
@@ -762,6 +770,8 @@ Service takes no responsibility and assumes no liability for any Content posted,
 			switch ($active_tab)
 			{
 				case 'videowhisper':
+					if ( $shared_connect ) break;
+					StreamingConnect\Connection::render_legacy_link( false );
 					self::renderRemoteConnectWizard();
 					break;
 				case 'webcamapp':

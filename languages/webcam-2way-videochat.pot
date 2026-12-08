@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2.
 msgid ""
 msgstr ""
-"Project-Id-Version: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat 7.0.0.4\n"
+"Project-Id-Version: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat 7.0.0.7\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/webcam-2way-videochat\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T16:49:03+00:00\n"
+"POT-Creation-Date: 2026-12-08T13:41:55+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: webcam-2way-videochat\n"
@@ -21,7 +21,7 @@ msgstr ""
 
 #. Plugin URI of the plugin
 #: webcam-2way-videochat.php:4
-msgid "https://videowhisper.com/?p=WordPress-Webcam-2Way-VideoChat"
+msgid "https://2wayvideochat.com/"
 msgstr ""
 
 #. Description of the plugin
@@ -39,76 +39,569 @@ msgstr ""
 msgid "https://videowhisper.com/"
 msgstr ""
 
-#: inc/class-booth-bookings.php:29
+#: inc/class-booth-bookings.php:30
 msgid "2Way scheduled video call"
 msgstr ""
 
-#: inc/class-booth-bookings.php:118
+#: inc/class-booth-bookings.php:119
 msgid "My Bookings"
 msgstr ""
 
-#: inc/class-booth-bookings.php:135
+#: inc/class-booth-bookings.php:136
 msgid "Schedule a call"
 msgstr ""
 
-#: inc/class-booth-bookings.php:158
+#: inc/class-booth-bookings.php:159
 msgid "Scheduled calls"
 msgstr ""
 
-#: inc/class-booth-bookings.php:161
+#: inc/class-booth-bookings.php:162
 msgid "Scheduling settings saved."
 msgstr ""
 
-#: inc/class-booth-bookings.php:163
+#: inc/class-booth-bookings.php:164
 msgid "Scheduling settings could not be saved. Check that Booking pages are published and the service is active."
 msgstr ""
 
-#: inc/class-booth-bookings.php:165
+#: inc/class-booth-bookings.php:166
 msgid "Choose an active 2Way scheduled video service. Both participants must be allowed in this booth. Keep booked booths open until their appointments end."
 msgstr ""
 
-#: inc/class-booth-bookings.php:166
+#: inc/class-booth-bookings.php:167
 msgid "Services and availability"
 msgstr ""
 
-#: inc/class-booth-bookings.php:172
+#: inc/class-booth-bookings.php:173
 msgid "Booking service"
 msgstr ""
 
-#: inc/class-booth-bookings.php:174
+#: inc/class-booth-bookings.php:175
 msgid "Pause new bookings for this booth"
 msgstr ""
 
-#: inc/class-booth-bookings.php:179
+#: inc/class-booth-bookings.php:180
 msgid "Booking page"
 msgstr ""
 
-#: inc/class-booth-bookings.php:181
+#: inc/class-booth-bookings.php:182
 msgid "Published default Booking page"
 msgstr ""
 
-#: inc/class-booth-bookings.php:186
+#: inc/class-booth-bookings.php:187
 msgid "Save booking service"
 msgstr ""
 
-#: inc/class-booth-bookings.php:204
+#: inc/class-booth-bookings.php:205
 msgid "You cannot edit scheduling for this booth."
 msgstr ""
 
-#: inc/class-booth-bookings.php:235
+#: inc/class-booth-bookings.php:236
 msgid "Book a video call"
 msgstr ""
 
-#: inc/class-booth-bookings.php:252
+#: inc/class-booth-bookings.php:253
 msgid "This scheduled call is unavailable. Check My Bookings for the current appointment."
 msgstr ""
 
-#: inc/class-booth-bookings.php:257
+#: inc/class-booth-bookings.php:258
 msgid "Scheduled video call"
 msgstr ""
 
-#: inc/class-booth-bookings.php:260
+#: inc/class-booth-bookings.php:261
 msgid "Back to My Bookings"
+msgstr ""
+
+#: inc/class-streaming-connect.php:34
+msgid "You cannot manage this connection."
+msgstr ""
+
+#: inc/class-streaming-connect.php:36
+msgid "POST is required."
+msgstr ""
+
+#: inc/class-streaming-connect.php:76
+msgid "VideoWhisper connection"
+msgstr ""
+
+#: inc/class-streaming-connect.php:77
+#: inc/webcamapp.php:686
+msgid "Account"
+msgstr ""
+
+#: inc/class-streaming-connect.php:77
+msgid "Support"
+msgstr ""
+
+#: inc/class-streaming-connect.php:82
+msgid "Contact options"
+msgstr ""
+
+#: inc/class-streaming-connect.php:83
+msgid "Existing contact"
+msgstr ""
+
+#: inc/class-streaming-connect.php:83
+#: inc/class-streaming-connect.php:983
+msgid "New contact"
+msgstr ""
+
+#: inc/class-streaming-connect.php:90
+#: inc/crm-client-adapter.php:43
+#: inc/webcamapp.php:819
+msgid "Name"
+msgstr ""
+
+#: inc/class-streaming-connect.php:91
+#: inc/webcamapp.php:820
+#: inc/webcamapp.php:832
+msgid "Email"
+msgstr ""
+
+#: inc/class-streaming-connect.php:92
+msgid "PIN or login code"
+msgstr ""
+
+#: inc/class-streaming-connect.php:98
+msgid "Provider terms"
+msgstr ""
+
+#: inc/class-streaming-connect.php:98
+msgid "Provider privacy policy"
+msgstr ""
+
+#: inc/class-streaming-connect.php:98
+#: inc/crm-client-adapter.php:42
+msgid "Contact support"
+msgstr ""
+
+#: inc/class-streaming-connect.php:103
+msgid "Review the assigned department, its fields and the details you selected before sending the request in VideoWhisper."
+msgstr ""
+
+#: inc/class-streaming-connect.php:104
+msgid "Message"
+msgstr ""
+
+#: inc/class-streaming-connect.php:105
+msgid "Optional site details"
+msgstr ""
+
+#: inc/class-streaming-connect.php:106
+msgid "VideoWhisper plugins, versions and activation status"
+msgstr ""
+
+#: inc/class-streaming-connect.php:107
+msgid "All installed WordPress plugins and the active theme, including versions and activation status"
+msgstr ""
+
+#: inc/class-streaming-connect.php:107
+msgid "All installed plugins, versions and activation status"
+msgstr ""
+
+#: inc/class-streaming-connect.php:109
+msgid "Review support request on VideoWhisper"
+msgstr ""
+
+#: inc/class-streaming-connect.php:225
+msgid "Previous connection and custom provider settings"
+msgstr ""
+
+#: inc/class-streaming-connect.php:225
+msgid "Open VideoWhisper account setup"
+msgstr ""
+
+#: inc/class-streaming-connect.php:501
+msgid "Create a testing account"
+msgstr ""
+
+#. translators: 1: organization name, 2: organization plan name.
+#: inc/class-streaming-connect.php:504
+#, php-format
+msgid "Organization: %1$s. Organization plan: %2$s."
+msgstr ""
+
+#. translators: 1: organization name, 2: organization plan name.
+#: inc/class-streaming-connect.php:504
+msgid "Not reported"
+msgstr ""
+
+#: inc/class-streaming-connect.php:507
+msgid "Unlimited"
+msgstr ""
+
+#. translators: 1: free or trial accounts counted by the provider, 2: available new slots.
+#: inc/class-streaming-connect.php:509
+#, php-format
+msgid "Shared organization accounts in use: %1$s. Slots available to you: %2$s."
+msgstr ""
+
+#. translators: 1: free or trial accounts counted by the provider, 2: available new slots.
+#: inc/class-streaming-connect.php:509
+#, php-format
+msgid "Accounts in use under your allowance: %1$s. Slots available: %2$s."
+msgstr ""
+
+#: inc/class-streaming-connect.php:512
+msgid "The provider has not reported account availability. Refresh the account list to check again."
+msgstr ""
+
+#. translators: %s: account plan name provided by the CRM.
+#: inc/class-streaming-connect.php:515
+#, php-format
+msgid "New account plan: %s"
+msgstr ""
+
+#. translators: %s: account plan name provided by the CRM.
+#: inc/class-streaming-connect.php:515
+msgid "Confirmed by the provider when the account is created"
+msgstr ""
+
+#: inc/class-streaming-connect.php:773
+msgid "Open this connection screen in a signed-in WordPress administrator session."
+msgstr ""
+
+#: inc/class-streaming-connect.php:795
+msgid "Callback website proof rejected."
+msgstr ""
+
+#: inc/class-streaming-connect.php:811
+msgid "I agree to send this website and plugin identifier, my contact details and selected registration answers to VideoWhisper CRM for account setup and support."
+msgstr ""
+
+#: inc/class-streaming-connect.php:818
+msgid "Review callback changes"
+msgstr ""
+
+#. translators: %s: streaming account name.
+#: inc/class-streaming-connect.php:820
+#, php-format
+msgid "Streaming account: %s"
+msgstr ""
+
+#: inc/class-streaming-connect.php:821
+msgid "Replacing a callback can interrupt applications that use the previous address. Confirm this streaming account is ready to use with this installation."
+msgstr ""
+
+#. translators: %s: hostname of the provider account's current callback.
+#: inc/class-streaming-connect.php:826
+#, php-format
+msgid "Currently configured on %s"
+msgstr ""
+
+#: inc/class-streaming-connect.php:828
+msgid "Currently empty"
+msgstr ""
+
+#: inc/class-streaming-connect.php:828
+msgid "A different address is configured"
+msgstr ""
+
+#: inc/class-streaming-connect.php:830
+msgid "Proposed callback"
+msgstr ""
+
+#: inc/class-streaming-connect.php:835
+msgid "Confirm and replace callback"
+msgstr ""
+
+#: inc/class-streaming-connect.php:837
+msgid "The provider needs an update before this change can be confirmed here. Contact support to review the callback on your account."
+msgstr ""
+
+#: inc/class-streaming-connect.php:840
+msgid "Dismiss callback review"
+msgstr ""
+
+#: inc/class-streaming-connect.php:845
+msgid "Video bitrate limit (kbps)"
+msgstr ""
+
+#: inc/class-streaming-connect.php:846
+msgid "Audio bitrate limit (kbps)"
+msgstr ""
+
+#: inc/class-streaming-connect.php:847
+msgid "Maximum video width"
+msgstr ""
+
+#: inc/class-streaming-connect.php:848
+msgid "Maximum video height"
+msgstr ""
+
+#: inc/class-streaming-connect.php:849
+msgid "Maximum frame rate"
+msgstr ""
+
+#: inc/class-streaming-connect.php:850
+msgid "Maximum connections"
+msgstr ""
+
+#: inc/class-streaming-connect.php:851
+msgid "Total bitrate limit (kbps)"
+msgstr ""
+
+#: inc/class-streaming-connect.php:853
+msgid "Connected streaming account"
+msgstr ""
+
+#: inc/class-streaming-connect.php:854
+msgid "Account name"
+msgstr ""
+
+#: inc/class-streaming-connect.php:855
+msgid "Streaming plan"
+msgstr ""
+
+#: inc/class-streaming-connect.php:855
+msgid "Refresh account details to retrieve the current plan."
+msgstr ""
+
+#: inc/class-streaming-connect.php:863
+msgid "Refresh account details to check the provider callback."
+msgstr ""
+
+#: inc/class-streaming-connect.php:865
+msgid "Configured for this site"
+msgstr ""
+
+#: inc/class-streaming-connect.php:866
+msgid "Callback setup required"
+msgstr ""
+
+#. translators: %s: hostname of the currently configured callback.
+#: inc/class-streaming-connect.php:870
+#, php-format
+msgid "A different callback is configured on %s"
+msgstr ""
+
+#. translators: %s: hostname of the currently configured callback.
+#: inc/class-streaming-connect.php:870
+msgid "A different callback is configured"
+msgstr ""
+
+#: inc/class-streaming-connect.php:875
+msgid "Last refreshed"
+msgstr ""
+
+#: inc/class-streaming-connect.php:878
+msgid "Refresh account details"
+msgstr ""
+
+#: inc/class-streaming-connect.php:879
+msgid "Sync streaming settings"
+msgstr ""
+
+#: inc/class-streaming-connect.php:880
+msgid "Review or configure callback"
+msgstr ""
+
+#: inc/class-streaming-connect.php:887
+msgid "Switch or create an account"
+msgstr ""
+
+#: inc/class-streaming-connect.php:890
+msgid "Request setup or account support"
+msgstr ""
+
+#: inc/class-streaming-connect.php:899
+#: inc/webcamapp.php:803
+msgid "Connect to VideoWhisper"
+msgstr ""
+
+#: inc/class-streaming-connect.php:899
+msgid "Optional turnkey setup: request a free trial streaming account where offered, or connect an existing paid account and configure compatible settings automatically. Manual server settings remain available without connecting. Availability, quotas and trial terms are determined by the provider."
+msgstr ""
+
+#: inc/class-streaming-connect.php:902
+msgid "This provider needs the safe callback provisioning update. No callback or manual setting was changed. Use manual setup or ask the provider to enable the atomic callback API."
+msgstr ""
+
+#: inc/class-streaming-connect.php:903
+msgid "The request failed. Check the email code, selected account and provider availability. If you were configuring a callback, start a new review to verify the current value. Existing streaming settings were retained."
+msgstr ""
+
+#: inc/class-streaming-connect.php:904
+msgid "The support draft could not be prepared. Check the connection and try again."
+msgstr ""
+
+#: inc/class-streaming-connect.php:905
+msgid "The callback review expired or the account changed. Select the account again to review its current callback."
+msgstr ""
+
+#: inc/class-streaming-connect.php:906
+msgid "The provider could not use the proposed account name. You can retry with the default account name if you approve that option below."
+msgstr ""
+
+#: inc/class-streaming-connect.php:907
+msgid "The shared contact changed or expired. Refresh the Updater connection and choose the contact again."
+msgstr ""
+
+#: inc/class-streaming-connect.php:908
+msgid "This account has a login callback for another plugin or site. Choose a separate account for this plugin."
+msgstr ""
+
+#: inc/class-streaming-connect.php:909
+msgid "Another active streaming plugin already uses this account. Choose a different account."
+msgstr ""
+
+#: inc/class-streaming-connect.php:910
+msgid "Another streaming account change is in progress. Try again shortly."
+msgstr ""
+
+#: inc/class-streaming-connect.php:914
+#: inc/class-streaming-connect.php:916
+msgid "Shared VideoWhisper contact"
+msgstr ""
+
+#: inc/class-streaming-connect.php:916
+msgid "Use the existing contact to load accounts from VideoWhisper. Choose the streaming account for this plugin separately."
+msgstr ""
+
+#: inc/class-streaming-connect.php:918
+msgid "Use this contact"
+msgstr ""
+
+#: inc/class-streaming-connect.php:920
+msgid "Renew the shared contact in its source plugin, or connect a different contact here."
+msgstr ""
+
+#: inc/class-streaming-connect.php:923
+msgid "Confirm your email"
+msgstr ""
+
+#: inc/class-streaming-connect.php:925
+msgid "Check your email for the latest code. Confirmation may finish creating the account requested during registration."
+msgstr ""
+
+#: inc/class-streaming-connect.php:925
+msgid "Email confirmation or login code"
+msgstr ""
+
+#: inc/class-streaming-connect.php:925
+msgid "Confirm email and finish account setup"
+msgstr ""
+
+#: inc/class-streaming-connect.php:927
+msgid "This CRM login session expired. Disconnect it below, then request a new email code. Imported manual settings continue to work."
+msgstr ""
+
+#: inc/class-streaming-connect.php:943
+msgid "Back to connected account"
+msgstr ""
+
+#: inc/class-streaming-connect.php:944
+msgid "Your streaming accounts"
+msgstr ""
+
+#: inc/class-streaming-connect.php:944
+msgid "Streaming account"
+msgstr ""
+
+#: inc/class-streaming-connect.php:944
+msgid "Setup"
+msgstr ""
+
+#: inc/class-streaming-connect.php:949
+msgid "Related to this site"
+msgstr ""
+
+#: inc/class-streaming-connect.php:950
+msgid "Current account for this plugin"
+msgstr ""
+
+#: inc/class-streaming-connect.php:951
+msgid "Updater account"
+msgstr ""
+
+#: inc/class-streaming-connect.php:953
+msgid "Use this account"
+msgstr ""
+
+#: inc/class-streaming-connect.php:954
+msgid "Use account and configure callback"
+msgstr ""
+
+#: inc/class-streaming-connect.php:957
+msgid "Refresh account list"
+msgstr ""
+
+#: inc/class-streaming-connect.php:960
+msgid "Proposed account name"
+msgstr ""
+
+#. translators: %s: account name returned after an account creation request.
+#: inc/class-streaming-connect.php:963
+#, php-format
+msgid "Account returned by the provider: %s"
+msgstr ""
+
+#: inc/class-streaming-connect.php:966
+msgid "Allow the provider’s default name if it cannot use the proposed name."
+msgstr ""
+
+#: inc/class-streaming-connect.php:967
+msgid "Create a testing account for this website under the provider’s current free-account terms and quota. This may send an account email. Existing domain accounts are not replaced."
+msgstr ""
+
+#: inc/class-streaming-connect.php:967
+msgid "Create testing account"
+msgstr ""
+
+#: inc/class-streaming-connect.php:969
+msgid "The provider is not offering another testing account for this contact right now."
+msgstr ""
+
+#: inc/class-streaming-connect.php:977
+msgid "Existing VideoWhisper contact"
+msgstr ""
+
+#: inc/class-streaming-connect.php:978
+msgid "Email a login code"
+msgstr ""
+
+#: inc/class-streaming-connect.php:979
+msgid "Already have a code?"
+msgstr ""
+
+#: inc/class-streaming-connect.php:981
+msgid "Connect with this code"
+msgstr ""
+
+#: inc/class-streaming-connect.php:985
+msgid "Load registration form"
+msgstr ""
+
+#: inc/class-streaming-connect.php:991
+msgid "Website"
+msgstr ""
+
+#: inc/class-streaming-connect.php:997
+msgid "Select at least one option."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1005
+msgid "Select an option"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1014
+msgid "I accept the displayed registration terms and request a free testing account for this website where offered."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1014
+#: inc/crm-client-adapter.php:46
+msgid "Register with VideoWhisper"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1015
+msgid "Registration terms"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1023
+msgid "Disconnect CRM session"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1023
+msgid "Disconnecting removes this administrator’s local CRM session only. Imported manual settings, meetings and provider accounts are retained; remote session retention and revocation follow provider policy."
 msgstr ""
 
 #. translators: %d: days until the account's next trial deadline.
@@ -193,25 +686,12 @@ msgstr ""
 msgid "Renew / account details"
 msgstr ""
 
-#: inc/crm-client-adapter.php:42
-msgid "Contact support"
-msgstr ""
-
-#: inc/crm-client-adapter.php:43
-#: inc/webcamapp.php:819
-msgid "Name"
-msgstr ""
-
 #: inc/crm-client-adapter.php:44
 msgid "Contact email"
 msgstr ""
 
 #: inc/crm-client-adapter.php:45
 msgid "Confirmation or login code"
-msgstr ""
-
-#: inc/crm-client-adapter.php:46
-msgid "Register with VideoWhisper"
 msgstr ""
 
 #: inc/crm-client-adapter.php:47
@@ -332,27 +812,27 @@ msgid "You are not in the allowed users list!"
 msgstr ""
 
 #: inc/h5videochat.php:441
-#: webcam-2way-videochat.php:1007
-#: webcam-2way-videochat.php:1314
+#: webcam-2way-videochat.php:1012
+#: webcam-2way-videochat.php:1319
 msgid "Please login first or register an account if you do not have one!"
 msgstr ""
 
 #: inc/h5videochat.php:472
 #: inc/h5videochat.php:523
-#: webcam-2way-videochat.php:528
-#: webcam-2way-videochat.php:641
+#: webcam-2way-videochat.php:530
+#: webcam-2way-videochat.php:643
 msgid "Unable to create a secure application session. Please reload the page."
 msgstr ""
 
 #. translators: 1: URL of HTML5 Videochat page, 2: URL of VideoWhisper website
 #: inc/h5videochat.php:552
-#: webcam-2way-videochat.php:666
+#: webcam-2way-videochat.php:668
 #, php-format
 msgid "You need to enable JavaScript to run this app. For more details see <a href=\"%1$s\">HTML5 Videochat</a> or <a href=\"%2$s\">contact HTML5 videochat developers</a>."
 msgstr ""
 
 #: inc/h5videochat.php:582
-#: webcam-2way-videochat.php:628
+#: webcam-2way-videochat.php:630
 msgid "Warning: Possible duplicate JS files in application folder! Only latest versions should be deployed."
 msgstr ""
 
@@ -391,7 +871,7 @@ msgstr ""
 
 #: inc/h5videochat.php:781
 #: inc/webcamapp.php:698
-#: webcam-2way-videochat.php:1185
+#: webcam-2way-videochat.php:1190
 msgid "Cancel"
 msgstr ""
 
@@ -714,92 +1194,92 @@ msgid "Invalid nonce!"
 msgstr ""
 
 #. translators: %1$s: link to VideoWhisper support.
-#: inc/options.php:805
+#: inc/options.php:815
 #, php-format
 msgid "Wowza compatibility with this release has not been verified. The server module and configuration may need updates. For assistance, contact %1$s."
 msgstr ""
 
-#: inc/options.php:1119
+#: inc/options.php:1129
 #: inc/requirements.php:31
 msgid "Setup Pages"
 msgstr ""
 
-#: inc/options.php:1128
+#: inc/options.php:1138
 msgid "Update Pages"
 msgstr ""
 
-#: inc/options.php:1275
+#: inc/options.php:1285
 #: inc/requirements.php:165
 msgid "Setup Overview"
 msgstr ""
 
-#: inc/options.php:1285
+#: inc/options.php:1295
 msgid "Setup Checkpoints"
 msgstr ""
 
-#: inc/options.php:1501
+#: inc/options.php:1511
 msgid "Room Setup & Access"
 msgstr ""
 
-#: inc/options.php:1502
+#: inc/options.php:1512
 msgid "Who can create rooms"
 msgstr ""
 
-#: inc/options.php:1504
-#: inc/options.php:1530
+#: inc/options.php:1514
+#: inc/options.php:1540
 msgid "All Members"
 msgstr ""
 
-#: inc/options.php:1505
-#: inc/options.php:1531
+#: inc/options.php:1515
+#: inc/options.php:1541
 msgid "Members in List"
 msgstr ""
 
-#: inc/options.php:1507
+#: inc/options.php:1517
 msgid "Members in List: allowed to broadcast video (comma separated user names, roles, emails, IDs)"
 msgstr ""
 
-#: inc/options.php:1513
+#: inc/options.php:1523
 msgid "Disabled"
 msgstr ""
 
-#: inc/options.php:1514
+#: inc/options.php:1524
 msgid "On Registration"
 msgstr ""
 
-#: inc/options.php:1515
+#: inc/options.php:1525
 msgid "On Login"
 msgstr ""
 
-#: inc/options.php:1516
+#: inc/options.php:1526
 msgid "On Management Page"
 msgstr ""
 
-#: inc/options.php:1517
+#: inc/options.php:1527
 msgid "Always"
 msgstr ""
 
-#: inc/options.php:1526
+#: inc/options.php:1536
 msgid "Participants"
 msgstr ""
 
-#: inc/options.php:1527
+#: inc/options.php:1537
 msgid "Who can enter videochat"
 msgstr ""
 
-#: inc/options.php:1529
+#: inc/options.php:1539
 msgid "Anybody"
 msgstr ""
 
-#: inc/options.php:1533
+#: inc/options.php:1543
 msgid "Members in List: Allowed to participate (comma separated user names, roles, emails, IDs)"
 msgstr ""
 
-#: inc/options.php:1641
+#: inc/options.php:1651
 msgid "End User License Agreement"
 msgstr ""
 
-#: inc/options.php:1646
+#: inc/options.php:1656
 msgid "Cross Domain Policy"
 msgstr ""
 
@@ -858,7 +1338,7 @@ msgid "A WebRTC relay address was not configured, yet."
 msgstr ""
 
 #: inc/requirements.php:60
-#: webcam-2way-videochat.php:1116
+#: webcam-2way-videochat.php:1121
 msgid "HTML5 Videochat"
 msgstr ""
 
@@ -1265,7 +1745,7 @@ msgstr ""
 
 #. translators: %s: Room name.
 #: inc/webcamapp.php:250
-#: webcam-2way-videochat.php:437
+#: webcam-2way-videochat.php:439
 #, php-format
 msgid "Access is not permitted in this room (%s)!"
 msgstr ""
@@ -1404,10 +1884,6 @@ msgstr ""
 
 #: inc/webcamapp.php:685
 msgid "Confirmation failed"
-msgstr ""
-
-#: inc/webcamapp.php:686
-msgid "Account"
 msgstr ""
 
 #: inc/webcamapp.php:687
@@ -1613,10 +2089,6 @@ msgstr ""
 msgid "Reconnect or Change Account"
 msgstr ""
 
-#: inc/webcamapp.php:803
-msgid "Connect to VideoWhisper"
-msgstr ""
-
 #: inc/webcamapp.php:806
 msgid "Show the registration and login form provided by the Remote Connect service."
 msgstr ""
@@ -1631,11 +2103,6 @@ msgstr ""
 
 #: inc/webcamapp.php:817
 msgid "Step 1: Register"
-msgstr ""
-
-#: inc/webcamapp.php:820
-#: inc/webcamapp.php:832
-msgid "Email"
 msgstr ""
 
 #: inc/webcamapp.php:820
@@ -1715,204 +2182,204 @@ msgid "Direct calls let each participant choose video with chat, microphone with
 msgstr ""
 
 #. translators: %s: Room name.
-#: webcam-2way-videochat.php:431
+#: webcam-2way-videochat.php:433
 #, php-format
 msgid "Room %s is not available!"
 msgstr ""
 
 #. translators: 1: Username of the client already present, 2: Date and time of last activity.
-#: webcam-2way-videochat.php:518
+#: webcam-2way-videochat.php:520
 #, php-format
 msgid "Call is Busy. Another client is already present: %1$s Last: %2$s"
 msgstr ""
 
 #. translators: %s: Current username.
-#: webcam-2way-videochat.php:520
+#: webcam-2way-videochat.php:522
 #, php-format
 msgid "Your username: %s"
 msgstr ""
 
-#: webcam-2way-videochat.php:680
+#: webcam-2way-videochat.php:681
 msgid "Call URL"
 msgstr ""
 
 #. translators: 1: URL of VideoWhisper website, 2: URL of HTML5 Videochat page
-#: webcam-2way-videochat.php:687
+#: webcam-2way-videochat.php:688
 #, php-format
 msgid "Powered by <a href=\"%1$s\">VideoWhisper Live Video Site Builder</a> / <a href=\"%2$s\">HTML5 Videochat</a>."
 msgstr ""
 
-#: webcam-2way-videochat.php:1012
-#: webcam-2way-videochat.php:1319
+#: webcam-2way-videochat.php:1017
+#: webcam-2way-videochat.php:1324
 msgid "You are not allowed to setup rooms!"
 msgstr ""
 
-#: webcam-2way-videochat.php:1013
-#: webcam-2way-videochat.php:1320
+#: webcam-2way-videochat.php:1018
+#: webcam-2way-videochat.php:1325
 msgid "Please login first or register an username if you do not have one!"
 msgstr ""
 
-#: webcam-2way-videochat.php:1023
+#: webcam-2way-videochat.php:1028
 msgid "Room management is restricted."
 msgstr ""
 
-#: webcam-2way-videochat.php:1025
+#: webcam-2way-videochat.php:1030
 msgid "This page allows creating and managing video chat rooms for registered members that have broadcasting enabled."
 msgstr ""
 
 #. translators: %d: Deleted room ID.
-#: webcam-2way-videochat.php:1044
+#: webcam-2way-videochat.php:1049
 #, php-format
 msgid "Room #%d was deleted."
 msgstr ""
 
-#: webcam-2way-videochat.php:1046
+#: webcam-2way-videochat.php:1051
 msgid "The room could not be deleted. Keep rooms with confirmed appointments until those appointments end or are canceled."
 msgstr ""
 
-#: webcam-2way-videochat.php:1067
+#: webcam-2way-videochat.php:1072
 msgid "Room access updated."
 msgstr ""
 
-#: webcam-2way-videochat.php:1107
+#: webcam-2way-videochat.php:1112
 msgid "My Video Calls"
 msgstr ""
 
-#: webcam-2way-videochat.php:1107
+#: webcam-2way-videochat.php:1112
 msgid "Create rooms, share links, and enter the selected call interface from one place."
 msgstr ""
 
-#: webcam-2way-videochat.php:1112
+#: webcam-2way-videochat.php:1117
 msgid "Rooms"
 msgstr ""
 
-#: webcam-2way-videochat.php:1114
-#: webcam-2way-videochat.php:1140
+#: webcam-2way-videochat.php:1119
+#: webcam-2way-videochat.php:1145
 msgid "Online"
 msgstr ""
 
-#: webcam-2way-videochat.php:1116
+#: webcam-2way-videochat.php:1121
 msgid "Interface"
 msgstr ""
 
-#: webcam-2way-videochat.php:1116
+#: webcam-2way-videochat.php:1121
 msgid "Webcam App"
 msgstr ""
 
-#: webcam-2way-videochat.php:1124
+#: webcam-2way-videochat.php:1129
 msgid "Existing Rooms"
 msgstr ""
 
-#: webcam-2way-videochat.php:1125
+#: webcam-2way-videochat.php:1130
 msgid "Room links follow the URL mode selected on the Integration tab."
 msgstr ""
 
-#: webcam-2way-videochat.php:1140
+#: webcam-2way-videochat.php:1145
 msgid "Call Booth"
 msgstr ""
 
-#: webcam-2way-videochat.php:1140
+#: webcam-2way-videochat.php:1145
 msgid "Share Link"
 msgstr ""
 
-#: webcam-2way-videochat.php:1140
+#: webcam-2way-videochat.php:1145
 msgid "Access"
 msgstr ""
 
-#: webcam-2way-videochat.php:1140
+#: webcam-2way-videochat.php:1145
 msgid "Actions"
 msgstr ""
 
-#: webcam-2way-videochat.php:1153
+#: webcam-2way-videochat.php:1158
 msgid "Copy"
 msgstr ""
 
-#: webcam-2way-videochat.php:1160
+#: webcam-2way-videochat.php:1165
 msgid "Shown in the call"
 msgstr ""
 
-#: webcam-2way-videochat.php:1162
+#: webcam-2way-videochat.php:1167
 msgid "online"
 msgstr ""
 
-#: webcam-2way-videochat.php:1169
+#: webcam-2way-videochat.php:1174
 msgid "Enter"
 msgstr ""
 
-#: webcam-2way-videochat.php:1169
+#: webcam-2way-videochat.php:1174
 msgid "Copy Link"
 msgstr ""
 
-#: webcam-2way-videochat.php:1169
+#: webcam-2way-videochat.php:1174
 msgid "Edit Access"
 msgstr ""
 
-#: webcam-2way-videochat.php:1171
+#: webcam-2way-videochat.php:1176
 msgid "Delete"
 msgstr ""
 
 #. translators: %s: Room name.
-#: webcam-2way-videochat.php:1180
+#: webcam-2way-videochat.php:1185
 #, php-format
 msgid "Edit Access for %s"
 msgstr ""
 
-#: webcam-2way-videochat.php:1181
-#: webcam-2way-videochat.php:1208
+#: webcam-2way-videochat.php:1186
+#: webcam-2way-videochat.php:1213
 msgid "Access List"
 msgstr ""
 
-#: webcam-2way-videochat.php:1182
-#: webcam-2way-videochat.php:1210
+#: webcam-2way-videochat.php:1187
+#: webcam-2way-videochat.php:1215
 msgid "Use comma separated usernames, roles, emails, or IDs to restrict access. Leave as all for an open room."
 msgstr ""
 
-#: webcam-2way-videochat.php:1185
+#: webcam-2way-videochat.php:1190
 msgid "Save Access"
 msgstr ""
 
-#: webcam-2way-videochat.php:1191
+#: webcam-2way-videochat.php:1196
 msgid "No rooms yet"
 msgstr ""
 
-#: webcam-2way-videochat.php:1191
+#: webcam-2way-videochat.php:1196
 msgid "Create your first call room below. A share link will be generated automatically."
 msgstr ""
 
-#: webcam-2way-videochat.php:1203
+#: webcam-2way-videochat.php:1208
 msgid "Create a New Call"
 msgstr ""
 
-#: webcam-2way-videochat.php:1207
+#: webcam-2way-videochat.php:1212
 msgid "Room Name"
 msgstr ""
 
-#: webcam-2way-videochat.php:1212
+#: webcam-2way-videochat.php:1217
 msgid "Create Room"
 msgstr ""
 
-#: webcam-2way-videochat.php:1217
+#: webcam-2way-videochat.php:1222
 msgid "The maximum number of rooms has been reached for this account."
 msgstr ""
 
 #. translators: %s: URL of VideoWhisper website
-#: webcam-2way-videochat.php:1224
+#: webcam-2way-videochat.php:1229
 #, php-format
 msgid "Powered by <a href=\"%s\">VideoWhisper - Turnkey Live Video Sites</a>."
 msgstr ""
 
-#: webcam-2way-videochat.php:1239
+#: webcam-2way-videochat.php:1244
 msgid "No room name. Use valid characters!"
 msgstr ""
 
 #. translators: %s: Room name.
-#: webcam-2way-videochat.php:1270
+#: webcam-2way-videochat.php:1275
 #, php-format
 msgid "Room \"%s\" was created."
 msgstr ""
 
 #. translators: %s: Room name.
-#: webcam-2way-videochat.php:1275
+#: webcam-2way-videochat.php:1280
 #, php-format
 msgid "Room name \"%s\" is already in use. Please choose another name!"
 msgstr ""

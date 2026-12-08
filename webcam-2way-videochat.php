@@ -3,7 +3,7 @@
 Plugin Name: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat
 Plugin URI: https://2wayvideochat.com/
 Description: <strong>2Way VideoCalls and Random Chat - HTML5 Webcam Videochat</strong> provides instant web based 1 on 1 private video call rooms using HTML5 Videochat.  <a href='https://videowhisper.com/tickets_submit.php?topic=2Way+VideoCalls+Plugin'>Contact Support</a> | <a href='admin.php?page=videocalls&tab=setup'>Setup</a>
-Version: 7.0.0.6
+Version: 7.0.0.7
 Requires at least: 6.9
 Requires PHP: 8.2
 Author: VideoWhisper.com
@@ -28,6 +28,8 @@ require_once plugin_dir_path( __FILE__ ) .'/inc/webcamapp.php';
 require_once plugin_dir_path( __FILE__ ) . '/inc/streaming-security.php';
 require_once __DIR__ . '/inc/class-vws-crm-client-v1.php';
 require_once __DIR__ . '/inc/crm-client-adapter.php';
+require_once __DIR__ . '/inc/class-streaming-connect.php';
+\VideoWhisper\VideoCalls\StreamingConnect\Connection::boot_legacy( 'admin.php?page=videocalls&tab=videowhisper', 'VWvideoChatOptions', 'VWvideoChat' );
 require_once plugin_dir_path( __FILE__ ) .'/inc/requirements.php';
 
 use VideoWhisper\VideoCalls;
