@@ -10,7 +10,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 7.0.0.8
+Stable tag: 7.0.0.9
 Add private 1-to-1 video call rooms and random video chat to WordPress with browser-based WebRTC and shareable room links.
 
 == Description ==
@@ -90,16 +90,7 @@ Use the optional account setup screen to connect a compatible streaming provider
 
 == External Services ==
 
-This plugin can optionally connect to VideoWhisper Remote Connect when an administrator clicks Connect in the VideoWhisper account settings. The default service URL is `https://consult.videowhisper.com`.
-
-Remote Connect is a free registration-based onboarding service for testing and low-friction setup. It can register or log in a VideoWhisper contact, create/select a free WebRTC streaming account, import socket/account/token configuration, and push this site's Webcam App login URL so the plugin can be tested without manual server configuration.
-
-Data sent to the service can include the plugin identifier, WordPress site URL/domain, administrator-entered contact name/email, registration form answers, confirmation PINs, selected account token, and generated login URL needed for automated configuration.
-
-Using Remote Connect is optional. Administrators can instead enter compatible WebRTC server settings manually or configure a separate compatible CRM/streaming service URL.
-
-Terms of Use: https://consult.videowhisper.com/terms-of-use/
-Privacy Policy: https://consult.videowhisper.com/privacy-policy/
+See the FAQ for the optional VideoWhisper Remote Connect service, including what it sends, its terms and its privacy policy.
 
 == Installation ==
 
@@ -163,7 +154,23 @@ The native account connection can show trial deadlines, verification requirement
 
 After consent, status/verification requests send the existing private account credential in the HTTPS body to https://consult.videowhisper.com/ . A public proof endpoint returns only a fresh, site-bound HMAC; support links prefill the public site URL and plugin name. Status refresh can run at most hourly when WordPress cron runs. Notice snooze/hide preferences apply only to the current administrator and account; service enforcement remains on the server. Service terms: https://www.videowhisper.com/view.php?p=Terms+of+Use . Privacy: https://www.videowhisper.com/view.php?p=Privacy+Policy . New trial-status strings currently use English fallback; existing bundled locales need those new entries translated/reviewed for these additions.
 
+= How do I use VideoWhisper Remote Connect? =
+
+This plugin can optionally connect to VideoWhisper Remote Connect when an administrator clicks Connect in the VideoWhisper account settings. The default service URL is `https://consult.videowhisper.com`.
+
+Remote Connect is a free registration-based onboarding service for testing and low-friction setup. It can register or log in a VideoWhisper contact, create/select a free WebRTC streaming account, import socket/account/token configuration, and push this site's Webcam App login URL so the plugin can be tested without manual server configuration.
+
+Data sent to the service can include the plugin identifier, WordPress site URL/domain, administrator-entered contact name/email, registration form answers, confirmation PINs, selected account token, and generated login URL needed for automated configuration.
+
+Using Remote Connect is optional. Administrators can instead enter compatible WebRTC server settings manually or configure a separate compatible CRM/streaming service URL.
+
+Terms of Use: https://consult.videowhisper.com/terms-of-use/
+Privacy Policy: https://consult.videowhisper.com/privacy-policy/
+
 == Changelog ==
+
+= 7.0.0.9 =
+* Move optional VideoWhisper account connection details to the FAQ.
 
 = 7.0.0.8 =
 * Use the WordPress build of Webcam Streaming WebRTC 2.0.3 with core React. The existing room and call options continue to work.
