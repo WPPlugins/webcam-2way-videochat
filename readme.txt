@@ -10,7 +10,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 7.0.0.7
+Stable tag: 7.0.0.8
 Add private 1-to-1 video call rooms and random video chat to WordPress with browser-based WebRTC and shareable room links.
 
 == Description ==
@@ -43,6 +43,7 @@ Live calls require a compatible WebRTC or streaming server. Configure it under *
 
 = Webcam App Alternative =
 * React-based Webcam App interface powered by the VideoWhisper WebRTC signaling server
+* [Webcam App source and WordPress build instructions](https://github.com/videowhisper/Webcam-Streaming-WebRTC/tree/v2.0.3)
 * `CallChat` view for private 2-way rooms with picture-in-picture local preview
 * `RandomChat` view with queue-based matching, Next button, and configurable filter form
 * Reuses Gender/Country random matching settings from the plugin backend when matchmaking is enabled
@@ -163,6 +164,9 @@ The native account connection can show trial deadlines, verification requirement
 After consent, status/verification requests send the existing private account credential in the HTTPS body to https://consult.videowhisper.com/ . A public proof endpoint returns only a fresh, site-bound HMAC; support links prefill the public site URL and plugin name. Status refresh can run at most hourly when WordPress cron runs. Notice snooze/hide preferences apply only to the current administrator and account; service enforcement remains on the server. Service terms: https://www.videowhisper.com/view.php?p=Terms+of+Use . Privacy: https://www.videowhisper.com/view.php?p=Privacy+Policy . New trial-status strings currently use English fallback; existing bundled locales need those new entries translated/reviewed for these additions.
 
 == Changelog ==
+
+= 7.0.0.8 =
+* Use the WordPress build of Webcam Streaming WebRTC 2.0.3 with core React. The existing room and call options continue to work.
 
 = 7.0.0.7 =
 * Use the current Free Webcam App build and respect lower host bitrate limits.

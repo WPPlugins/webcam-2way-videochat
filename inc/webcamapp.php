@@ -41,30 +41,21 @@ trait WebcamApp {
 		add_action( 'wp_ajax_nopriv_vw_2w_webcamapp_login', array( 'VWvideoChat', 'webcamAppLoginAjax' ) );
 		add_action( 'wp_ajax_vw_2w_vws_remote_save', array( 'VWvideoChat', 'vw_2w_vws_remote_save' ) );
 		add_shortcode( 'videowhisper_webcam_app', array( 'VWvideoChat', 'webcamAppShortcode' ) );
-		add_filter( 'script_loader_tag', array( 'VWvideoChat', 'webcamAppModuleScript' ), 10, 3 );
+		add_filter( 'script_loader_tag', array( 'VWvideoChat', 'webcamAppModuleScript' ), 10, 2 );
 	}
 
-	static function webcamAppModuleScript( $tag, $handle, $src ) {
-		if ( 'vw-2w-webcamapp' === $handle && strpos( $tag, 'src=' ) !== false ) {
-			$tag = str_replace( '<script ', '<script type="module" ', $tag );
+	static function webcamAppModuleScript( $tag, $handle ) {
+		if ( 'vw-2w-webcamapp' !== $handle ) {
+			return $tag;
 		}
-
-		return $tag;
-	}
-
-	static function webcamAppFindAsset( $globPattern, $defaultFile ) {
-		$matches = glob( $globPattern );
-		if ( $matches ) {
-			usort(
-				$matches,
-				function ( $a, $b ) {
-					return filemtime( $b ) <=> filemtime( $a );
-				}
-			);
-			return basename( $matches[0] );
+		$script = new \WP_HTML_Tag_Processor( $tag );
+		while ( $script->next_tag( 'SCRIPT' ) ) {
+			if ( $script->get_attribute( 'src' ) ) {
+				$script->set_attribute( 'type', 'module' );
+				break;
+			}
 		}
-
-		return $defaultFile;
+		return $script->get_updated_html();
 	}
 
 	static function webcamAppDefaults() {
@@ -1591,16 +1582,9 @@ trait WebcamApp {
 			admin_url( 'admin-ajax.php' )
 		);
 
-		$plugin_url = dirname( plugin_dir_url( __FILE__ ) );
-		$plugin_path = dirname( plugin_dir_path( __FILE__ ) );
-
-		$css_file = self::webcamAppFindAsset( $plugin_path . '/static/webcamapp/index-*.css', 'webcamapp.css' );
-		$js_file = self::webcamAppFindAsset( $plugin_path . '/static/webcamapp/index-*.js', 'webcamapp.js' );
-
-		$css_version = file_exists( $plugin_path . '/static/webcamapp/' . $css_file ) ? (string) filemtime( $plugin_path . '/static/webcamapp/' . $css_file ) : '1.0.0';
-		$js_version  = file_exists( $plugin_path . '/static/webcamapp/' . $js_file ) ? (string) filemtime( $plugin_path . '/static/webcamapp/' . $js_file ) : '1.0.0';
-
-		self::videochatEnqueueWebrtc( $plugin_url . '/static/webcamapp/' . $css_file, $plugin_url . '/static/webcamapp/' . $js_file, 'vw-2w-webcamapp', $css_version, $js_version );
+		if ( ! self::videochatEnqueueWebrtc( 'vw-2w-webcamapp' ) ) {
+			return '<div class="ui error message">' . esc_html__( 'The Webcam App assets could not be loaded. Reinstall the plugin and try again.', 'webcam-2way-videochat' ) . '</div>';
+		}
 		wp_add_inline_script(
 			'vw-2w-webcamapp',
 			'window.videowhisperConfig = { configUrl: ' . wp_json_encode( $config_url ) . ' }; window.videowhisperConfig.extensions = ' . wp_json_encode( \VWS_Videochat_Host_V1::config( self::videochatContext( 'webrtc', 'root' ) ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . '; document.cookie = "webcamapp=DoNotCache";',

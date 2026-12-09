@@ -1,0 +1,40 @@
+{
+  "images/favicon.ico": {
+    "file": "assets/favicon-DEOFRLXE.ico",
+    "src": "images/favicon.ico"
+  },
+  "index.html": {
+    "file": "assets/index-Drkbrx4W.js",
+    "name": "index",
+    "src": "index.html",
+    "isEntry": true,
+    "dynamicImports": [
+      "src/config/configLoaderStore.js",
+      "src/services/videowhisperServer.js"
+    ],
+    "css": [
+      "assets/index-CcL6i1d8.css"
+    ],
+    "assets": [
+      "assets/favicon-DEOFRLXE.ico"
+    ]
+  },
+  "src/config/configLoaderStore.js": {
+    "file": "assets/configLoaderStore-DfOoPqqM.js",
+    "name": "configLoaderStore",
+    "src": "src/config/configLoaderStore.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html"
+    ]
+  },
+  "src/services/videowhisperServer.js": {
+    "file": "assets/videowhisperServer-D0UKgdyq.js",
+    "name": "videowhisperServer",
+    "src": "src/services/videowhisperServer.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "index.html"
+    ]
+  }
+}

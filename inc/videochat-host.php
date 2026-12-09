@@ -39,12 +39,47 @@ trait VideochatHost {
 		\VWS_Videochat_Host_V1::enqueue( $context, $builtin, $handle );
 		return true;
 	}
-	static function videochatEnqueueWebrtc( $css, $js, $handle, $css_version = '1.0.0', $js_version = '1.0.0' ) {
-		return \VWS_Videochat_Host_V1::enqueue( self::videochatContext( 'webrtc', 'root' ), array(
-			'format' => 'module',
-			'styles' => array( array( 'url' => $css, 'version' => $css_version ) ),
-			'scripts' => array( array( 'url' => $js, 'version' => $js_version ) ),
-		), $handle );
+	static function videochatEnqueueWebrtc( $handle ) {
+		$context = self::videochatContext( 'webrtc', 'root' );
+		$builtin = array( 'format' => 'module', 'scripts' => array(), 'styles' => array() );
+		$root    = dirname( __DIR__ ) . '/static/webcamapp/';
+		$url     = dirname( plugin_dir_url( __FILE__ ) ) . '/static/webcamapp/';
+
+		if ( is_readable( $root . 'app-assets.json' ) ) {
+			$manifest = wp_json_file_decode( $root . 'app-assets.json', array( 'associative' => true ) );
+			$entry    = $manifest['index.html'] ?? array();
+			$scripts  = array( $entry['file'] ?? '' );
+			$styles   = $entry['css'] ?? array();
+			foreach ( array( 'scripts' => $scripts, 'styles' => $styles ) as $kind => $files ) {
+				$extension = 'scripts' === $kind ? 'js' : 'css';
+				foreach ( (array) $files as $file ) {
+					if ( ! is_string( $file ) || ! preg_match( '~\Aassets/[A-Za-z0-9_-]+\.' . $extension . '\z~', $file ) || ! is_file( $root . $file ) ) {
+						$builtin['scripts'] = array();
+						$builtin['styles']  = array();
+						break 2;
+					}
+					$builtin[ $kind ][] = array( 'url' => $url . $file, 'version' => null );
+				}
+			}
+		}
+
+		$assets = \VWS_Videochat_Host_V1::assets( $context, $builtin );
+		if ( 'builtin' !== $assets['provider'] ) {
+			\VWS_Videochat_Host_V1::enqueue( $context, $builtin, $handle );
+			return true;
+		}
+		if ( empty( $assets['scripts'] ) ) {
+			return false;
+		}
+
+		// The built-in app uses core React. A selected local provider owns its own dependencies.
+		foreach ( $assets['styles'] as $index => $style ) {
+			$name = $index === count( $assets['styles'] ) - 1 ? $handle : $handle . '-styles-' . $index;
+			wp_enqueue_style( $name, $style['url'], array(), $style['version'] );
+		}
+		wp_enqueue_script( $handle, $assets['scripts'][0]['url'], array( 'wp-element', 'react-jsx-runtime' ), $assets['scripts'][0]['version'], true );
+		do_action( 'videowhisper_videochat_app_enqueued_v1', $context, $assets['provider'], $handle );
+		return true;
 	}
 }
 add_action( 'plugins_loaded', array( '\VWvideoChat', 'videochatRegister' ), 20 );
