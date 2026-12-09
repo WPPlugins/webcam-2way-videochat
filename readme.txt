@@ -10,7 +10,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 7.0.0.9
+Stable tag: 7.0.0.10
 Add private 1-to-1 video call rooms and random video chat to WordPress with browser-based WebRTC and shareable room links.
 
 == Description ==
@@ -20,6 +20,8 @@ Add private one-to-one video calls and random chat to your WordPress site. Membe
 * Create and manage rooms from the frontend. Choose who can create rooms and who can join.
 * In CallChat, participants can join with video, microphone only or text. Text participation can receive the other person's media.
 * Use RandomChat to match available users, offer configured country or gender filters and let users move to a new match.
+
+[Try the guest call demo](https://demo.2wayvideochat.com/video-calls/). Open the shared test room in two browser profiles or on two devices to explore joining a call. Create your own room when you need an individual invitation.
 
 With [VideoWhisper Appointment Booking](https://wordpress.org/plugins/videowhisper-appointment-booking/) 0.10.2 or later, room owners can use **Schedule a call** in the existing room dashboard. Create a **2Way scheduled video call** service in Booking, then select it and a published Booking page for one owned booth. Clients open the booking link and join from **My Bookings**. The scheduled video call uses a private, low-resolution relay on the same WordPress site. It opens for the two named participants while their booking is active and closes at the booked end. Use HTTPS and a database that supports MEMORY tables.
 
@@ -102,13 +104,13 @@ https://videowhisper.com/?p=Requirements
 
 == Screenshots ==
 1. Video Call (Webcam App)
-2. Random Videochat (Webcam App)
-3. Random Videochat (Match Roulette) with Filters (HTML5 videochat)
-4. HTML5 Videochat Call in Dark Mode
-5. HTML5 Videochat Call in Light Mode
-6. WP user page to manage video chat rooms
-7. Join a private call with microphone and chat
-8. Join a private call with text only; no device permission needed
+2. Copy a room invitation from the frontend Video Calls dashboard.
+3. Join a private call with microphone and chat
+4. Join a private call with text only; no device permission needed
+5. Random Videochat (Webcam App)
+6. Random Videochat (Match Roulette) with Filters (HTML5 videochat)
+7. HTML5 Videochat Call in Dark Mode
+8. HTML5 Videochat Call in Light Mode
 9. Select a scheduled video call service and a published Appointment Booking page for an owned booth.
 
 == Product documentation ==
@@ -168,6 +170,9 @@ Terms of Use: https://consult.videowhisper.com/terms-of-use/
 Privacy Policy: https://consult.videowhisper.com/privacy-policy/
 
 == Changelog ==
+
+= 7.0.0.10 =
+* Move the guest call demo above booking and organize the gallery around the call, the invitation and joining choices.
 
 = 7.0.0.9 =
 * Move optional VideoWhisper account connection details to the FAQ.
