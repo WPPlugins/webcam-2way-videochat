@@ -31,12 +31,43 @@ trait VideochatHost {
 	static function videochatRegister() {
 		\VWS_Videochat_Host_V1::register( self::videochatContext() );
 	}
+	/** Use one verified entry even when an older release left scripts in static/js. */
 	static function videochatEnqueueLegacy( $handle, $instance = '' ) {
 		$context = self::videochatContext( 'legacy', $instance );
 		$builtin = array( 'scripts' => array(), 'styles' => array(), 'format' => 'classic' );
-		$assets = \VWS_Videochat_Host_V1::assets( $context, $builtin );
-		if ( 'builtin' === $assets['provider'] ) { return false; }
-		\VWS_Videochat_Host_V1::enqueue( $context, $builtin, $handle );
+		$assets  = \VWS_Videochat_Host_V1::assets( $context, $builtin );
+		if ( 'builtin' !== $assets['provider'] ) {
+			\VWS_Videochat_Host_V1::enqueue( $context, $builtin, $handle );
+			return true;
+		}
+
+		$root     = dirname( __DIR__ ) . '/';
+		$url      = dirname( plugin_dir_url( __FILE__ ) ) . '/';
+		$file     = $root . 'static/legacy-asset-manifest.json';
+		$manifest = is_readable( $file ) ? wp_json_file_decode( $file, array( 'associative' => true ) ) : null;
+		if ( 'classic-iife' !== ( $manifest['format'] ?? '' ) || ! is_array( $manifest['files'] ?? null ) ) {
+			return false;
+		}
+
+		$entries = array();
+		foreach ( $manifest['files'] as $relative => $digest ) {
+			if ( ! preg_match( '~\Astatic/(css|js)/main\.[A-Za-z0-9_-]+\.chunk\.\1\z~', $relative, $match ) ) {
+				continue;
+			}
+			$type = $match[1];
+			if ( isset( $entries[ $type ] ) || ! is_string( $digest ) || ! preg_match( '/^[a-f0-9]{64}$/D', $digest )
+				|| ! is_readable( $root . $relative ) || ! hash_equals( $digest, hash_file( 'sha256', $root . $relative ) ) ) {
+				return false;
+			}
+			$entries[ $type ] = $relative;
+		}
+		if ( empty( $entries['js'] ) || empty( $entries['css'] ) ) {
+			return false;
+		}
+
+		wp_enqueue_style( $handle, $url . $entries['css'], array(), null );
+		wp_enqueue_script( $handle, $url . $entries['js'], array( 'react', 'react-dom', 'wp-element' ), null, true );
+		do_action( 'videowhisper_videochat_app_enqueued_v1', $context, $assets['provider'], $handle );
 		return true;
 	}
 	static function videochatEnqueueWebrtc( $handle ) {

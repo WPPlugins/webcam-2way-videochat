@@ -10,7 +10,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 7.0.0.10
+Stable tag: 7.0.0.11
 Add private 1-to-1 video call rooms and random video chat to WordPress with browser-based WebRTC and shareable room links.
 
 == Description ==
@@ -171,6 +171,11 @@ Privacy Policy: https://consult.videowhisper.com/privacy-policy/
 
 == Changelog ==
 
+= 7.0.0.11 =
+* Load the HTML5 videochat screen with WordPress React and React DOM. Verify the selected script and stylesheet before loading them so old files left by an update are ignored.
+* Use the same verified app for embedded calls and standalone videochat pages.
+* See static/BUILD.txt for instructions to reproduce the WordPress build from the [HTML5 Videochat Free source](https://github.com/videowhisper/HTML5-Videochat-Free/tree/c8aa644125e594816ba406235e1f0003753745c7).
+
 = 7.0.0.10 =
 * Move the guest call demo above booking and organize the gallery around the call, the invitation and joining choices.
 
@@ -317,6 +322,9 @@ Privacy Policy: https://consult.videowhisper.com/privacy-policy/
 * Plugin settings including permissions for videochat room setup, videochat access
 
 == Upgrade Notice ==
+
+= 7.0.0.11 =
+Finish active calls before updating. Clear page and asset caches, then test a booth invitation and an embedded call.
 
 = 7.0.0 =
 Includes updated browser videochat apps. Verify your streaming connection and test an existing room or channel after updating.

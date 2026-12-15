@@ -1,0 +1,27 @@
+// Copy to the root of the pinned Free source tree. Build with node wordpress-build.mjs.
+import { build } from 'vite';
+import { execFileSync } from 'node:child_process';
+import original from './vite.config.mjs';
+
+const config = original({ command: 'build', mode: 'production' });
+const rollup = config.build.rollupOptions;
+rollup.external = ['react', 'react-dom'];
+rollup.output.globals = { react: 'React', 'react-dom': 'ReactDOM' };
+config.configFile = false;
+config.plugins.unshift({
+  name: 'wordpress-chat-root',
+  enforce: 'pre',
+  transform(source, id) {
+    if (id !== rollup.input) return;
+    const mount = 'ReactDOM.render(element, instance.rootElement);';
+    if (source.split(mount).length !== 2) throw Error('Review the upstream mount before building.');
+    return source.replace(mount, `
+        if (window.wp.element.createRoot) {
+            window.wp.element.createRoot(instance.rootElement).render(element);
+        } else {
+            ReactDOM.render(element, instance.rootElement);
+        }`);
+  },
+});
+await build(config);
+execFileSync(process.execPath, ['scripts/build-artifacts.cjs'], {stdio:'inherit'});

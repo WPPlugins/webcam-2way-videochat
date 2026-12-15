@@ -559,28 +559,8 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 
 
 		if ( ! self::videochatEnqueueLegacy( 'vw-videochat-webcam-2way-videochat' ) ) {
-$CSSfiles = scandir(dirname(dirname(  __FILE__ )) . '/static/css/');
-		$k = 0;
-		
-		foreach
-		($CSSfiles as $filename)
-			if (preg_match( '/\.css$/', $filename ))
-				wp_enqueue_style( 'vw-call-app' . ++$k, dirname(plugin_dir_url(  __FILE__ )) . '/static/css/' . $filename, array(), (string) filemtime( dirname(dirname(  __FILE__ )) . '/static/css/' . $filename ) );
-
-			$countMain = 0;
-		$countRuntime = 0;
-		$JSfiles = scandir(dirname(dirname(  __FILE__ )) . '/static/js/');
-		foreach ($JSfiles as $filename)
-			if ( preg_match( '/\.js$/', $filename )) // && !strstr($filename,'runtime~')
-				{
-				wp_enqueue_script('vw-call-app'. ++$k , dirname(plugin_dir_url(  __FILE__ )) . '/static/js/' . $filename, array(), (string) filemtime( dirname(dirname(  __FILE__ )) . '/static/js/' . $filename ), true);
-
-				if (!strstr($filename, 'LICENSE.txt')) if (substr($filename,0,5) == 'main.') $countMain++;
-					if (!strstr($filename, 'LICENSE.txt')) if (substr($filename,0,7) =='runtime') $countRuntime++;
-			}
-
-		if ($countMain>1 || $countRuntime>1) $htmlCode .=   '<div class="ui segment red">' . esc_html__( 'Warning: Possible duplicate JS files in application folder! Only latest versions should be deployed.', 'webcam-2way-videochat' ) . '</div>';
-}
+			return '<div class="ui error message">' . esc_html__( 'The Webcam App assets could not be loaded. Reinstall the plugin and try again.', 'webcam-2way-videochat' ) . '</div>';
+		}
 
 		
 

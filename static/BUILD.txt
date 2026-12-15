@@ -1,0 +1,26 @@
+HTML5 Videochat Free for WordPress
+
+Use Node 22.12 or newer and npm. The standalone client keeps its own build.
+This plugin supplies React and React DOM through WordPress dependencies.
+The WordPress adapter uses wp.element.createRoot when available, with a
+legacy ReactDOM.render fallback. The lockfile patch updates engine.io-client
+and ws. Build outside the plugin directory with the following commands,
+starting in the plugin's static directory.
+
+STATIC="$PWD"
+WORK=$(mktemp -d)
+git clone https://github.com/videowhisper/HTML5-Videochat-Free.git "$WORK/client"
+cd "$WORK/client"
+git checkout --detach c8aa644125e594816ba406235e1f0003753745c7
+git apply "$STATIC/wordpress-lock.patch.txt"
+cp "$STATIC/wordpress-build.mjs.txt" wordpress-build.mjs
+npm ci --ignore-scripts
+node wordpress-build.mjs
+npm test
+npm audit
+
+Compare build/asset-manifest.json with static/legacy-asset-manifest.json.
+Only replace the files named in the legacy manifest and update the manifest.
+Keep schedule-editor.js and unrelated assets. Review the license file beside
+the new script. Verify chat, audio, video and an embedded call in WordPress
+before release.

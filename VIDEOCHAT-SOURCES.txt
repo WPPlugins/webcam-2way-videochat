@@ -1,9 +1,12 @@
 Build and rollback information for the bundled Free apps
 
-HTML5 Videochat Free v1.0.0
-https://github.com/videowhisper/HTML5-Videochat-Free/tree/v1.0.0
-Node 22.12 or newer and npm ci, then npm run build and npm test.
-The static legacy files and SHA-256 manifest are in build/.
+HTML5 Videochat Free for WordPress
+https://github.com/videowhisper/HTML5-Videochat-Free/tree/c8aa644125e594816ba406235e1f0003753745c7
+Use static/BUILD.txt, static/wordpress-build.mjs.txt and
+static/wordpress-lock.patch.txt to reproduce this WordPress target.
+It uses WordPress's React, React DOM and wp-element. The standalone
+npm run build output has a separate React runtime. The host validates
+the local JS and CSS against static/legacy-asset-manifest.json.
 
 Webcam Streaming WebRTC Free v2.0.3
 https://github.com/videowhisper/Webcam-Streaming-WebRTC/tree/v2.0.3
@@ -14,21 +17,13 @@ dist-wordpress/watermark.png together. The WordPress plugin supplies core React.
 The separate npm run build target produces the standalone site with React and
 ReactDOM 19.3.1. Run npm run lint and npm run test:security-build for that build.
 
-The exact source tags publish the build scripts, lockfiles, source and dependency
+The source revisions publish the build scripts, lockfiles, source and dependency
 notices. Both application sources use GPL-3.0-or-later. The WordPress host
 license and third-party notices are included with the relevant components.
 
-Product documentation and live WordPress demos
-Product site: https://2wayvideochat.com/
-WordPress setup: https://2wayvideochat.com/start-own-site/
-Live demo: https://demo.2wayvideochat.com/
-Video and audio calls: https://demo.2wayvideochat.com/video-calls/
-Random video chat: https://demo.2wayvideochat.com/random-videochat/
-Booked video calls: https://demo.2wayvideochat.com/book-a-call/
-
 Previous WordPress release and rollback archive
-https://plugins.svn.wordpress.org/webcam-2way-videochat/tags/7.0.0.7/
-https://downloads.wordpress.org/plugin/webcam-2way-videochat.7.0.0.7.zip
+https://plugins.svn.wordpress.org/webcam-2way-videochat/tags/7.0.0.10/
+https://downloads.wordpress.org/plugin/webcam-2way-videochat.7.0.0.10.zip
 
 Restore the previous tested plugin package and preserve the site's current
 settings, rooms and transactions. Complete running sessions before exchanging
