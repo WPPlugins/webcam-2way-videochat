@@ -10,7 +10,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 7.0.0.11
+Stable tag: 7.0.0.12
 Add private 1-to-1 video call rooms and random video chat to WordPress with browser-based WebRTC and shareable room links.
 
 == Description ==
@@ -171,6 +171,9 @@ Privacy Policy: https://consult.videowhisper.com/privacy-policy/
 
 == Changelog ==
 
+= 7.0.0.12 =
+* Match the width of standalone HTML5 and Webcam App booths to the phone screen. Controls remain at their intended size and browser zoom stays available.
+
 = 7.0.0.11 =
 * Load the HTML5 videochat screen with WordPress React and React DOM. Verify the selected script and stylesheet before loading them so old files left by an update are ignored.
 * Use the same verified app for embedded calls and standalone videochat pages.
@@ -322,6 +325,9 @@ Privacy Policy: https://consult.videowhisper.com/privacy-policy/
 * Plugin settings including permissions for videochat room setup, videochat access
 
 == Upgrade Notice ==
+
+= 7.0.0.12 =
+Clear cached booth pages after updating so mobile visitors receive the new viewport settings. Existing rooms and call settings carry over.
 
 = 7.0.0.11 =
 Finish active calls before updating. Clear page and asset caches, then test a booth invitation and an embedded call.

@@ -3,7 +3,7 @@
 Plugin Name: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat
 Plugin URI: https://2wayvideochat.com/
 Description: <strong>2Way VideoCalls and Random Chat - HTML5 Webcam Videochat</strong> provides instant web based 1 on 1 private video call rooms using HTML5 Videochat.  <a href='https://videowhisper.com/tickets_submit.php?topic=2Way+VideoCalls+Plugin'>Contact Support</a> | <a href='admin.php?page=videocalls&tab=setup'>Setup</a>
-Version: 7.0.0.11
+Version: 7.0.0.12
 Requires at least: 6.9
 Requires PHP: 8.2
 Author: VideoWhisper.com
@@ -455,7 +455,7 @@ if (!class_exists("VWvideoChat"))
 						'view' => 'CallChat',
 					)
 				);
-				echo '<head>';
+				echo '<head><meta name="viewport" content="width=device-width, initial-scale=1">';
 				wp_head();
 				echo '</head><body>';
 				VideoCalls\Booth_Bookings::client_link( $rm );
@@ -606,7 +606,7 @@ if (!class_exists("VWvideoChat"))
 		if ( ! self::videochatEnqueueLegacy( 'vw-videochat-webcam-2way-videochat' ) ) {
 			wp_die( esc_html__( 'The Webcam App assets could not be loaded. Reinstall the plugin and try again.', 'webcam-2way-videochat' ) );
 		}
-			echo '<head>';
+			echo '<head><meta name="viewport" content="width=device-width, initial-scale=1">';
 			wp_head();
 			
 			echo '</head>';
@@ -648,7 +648,7 @@ $dataCode .= 'window.VideoWhisper = ' . wp_json_encode( $app_data, JSON_HEX_TAG 
 			) ) . '</noscript>'
 			. '<div id="videowhisperAppContainer"><div id="videowhisperVideochat"></div></div>';
 		wp_print_inline_script_tag( $dataCode . ';' );
-		echo '<style>#videowhisperAppContainer{display:block;min-height:725px;height:inherit;background-color:#eee;position:relative;z-index:102 !important;}#videowhisperVideochat{display:block;width:100%;height:100%;position:absolute;z-index:102 !important;}' . esc_html( $cssCode ) . '</style>';
+		echo '<style>#videowhisperAppContainer{display:block;min-height:725px;height:inherit;background-color:#eee;position:relative;z-index:102 !important;}#videowhisperVideochat{display:block;width:100%;height:100%;position:absolute;z-index:102 !important;}#videowhisperVideochat .chatMessageList{left:0;top:0;}@media(max-width:767px){#videowhisperAppContainer{min-height:clamp(560px,100dvh,725px);}#videowhisperVideochat .vwsCameraControlsMobile{max-height:none;}}' . esc_html( $cssCode ) . '</style>';
 
 
 			//room link
