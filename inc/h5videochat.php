@@ -1197,6 +1197,69 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 		];
 	}
 	
+	private static function recordingDirectory( string $base, string $room ): string|false {
+		$base = $base && wp_mkdir_p( $base ) ? wp_normalize_path( (string) realpath( $base ) ) : '';
+		return $base ? self::recordingSubdirectory( $base, sanitize_file_name( $room ) ) : false;
+	}
+
+	private static function recordingSubdirectory( string $parent, string $segment ): string|false {
+		if ( '' === $segment || '.' === $segment || '..' === $segment || basename( $segment ) !== $segment || str_contains( $segment, '\\' ) ) {
+			return false;
+		}
+		$directory = $parent . '/' . $segment;
+		return wp_mkdir_p( $directory ) && wp_normalize_path( (string) realpath( $directory ) ) === $directory ? $directory : false;
+	}
+
+	/** Store a native WordPress upload under an exclusively reserved room filename. */
+	private static function appStoreRoomUpload( $file, string $directory, array $allowed ): string|\WP_Error {
+		$filename = is_array( $file ) && is_string( $file['name'] ?? null ) ? sanitize_file_name( $file['name'] ) : '';
+		$ext = strtolower( pathinfo( $filename, PATHINFO_EXTENSION ) );
+		if ( ! $filename || stripos( $filename, '.php' ) !== false || ! in_array( $ext, $allowed, true ) ) {
+			return new \WP_Error( 'vw_recording_invalid_upload', __( 'Invalid file upload.', 'webcam-2way-videochat' ) );
+		}
+
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		if ( ! is_string( $file['tmp_name'] ?? null ) || ! is_int( $file['error'] ?? null ) || UPLOAD_ERR_OK !== $file['error'] ) {
+			return new \WP_Error( 'vw_recording_invalid_upload', __( 'Invalid file upload.', 'webcam-2way-videochat' ) );
+		}
+		$file['name'] = $filename;
+		$upload = wp_handle_upload( $file, array( 'test_form' => false ) );
+		if ( isset( $upload['error'] ) ) {
+			return new \WP_Error( 'vw_recording_invalid_upload', $upload['error'] );
+		}
+
+		$source = $upload['file'];
+		$stored_name = basename( $source );
+		if ( stripos( $stored_name, '.php' ) !== false || ! in_array( strtolower( pathinfo( $stored_name, PATHINFO_EXTENSION ) ), $allowed, true ) ) {
+			wp_delete_file( $source );
+			return new \WP_Error( 'vw_recording_invalid_upload', __( 'Invalid file upload.', 'webcam-2way-videochat' ) );
+		}
+
+		$path = $directory . '/' . wp_unique_filename( $directory, $stored_name );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.PHP.NoSilencedErrors.Discouraged -- A disappearing staged file is reported as an upload failure.
+		$input = @fopen( $source, 'rb' );
+		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen,WordPress.PHP.NoSilencedErrors.Discouraged -- Exclusive creation prevents concurrent writes from replacing a room file.
+		$output = $input ? @fopen( $path, 'xb' ) : false;
+		$complete = false;
+		if ( $output ) {
+			$size = fstat( $input );
+			$copied = stream_copy_to_stream( $input, $output );
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Close the exclusive file before publishing or removing it.
+			$closed = fclose( $output );
+			$complete = $size && $copied === $size['size'] && $closed;
+			if ( ! $complete ) {
+				wp_delete_file( $path );
+			}
+		}
+		if ( $input ) {
+			// phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Release the temporary upload stream.
+			fclose( $input );
+		}
+		wp_delete_file( $source );
+
+		return $complete ? $path : new \WP_Error( 'vw_recording_room_storage', __( 'The uploaded file could not be saved.', 'webcam-2way-videochat' ) );
+	}
+
 	static function handle_upload($file, $destination)
 	{
 		//ex $_FILE['myfile']
@@ -1722,69 +1785,33 @@ $bodyCode = '<!--VideoWhisper.com - HTML5 Videochat web app / Random Match - use
 
 			case 'recorder_upload':
 
-			if (!$roomName) self::appFail( __( 'No room for recording.', 'webcam-2way-videochat' ) );
-			if (strstr($filename,".php")) self::appFail( __( 'Bad uploader!', 'webcam-2way-videochat' ) );
-
-			$mode = isset( $_POST['mode'] ) ? sanitize_file_name( wp_unslash( $_POST['mode'] ) ) : '';
-			$scenario = isset( $_POST['scenario'] ) ? sanitize_file_name( wp_unslash( $_POST['scenario'] ) ) : '';
-			//
-			if (!$privateUID)  $privateUID = 0; //public room
-
-			//generate same private room folder for both users
-			if ($privateUID)
-			{
-				if ($isPerformer) $proom = $userID . "_" . $privateUID; //performer id first
-				else $proom = $privateUID ."_". $userID;
+			$destination = self::recordingDirectory( (string) $options['uploadsPath'], $roomName );
+			if ( ! $destination ) {
+				self::appFail( __( 'No room for recording.', 'webcam-2way-videochat' ) );
+			}
+			$mode = isset( $_POST['mode'] ) ? sanitize_key( wp_unslash( $_POST['mode'] ) ) : '';
+			$scenario = isset( $_POST['scenario'] ) ? sanitize_key( wp_unslash( $_POST['scenario'] ) ) : '';
+			// Recordings belong to this verified two-person room, including guest rooms.
+			$privateUID = 0;
+			$allowed = array( 'mp3', 'ogg', 'opus', 'mp4', 'webm', 'mkv' );
+			$filepath = '';
+			$response['uploadCount'] = 0;
+			foreach ( $_FILES as $file ) {
+				$saved = self::appStoreRoomUpload( $file, $destination, $allowed );
+				if ( is_wp_error( $saved ) ) {
+					$response['warning'] = $saved->get_error_message();
+					continue;
+				}
+				$filepath = $saved;
+				$response['uploadRecLastF'] = wp_basename( $filepath );
+				$response['uploadRecLastExt'] = strtolower( pathinfo( $filepath, PATHINFO_EXTENSION ) );
+				++$response['uploadCount'];
+			}
+			if ( ! $filepath ) {
+				$response['warning'] = __( 'Recording upload failed: file missing!', 'webcam-2way-videochat' );
 			}
 
-			$destination = sanitize_text_field( $options['uploadsPath'] );
-			if (!file_exists($destination)) wp_mkdir_p($destination);
-
-			$destination .= '/'. sanitize_file_name( $roomName );
-			if (!file_exists($destination)) wp_mkdir_p($destination);
-
-			//
-			$response['_FILES'] = $_FILES;
-
-
-			$allowed = array('mp3','ogg','opus','mp4', 'webm', 'mkv');
-
-			$uploads = 0;
-			$filename = '';
-
-			if ($_FILES) if (is_array($_FILES))
-					foreach ($_FILES as $ix => $file)
-					{
-						$filename = sanitize_file_name( $file['name'] );
-
-						$ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
-						$response['uploadRecLastExt'] = $ext;
-						$response['uploadRecLastF'] = $filename;
-
-						$filepath = $destination . '/' . $filename;
-
-						if (in_array($ext,$allowed))
-							if (file_exists($file['tmp_name']))
-							{
-								//move_uploaded_file($file['tmp_name'], $filepath); //replaced with handling trough wp_handle_upload()
-								$errorUp = self::handle_upload($file, $filepath); //handle trough wp_handle_upload()
-								if ($errorUp) $response['warning'] = ($response['warning'] ? $response['warning'] . '; ' : '' ) . sprintf(
-								/* translators: %s: File name and error details. */
-								__( 'Error uploading %s', 'webcam-2way-videochat' ), esc_html($filename . ':' . $errorUp) );
-								//$response['uploadRecLast'] = $destination . $filename;
-								$uploads++;
-							}
-					}
-
-				$response['uploadCount'] = $uploads;
-
-			//1 file
-			if (!file_exists($filepath))
-			{
-				$response['warning'] = ( $response['warning'] ? $response['warning'] . '; ' : '' )  .  __( 'Recording upload failed: file missing!', 'webcam-2way-videochat' );
-			}
-
-			if ( !$response['warning'] && $scenario == 'chat' )
+			if ( $filepath && empty( $response['warning'] ) && 'chat' === $scenario )
 			{
 				$url = self::path2url($filepath);
 

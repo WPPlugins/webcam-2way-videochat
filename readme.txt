@@ -10,7 +10,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 7.0.0.12
+Stable tag: 7.0.0.13
 Add private 1-to-1 video call rooms and random video chat to WordPress with browser-based WebRTC and shareable room links.
 
 == Description ==
@@ -170,6 +170,9 @@ Terms of Use: https://consult.videowhisper.com/terms-of-use/
 Privacy Policy: https://consult.videowhisper.com/privacy-policy/
 
 == Changelog ==
+
+= 7.0.0.13 =
+* Keep existing recordings when filenames repeat in a call and post chat links only after a recording is saved.
 
 = 7.0.0.12 =
 * Match the width of standalone HTML5 and Webcam App booths to the phone screen. Controls remain at their intended size and browser zoom stays available.
