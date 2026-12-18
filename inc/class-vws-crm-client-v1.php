@@ -177,8 +177,13 @@ if ( ! class_exists( 'VWS_CRM_Client_V1' ) ) {
 			} else {
 				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The local markup builder escapes every dynamic field; identifiers/statuses are typed integers.
 				echo self::form( $a, 'refresh' ) . '<p><label><input type="checkbox" name="consent" value="1" ' . checked( ! empty( $d['consent'] ) || ! empty( $credentials['consent'] ), true, false ) . '> ' . esc_html( $labels['consent'] ) . '</label></p><button class="button button-primary">' . esc_html( $labels['refresh'] ) . '</button></form>';
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The local markup builder escapes every dynamic field; identifiers/statuses are typed integers.
-				echo self::form( $a, 'verify' ) . '<p><button class="button">' . esc_html( $labels['verify'] ) . '</button></p></form>';
+				if ( ! empty( $current_token ) && ( ! empty( $d['consent'] ) || ! empty( $credentials['consent'] ) ) && 'active' !== ( $d['status']['state'] ?? '' ) ) {
+					// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The local markup builder escapes every dynamic field; identifiers/statuses are typed integers.
+					echo self::form( $a, 'verify' ) . '<p><button class="button">' . esc_html( $labels['verify'] ) . '</button></p></form>';
+				}
+				if ( ! empty( $current_token ) && is_callable( $a['after_status'] ?? null ) ) {
+					call_user_func( $a['after_status'] );
+				}
 			}
 			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The local markup builder escapes every dynamic field; identifiers/statuses are typed integers.
 			echo self::form( $a, 'restore' ) . '<p><button class="button">' . esc_html( $labels['restore'] ) . '</button></p></form>';
