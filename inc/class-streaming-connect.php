@@ -1,5 +1,5 @@
 <?php
-/** Generated streaming account client v1; source wordpress/tools/connect, revision 6c114b86abc4. */
+/** Generated streaming account client v1; source wordpress/tools/connect, revision d9f123b1199b. */
 namespace VideoWhisper\VideoCalls\StreamingConnect;
 defined( 'ABSPATH' ) || exit;
 
@@ -55,7 +55,7 @@ trait ConnectCore {
             $query = array();
             wp_parse_str( wp_parse_url( $page, PHP_URL_QUERY ) ?? '', $query );
             if ( current_user_can( 'manage_options' ) && self::connect_query( 'page' ) === ( $query['page'] ?? '' ) ) {
-                wp_enqueue_style( $slug . '-connect', plugins_url( $file, __FILE__ ), array(), '6c114b86abc4' );
+                wp_enqueue_style( $slug . '-connect', plugins_url( $file, __FILE__ ), array(), 'd9f123b1199b' );
             }
         } );
     }
@@ -424,6 +424,9 @@ final class Connection {
         $host = self::site_host( home_url( '/' ) );
         $state['accounts'] = array();
         $state['site_accounts'] = array();
+        unset( $state['suggested_account_name'] );
+        $suggestion = $response['suggested_account_name'] ?? null;
+        if ( is_string( $suggestion ) && preg_match( '/\A[a-z0-9.-]{1,96}\z/', $suggestion ) ) $state['suggested_account_name'] = $suggestion;
         unset( $state['updater_account_id'] );
         $shared = empty( $state['shared_contact'] ) ? array() : self::shared_contact();
         $current = isset( self::$adapter['current_account'] ) ? ( self::$adapter['current_account'] )() : '';
@@ -514,7 +517,7 @@ final class Connection {
         }
         if ( isset( $quota['used'] ) && array_key_exists( 'remaining', $quota ) ) {
             $remaining = null === $quota['remaining'] ? __( 'Unlimited', 'webcam-2way-videochat' ) : number_format_i18n( $quota['remaining'] );
-            /* translators: 1: free or trial accounts counted by the provider, 2: available new slots. */
+            /* translators: 1: accounts counted toward the provider’s creation quota, 2: available new slots. */
             $format = 'organization' === $quota['scope'] ? __( 'Shared organization accounts in use: %1$s. Slots available to you: %2$s.', 'webcam-2way-videochat' ) : __( 'Accounts in use under your allowance: %1$s. Slots available: %2$s.', 'webcam-2way-videochat' );
             echo '<p>' . esc_html( sprintf( $format, number_format_i18n( $quota['used'] ), $remaining ) ) . '</p>';
         } else {
@@ -526,11 +529,6 @@ final class Connection {
     }
     private static function site_account( array $state, int $id, string $name, string $host ): bool {
         return self::name_matches_site( $name, $host ) || ( '' !== $host && ( $state['site_accounts'][ $id ] ?? null ) === $host );
-    }
-    private static function proposed_name(): string {
-        $host = strtolower( rtrim( (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ), '.' ) );
-        $name = preg_replace( '/^videowhisper-/', '', self::$adapter['slug'] ) . '.' . $host;
-        return strlen( $name ) <= 96 && strpos( $host, '.' ) !== false && filter_var( $host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME ) && ! filter_var( $host, FILTER_VALIDATE_IP ) ? $name : '';
     }
     /** Validate the adapter settings and project only its callback fields. */
     private static function inspect_account( array $account, array $response ): array {
@@ -727,10 +725,9 @@ final class Connection {
         if ( 'create' === $operation ) {
             if ( '1' !== ( $input['create_approved'] ?? '' ) ) throw self::failure();
             $creation['website'] = home_url( '/' );
-            $proposed = self::proposed_name();
-            $caps = self::capabilities();
-            if ( '' !== $proposed && true === ( $caps['named_accounts'] ?? null ) ) $creation['proposed_name'] = $proposed;
-            elseif ( '1' !== ( $input['allow_legacy_name'] ?? '' ) ) throw new \RuntimeException( 'naming_unavailable' );
+            $request = self::text( $input, 'creation_request', 36 );
+            if ( ! wp_is_uuid( $request, 4 ) ) throw self::failure();
+            $creation['creation_request'] = $request;
         }
         $review = null;
         if ( 'confirm_callback' === $operation ) {
@@ -790,7 +787,7 @@ final class Connection {
             if ( 'import' === $operation && '1' === ( $input['configure_callback'] ?? '' ) ) $operation = 'provision';
             self::perform( $operation, $input );
         } catch ( \Throwable $error ) {
-            $known = array( 'provider_update', 'callback_changed', 'naming_unavailable', 'shared_contact_changed', 'account_callback_conflict', 'account_in_use', 'account_busy' );
+            $known = array( 'provider_update', 'callback_changed', 'shared_contact_changed', 'account_callback_conflict', 'account_in_use', 'account_busy' );
             $message = in_array( $error->getMessage(), $known, true ) ? $error->getMessage() : 'failed';
             if ( 'register' === $operation ) {
                 $known = array( 'registration_name', 'registration_login', 'registration_wait' );
@@ -913,7 +910,7 @@ final class Connection {
     public static function render(): void {
         if ( ! current_user_can( 'manage_options' ) ) return;
         $state = self::state();
-        echo '<section class="vws-streaming-connect vws-connect-shell"><h2>' . esc_html__( 'Connect to VideoWhisper', 'webcam-2way-videochat' ) . '</h2><p>' . esc_html__( 'Optional turnkey setup: request a free trial streaming account where offered, or connect an existing paid account and configure compatible settings automatically. Manual server settings remain available without connecting. Availability, quotas and trial terms are determined by the provider.', 'webcam-2way-videochat' ) . '</p>';
+        echo '<section class="vws-streaming-connect vws-connect-shell"><h2>' . esc_html__( 'Connect to VideoWhisper', 'webcam-2way-videochat' ) . '</h2><p>' . esc_html__( 'Optional turnkey streaming setup: request an account where offered, or connect an existing streaming account and configure compatible settings automatically. Manual server settings remain available without connecting. Service availability, capacity and plan terms are determined by the provider.', 'webcam-2way-videochat' ) . '</p>';
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only allowlisted status message, no state change.
         $result = isset( $_GET['connection_result'] ) && is_string( $_GET['connection_result'] ) ? sanitize_key( wp_unslash( $_GET['connection_result'] ) ) : '';
         $registration_errors = array(
@@ -927,7 +924,6 @@ final class Connection {
         if ( 'failed' === $result ) echo '<div class="notice notice-error inline"><p><strong>' . esc_html( self::$adapter['name'] ?? self::$adapter['slug'] ) . ': </strong>' . esc_html__( 'The request failed. Check the email code, selected account and provider availability. If you were configuring a callback, start a new review to verify the current value. Existing streaming settings were retained.', 'webcam-2way-videochat' ) . '</p></div>';
         if ( 'support_failed' === $result ) echo '<div class="notice notice-error inline"><p>' . esc_html__( 'The support draft could not be prepared. Check the connection and try again.', 'webcam-2way-videochat' ) . '</p></div>';
         if ( 'callback_changed' === $result ) echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'The callback review expired or the account changed. Select the account again to review its current callback.', 'webcam-2way-videochat' ) . '</p></div>';
-        if ( 'naming_unavailable' === $result ) echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'The provider could not use the proposed account name. You can retry with the default account name if you approve that option below.', 'webcam-2way-videochat' ) . '</p></div>';
         if ( 'shared_contact_changed' === $result ) echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'The shared contact changed or expired. Refresh the Updater connection and choose the contact again.', 'webcam-2way-videochat' ) . '</p></div>';
         if ( 'account_callback_conflict' === $result ) echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'This account has a login callback for another plugin or site. Choose a separate account for this plugin.', 'webcam-2way-videochat' ) . '</p></div>';
         if ( 'account_in_use' === $result ) echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Another active streaming plugin already uses this account. Choose a different account.', 'webcam-2way-videochat' ) . '</p></div>';
@@ -980,15 +976,17 @@ final class Connection {
             }
             echo '</tbody></table>'; self::form( 'accounts' ); echo '<p><button class="button">' . esc_html__( 'Refresh account list', 'webcam-2way-videochat' ) . '</button></p></form>';
             if ( self::quota_summary( $state ) ) {
-                $proposed = self::proposed_name();
-                if ( $proposed ) echo '<p><strong>' . esc_html__( 'Proposed account name', 'webcam-2way-videochat' ) . '</strong> <code>' . esc_html( $proposed ) . '</code></p>';
+                if ( ! empty( $state['suggested_account_name'] ) ) {
+                    echo '<p><strong>' . esc_html__( 'Suggested by the provider', 'webcam-2way-videochat' ) . '</strong> <code>' . esc_html( $state['suggested_account_name'] ) . '</code></p>';
+                }
+                echo '<p>' . esc_html__( 'The provider checks availability when you create the account. It uses your site domain first, then adds the plugin name and a number if needed.', 'webcam-2way-videochat' ) . '</p>';
                 if ( isset( $state['created_name'] ) ) {
                     /* translators: %s: account name returned after an account creation request. */
                     echo '<p>' . esc_html( sprintf( __( 'Account returned by the provider: %s', 'webcam-2way-videochat' ), $state['created_name'] ) ) . '</p>';
                 }
                 self::form( 'create' );
-                echo '<p><label><input type="checkbox" name="allow_legacy_name" value="1"> ' . esc_html__( 'Allow the provider’s default name if it cannot use the proposed name.', 'webcam-2way-videochat' ) . '</label></p>';
-                echo '<p><label><input type="checkbox" name="create_approved" value="1" required> ' . esc_html__( 'Create a testing account for this website under the provider’s current free-account terms and quota. This may send an account email. Existing domain accounts are not replaced.', 'webcam-2way-videochat' ) . '</label></p><button class="button">' . esc_html__( 'Create testing account', 'webcam-2way-videochat' ) . '</button></form>';
+                echo '<input type="hidden" name="creation_request" value="' . esc_attr( wp_generate_uuid4() ) . '">';
+                echo '<p><label><input type="checkbox" name="create_approved" value="1" required> ' . esc_html__( 'Create a testing account for this website under the provider’s current account terms and quota. This may send an account email. Existing domain accounts are not replaced.', 'webcam-2way-videochat' ) . '</label></p><button class="button">' . esc_html__( 'Create testing account', 'webcam-2way-videochat' ) . '</button></form>';
             } else {
                 echo '<p>' . esc_html__( 'The provider is not offering another testing account for this contact right now.', 'webcam-2way-videochat' ) . '</p>';
             }
@@ -1035,7 +1033,7 @@ final class Connection {
                         echo '</td></tr>';
                     }
                     echo '</tbody></table>'; self::consent();
-                    echo '<p>' . esc_html( $form['terms'] ?? '' ) . '</p><p><label><input type="checkbox" name="terms" value="1" required> ' . esc_html__( 'I accept the displayed registration terms and request a free testing account for this website where offered.', 'webcam-2way-videochat' ) . '</label></p><button class="button button-primary">' . esc_html__( 'Register with VideoWhisper', 'webcam-2way-videochat' ) . '</button>';
+                    echo '<p>' . esc_html( $form['terms'] ?? '' ) . '</p><p><label><input type="checkbox" name="terms" value="1" required> ' . esc_html__( 'I accept the displayed registration terms and request a streaming account for this website where offered.', 'webcam-2way-videochat' ) . '</label></p><button class="button button-primary">' . esc_html__( 'Register with VideoWhisper', 'webcam-2way-videochat' ) . '</button>';
                     if ( ! empty( $form['termsUrl'] ) ) echo '<p><a href="' . esc_url( $form['termsUrl'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Registration terms', 'webcam-2way-videochat' ) . '</a></p>';
                     echo '</form>';
                 }
