@@ -10,7 +10,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 7.0.0.16
+Stable tag: 7.0.0.17
 Add private 1-to-1 video call rooms and random video chat to WordPress with browser-based WebRTC and shareable room links.
 
 == Description ==
@@ -173,6 +173,9 @@ Terms of Use: https://consult.videowhisper.com/terms-of-use/
 Privacy Policy: https://consult.videowhisper.com/privacy-policy/
 
 == Changelog ==
+
+= 7.0.0.17 =
+* Clarify how to choose an eligible trial account in a participating plugin when several accounts share a site.
 
 = 7.0.0.16 =
 * Start with a new contact or a connected Updater. Request an email code or enter an existing code in separate tabs.

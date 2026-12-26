@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2.
 msgid ""
 msgstr ""
-"Project-Id-Version: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat 7.0.0.16\n"
+"Project-Id-Version: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat 7.0.0.17\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/webcam-2way-videochat\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-26T08:54:54+00:00\n"
+"POT-Creation-Date: 2026-12-26T11:36:56+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: webcam-2way-videochat\n"
@@ -515,7 +515,7 @@ msgid "Check for an optional plan bonus"
 msgstr ""
 
 #: inc/class-streaming-connect.php:1056
-msgid "If you also use a participating plugin such as Picture Gallery, connect it with the same contact on this site. Check its Bonus tab and review the target account, duration and return plan before approving an offer. If several accounts use this domain, contact support to identify the right account. A bonus is never applied automatically."
+msgid "If you also use a participating plugin such as Picture Gallery, connect it with the same contact on this site. Check its Bonus tab and review the target account, duration and return plan before approving an offer. If several accounts use this domain, choose the one you want to test. Contact support if it is missing. A bonus is never applied automatically."
 msgstr ""
 
 #: inc/class-streaming-connect.php:1057

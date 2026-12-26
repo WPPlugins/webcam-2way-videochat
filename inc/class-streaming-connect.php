@@ -1,5 +1,5 @@
 <?php
-/** Generated streaming account client v1; source wordpress/tools/connect, revision 208d88add932. */
+/** Generated streaming account client v1; source wordpress/tools/connect, revision ed9b64de620c. */
 namespace VideoWhisper\VideoCalls\StreamingConnect;
 defined( 'ABSPATH' ) || exit;
 
@@ -55,7 +55,7 @@ trait ConnectCore {
             $query = array();
             wp_parse_str( wp_parse_url( $page, PHP_URL_QUERY ) ?? '', $query );
             if ( current_user_can( 'manage_options' ) && self::connect_query( 'page' ) === ( $query['page'] ?? '' ) ) {
-                wp_enqueue_style( $slug . '-connect', plugins_url( $file, __FILE__ ), array(), '208d88add932' );
+                wp_enqueue_style( $slug . '-connect', plugins_url( $file, __FILE__ ), array(), 'ed9b64de620c' );
             }
         } );
     }
@@ -1053,7 +1053,7 @@ final class Connection {
             echo '<h3>' . esc_html__( 'Downloads', 'webcam-2way-videochat' ) . '</h3><p>' . esc_html__( 'Use Updater to check the plugins included with your plan. Streaming settings are managed under Account.', 'webcam-2way-videochat' ) . '</p>';
             self::updater_link();
         } elseif ( 'bonus' === $view ) {
-            echo '<h3>' . esc_html__( 'Check for an optional plan bonus', 'webcam-2way-videochat' ) . '</h3><p>' . esc_html__( 'If you also use a participating plugin such as Picture Gallery, connect it with the same contact on this site. Check its Bonus tab and review the target account, duration and return plan before approving an offer. If several accounts use this domain, contact support to identify the right account. A bonus is never applied automatically.', 'webcam-2way-videochat' ) . '</p>';
+            echo '<h3>' . esc_html__( 'Check for an optional plan bonus', 'webcam-2way-videochat' ) . '</h3><p>' . esc_html__( 'If you also use a participating plugin such as Picture Gallery, connect it with the same contact on this site. Check its Bonus tab and review the target account, duration and return plan before approving an offer. If several accounts use this domain, choose the one you want to test. Contact support if it is missing. A bonus is never applied automatically.', 'webcam-2way-videochat' ) . '</p>';
             echo '<p>' . esc_html__( 'After activation or expiry, return to Account and sync streaming settings to pick up the current plan limits.', 'webcam-2way-videochat' ) . '</p>';
         } else {
             echo '<h3><span class="dashicons dashicons-video-alt2" aria-hidden="true"></span> ' . esc_html__( 'First live test', 'webcam-2way-videochat' ) . '</h3><ol>';
