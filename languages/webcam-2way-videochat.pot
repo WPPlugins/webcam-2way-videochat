@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2.
 msgid ""
 msgstr ""
-"Project-Id-Version: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat 7.0.0.15\n"
+"Project-Id-Version: 2Way VideoCalls and Random Chat - HTML5 Webcam Videochat 7.0.0.16\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/webcam-2way-videochat\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-20T11:54:26+00:00\n"
+"POT-Creation-Date: 2026-12-26T08:54:54+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: webcam-2way-videochat\n"
@@ -119,500 +119,715 @@ msgstr ""
 msgid "POST is required."
 msgstr ""
 
-#: inc/class-streaming-connect.php:76
-msgid "VideoWhisper connection"
-msgstr ""
-
-#: inc/class-streaming-connect.php:77
-#: inc/webcamapp.php:677
-msgid "Account"
-msgstr ""
-
-#: inc/class-streaming-connect.php:77
-msgid "Support"
-msgstr ""
-
-#: inc/class-streaming-connect.php:82
+#: inc/class-streaming-connect.php:89
 msgid "Contact options"
 msgstr ""
 
-#: inc/class-streaming-connect.php:83
-msgid "Existing contact"
-msgstr ""
-
-#: inc/class-streaming-connect.php:83
-#: inc/class-streaming-connect.php:1005
+#: inc/class-streaming-connect.php:90
+#: inc/class-streaming-connect.php:1279
 msgid "New contact"
 msgstr ""
 
 #: inc/class-streaming-connect.php:90
+msgid "Existing contact"
+msgstr ""
+
+#: inc/class-streaming-connect.php:97
+msgid "Email verification"
+msgstr ""
+
+#: inc/class-streaming-connect.php:98
+msgid "Get Email Code"
+msgstr ""
+
+#: inc/class-streaming-connect.php:98
+msgid "Already Have a Code"
+msgstr ""
+
+#: inc/class-streaming-connect.php:104
+msgid "Already contacted VideoWhisper about a project or created an account? Use the same email address to find your services."
+msgstr ""
+
+#: inc/class-streaming-connect.php:105
+msgid "Use existing contact"
+msgstr ""
+
+#: inc/class-streaming-connect.php:111
 #: inc/crm-client-adapter.php:43
 #: inc/webcamapp.php:810
 msgid "Name"
 msgstr ""
 
-#: inc/class-streaming-connect.php:91
+#: inc/class-streaming-connect.php:112
+#: inc/class-streaming-connect.php:1191
 #: inc/webcamapp.php:811
 #: inc/webcamapp.php:823
 msgid "Email"
 msgstr ""
 
-#: inc/class-streaming-connect.php:92
+#: inc/class-streaming-connect.php:113
 msgid "PIN or login code"
 msgstr ""
 
-#: inc/class-streaming-connect.php:98
+#: inc/class-streaming-connect.php:119
 msgid "Provider terms"
 msgstr ""
 
-#: inc/class-streaming-connect.php:98
+#: inc/class-streaming-connect.php:119
 msgid "Provider privacy policy"
 msgstr ""
 
-#: inc/class-streaming-connect.php:98
+#: inc/class-streaming-connect.php:119
 #: inc/crm-client-adapter.php:42
 msgid "Contact support"
 msgstr ""
 
-#: inc/class-streaming-connect.php:103
+#: inc/class-streaming-connect.php:124
 msgid "Review the assigned department, its fields and the details you selected before sending the request in VideoWhisper."
 msgstr ""
 
-#: inc/class-streaming-connect.php:104
+#: inc/class-streaming-connect.php:125
 msgid "Message"
 msgstr ""
 
-#: inc/class-streaming-connect.php:105
+#: inc/class-streaming-connect.php:126
 msgid "Optional site details"
 msgstr ""
 
-#: inc/class-streaming-connect.php:106
+#: inc/class-streaming-connect.php:127
 msgid "VideoWhisper plugins, versions and activation status"
 msgstr ""
 
-#: inc/class-streaming-connect.php:107
+#: inc/class-streaming-connect.php:128
 msgid "All installed WordPress plugins and the active theme, including versions and activation status"
 msgstr ""
 
-#: inc/class-streaming-connect.php:107
+#: inc/class-streaming-connect.php:128
 msgid "All installed plugins, versions and activation status"
 msgstr ""
 
-#: inc/class-streaming-connect.php:109
+#: inc/class-streaming-connect.php:130
 msgid "Review support request on VideoWhisper"
 msgstr ""
 
-#: inc/class-streaming-connect.php:225
+#: inc/class-streaming-connect.php:252
 msgid "Previous connection and custom provider settings"
 msgstr ""
 
-#: inc/class-streaming-connect.php:225
+#: inc/class-streaming-connect.php:252
 msgid "Open VideoWhisper account setup"
 msgstr ""
 
-#: inc/class-streaming-connect.php:513
+#: inc/class-streaming-connect.php:556
 msgid "Create a testing account"
 msgstr ""
 
 #. translators: 1: organization name, 2: organization plan name.
-#: inc/class-streaming-connect.php:516
+#: inc/class-streaming-connect.php:559
 #, php-format
 msgid "Organization: %1$s. Organization plan: %2$s."
 msgstr ""
 
 #. translators: 1: organization name, 2: organization plan name.
-#: inc/class-streaming-connect.php:516
+#: inc/class-streaming-connect.php:559
 msgid "Not reported"
 msgstr ""
 
-#: inc/class-streaming-connect.php:519
+#: inc/class-streaming-connect.php:562
 msgid "Unlimited"
 msgstr ""
 
 #. translators: 1: accounts counted toward the provider’s creation quota, 2: available new slots.
-#: inc/class-streaming-connect.php:521
+#: inc/class-streaming-connect.php:564
 #, php-format
 msgid "Shared organization accounts in use: %1$s. Slots available to you: %2$s."
 msgstr ""
 
 #. translators: 1: accounts counted toward the provider’s creation quota, 2: available new slots.
-#: inc/class-streaming-connect.php:521
+#: inc/class-streaming-connect.php:564
 #, php-format
 msgid "Accounts in use under your allowance: %1$s. Slots available: %2$s."
 msgstr ""
 
-#: inc/class-streaming-connect.php:524
+#: inc/class-streaming-connect.php:567
 msgid "The provider has not reported account availability. Refresh the account list to check again."
 msgstr ""
 
 #. translators: %s: account plan name provided by the CRM.
-#: inc/class-streaming-connect.php:527
+#: inc/class-streaming-connect.php:570
 #, php-format
 msgid "New account plan: %s"
 msgstr ""
 
 #. translators: %s: account plan name provided by the CRM.
-#: inc/class-streaming-connect.php:527
+#: inc/class-streaming-connect.php:570
 msgid "Confirmed by the provider when the account is created"
 msgstr ""
 
-#: inc/class-streaming-connect.php:779
+#: inc/class-streaming-connect.php:847
 msgid "Open this connection screen in a signed-in WordPress administrator session."
 msgstr ""
 
-#: inc/class-streaming-connect.php:809
+#: inc/class-streaming-connect.php:880
 msgid "Callback website proof rejected."
 msgstr ""
 
-#: inc/class-streaming-connect.php:825
+#: inc/class-streaming-connect.php:896
 msgid "I agree to send this website and plugin identifier, my contact details and selected registration answers to VideoWhisper CRM for account setup and support."
 msgstr ""
 
-#: inc/class-streaming-connect.php:832
+#: inc/class-streaming-connect.php:903
 msgid "Review callback changes"
 msgstr ""
 
 #. translators: %s: streaming account name.
-#: inc/class-streaming-connect.php:834
+#: inc/class-streaming-connect.php:905
 #, php-format
 msgid "Streaming account: %s"
 msgstr ""
 
-#: inc/class-streaming-connect.php:835
+#: inc/class-streaming-connect.php:906
 msgid "Replacing a callback can interrupt applications that use the previous address. Confirm this streaming account is ready to use with this installation."
 msgstr ""
 
 #. translators: %s: hostname of the provider account's current callback.
-#: inc/class-streaming-connect.php:840
+#: inc/class-streaming-connect.php:911
 #, php-format
 msgid "Currently configured on %s"
 msgstr ""
 
-#: inc/class-streaming-connect.php:842
+#: inc/class-streaming-connect.php:913
 msgid "Currently empty"
 msgstr ""
 
-#: inc/class-streaming-connect.php:842
+#: inc/class-streaming-connect.php:913
 msgid "A different address is configured"
 msgstr ""
 
-#: inc/class-streaming-connect.php:844
+#: inc/class-streaming-connect.php:915
 msgid "Proposed callback"
 msgstr ""
 
-#: inc/class-streaming-connect.php:849
+#: inc/class-streaming-connect.php:920
 msgid "Confirm and replace callback"
 msgstr ""
 
-#: inc/class-streaming-connect.php:851
+#: inc/class-streaming-connect.php:922
 msgid "The provider needs an update before this change can be confirmed here. Contact support to review the callback on your account."
 msgstr ""
 
-#: inc/class-streaming-connect.php:854
+#: inc/class-streaming-connect.php:925
 msgid "Dismiss callback review"
 msgstr ""
 
-#: inc/class-streaming-connect.php:859
+#: inc/class-streaming-connect.php:931
 msgid "Video bitrate limit (kbps)"
 msgstr ""
 
-#: inc/class-streaming-connect.php:860
+#: inc/class-streaming-connect.php:932
 msgid "Audio bitrate limit (kbps)"
 msgstr ""
 
-#: inc/class-streaming-connect.php:861
+#: inc/class-streaming-connect.php:933
 msgid "Maximum video width"
 msgstr ""
 
-#: inc/class-streaming-connect.php:862
+#: inc/class-streaming-connect.php:934
 msgid "Maximum video height"
 msgstr ""
 
-#: inc/class-streaming-connect.php:863
+#: inc/class-streaming-connect.php:935
 msgid "Maximum frame rate"
 msgstr ""
 
-#: inc/class-streaming-connect.php:864
+#: inc/class-streaming-connect.php:936
 msgid "Maximum connections"
 msgstr ""
 
-#: inc/class-streaming-connect.php:865
+#: inc/class-streaming-connect.php:937
 msgid "Total bitrate limit (kbps)"
 msgstr ""
 
-#: inc/class-streaming-connect.php:867
+#: inc/class-streaming-connect.php:939
 msgid "Connected streaming account"
 msgstr ""
 
-#: inc/class-streaming-connect.php:868
+#: inc/class-streaming-connect.php:940
 msgid "Account name"
 msgstr ""
 
-#: inc/class-streaming-connect.php:869
+#: inc/class-streaming-connect.php:941
 msgid "Streaming plan"
 msgstr ""
 
-#: inc/class-streaming-connect.php:869
+#: inc/class-streaming-connect.php:941
 msgid "Refresh account details to retrieve the current plan."
 msgstr ""
 
-#: inc/class-streaming-connect.php:877
+#: inc/class-streaming-connect.php:949
 msgid "Refresh account details to check the provider callback."
 msgstr ""
 
-#: inc/class-streaming-connect.php:879
+#: inc/class-streaming-connect.php:951
 msgid "Configured for this site"
 msgstr ""
 
-#: inc/class-streaming-connect.php:880
+#: inc/class-streaming-connect.php:952
 msgid "Callback setup required"
 msgstr ""
 
 #. translators: %s: hostname of the currently configured callback.
-#: inc/class-streaming-connect.php:884
+#: inc/class-streaming-connect.php:956
 #, php-format
 msgid "A different callback is configured on %s"
 msgstr ""
 
 #. translators: %s: hostname of the currently configured callback.
-#: inc/class-streaming-connect.php:884
+#: inc/class-streaming-connect.php:956
 msgid "A different callback is configured"
 msgstr ""
 
-#: inc/class-streaming-connect.php:889
+#: inc/class-streaming-connect.php:961
 msgid "Last refreshed"
 msgstr ""
 
-#: inc/class-streaming-connect.php:892
+#: inc/class-streaming-connect.php:964
 msgid "Refresh account details"
 msgstr ""
 
-#: inc/class-streaming-connect.php:893
+#: inc/class-streaming-connect.php:965
 msgid "Sync streaming settings"
 msgstr ""
 
-#: inc/class-streaming-connect.php:894
+#: inc/class-streaming-connect.php:966
 msgid "Review or configure callback"
 msgstr ""
 
-#: inc/class-streaming-connect.php:901
+#: inc/class-streaming-connect.php:973
 msgid "Switch or create an account"
 msgstr ""
 
-#: inc/class-streaming-connect.php:904
+#: inc/class-streaming-connect.php:978
+msgid "Use the connected Updater contact"
+msgstr ""
+
+#: inc/class-streaming-connect.php:979
+msgid "Verified contact"
+msgstr ""
+
+#: inc/class-streaming-connect.php:980
+msgid "Choose the streaming account separately. You can switch accounts later without signing in again while your contact session is valid."
+msgstr ""
+
+#: inc/class-streaming-connect.php:983
+msgid "Use this contact to send the site URL and plugin identity to VideoWhisper and load my accounts."
+msgstr ""
+
+#: inc/class-streaming-connect.php:984
+msgid "Use this contact"
+msgstr ""
+
+#: inc/class-streaming-connect.php:986
+msgid "Set up VideoWhisper Updater"
+msgstr ""
+
+#: inc/class-streaming-connect.php:987
+msgid "You can use Email without installing anything else. To reuse a verified contact across plugins, install and activate VideoWhisper Updater, open its Connect tab and verify your email. Then return here."
+msgstr ""
+
+#: inc/class-streaming-connect.php:995
+msgid "Open Updater settings"
+msgstr ""
+
+#: inc/class-streaming-connect.php:997
+msgid "Get VideoWhisper Updater"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1019
+msgid "Service active"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1020
+msgid "Service deadline approaching. Check renewal options before the deadline."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1021
+msgid "Service paused. Check the account before trying to publish."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1022
+msgid "Trial ended. Refresh the account and sync the current plan."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1023
+msgid "Verify your website before publishing."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1024
+msgid "Existing account without a trial deadline"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1025
+msgid "Plan changed. Sync streaming settings to apply the new limits."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1030
+msgid "The last reported deadline has passed. Refresh the account before going live."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1030
+msgid "Refresh account details to check service availability."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1032
+msgid "Service deadline"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1034
+msgid "Some streaming callbacks still need review. Check the callback panel and sync again."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1036
+msgid "Refresh checks the provider without replacing your local settings. Sync imports the latest settings for this account."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1038
+#: inc/class-streaming-connect.php:1059
+#: inc/class-streaming-connect.php:1209
+msgid "First live test"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1043
+msgid "Service status and domain verification"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1053
+#: inc/class-streaming-connect.php:1212
+msgid "Downloads"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1053
+msgid "Use Updater to check the plugins included with your plan. Streaming settings are managed under Account."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1056
+msgid "Check for an optional plan bonus"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1056
+msgid "If you also use a participating plugin such as Picture Gallery, connect it with the same contact on this site. Check its Bonus tab and review the target account, duration and return plan before approving an offer. If several accounts use this domain, contact support to identify the right account. A bonus is never applied automatically."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1057
+msgid "After activation or expiry, return to Account and sync streaming settings to pick up the current plan limits."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1060
+msgid "Select your account and check the streaming callbacks."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1064
+msgid "HTTPS detected. Allow camera and microphone access when prompted."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1064
+msgid "Use an HTTPS site for camera and microphone access. Localhost is suitable for development."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1065
+msgid "Create a two-way room. Start the call and join with a second authorized user in another browser. Check both cameras."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1066
+msgid "Open the setup checklist"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1067
+msgid "Check that the second browser receives moving video and audio. If it fails, check site verification, permissions and the selected server before retrying."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1072
 msgid "Request setup or account support"
 msgstr ""
 
-#: inc/class-streaming-connect.php:913
+#: inc/class-streaming-connect.php:1141
+msgid "To request a new email, start again with your address."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1145
+msgid "Please wait a full minute between requests, then try again."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1146
+msgid "We could not confirm delivery. Check your inbox or try again in a minute."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1147
+msgid "Another email was requested. Use the code from the latest message."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1156
+msgid "Resend code"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1156
+msgid "Available once a minute for 15 minutes."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1162
 #: inc/webcamapp.php:794
 msgid "Connect to VideoWhisper"
 msgstr ""
 
-#: inc/class-streaming-connect.php:913
-msgid "Optional turnkey streaming setup: request an account where offered, or connect an existing streaming account and configure compatible settings automatically. Manual server settings remain available without connecting. Service availability, capacity and plan terms are determined by the provider."
+#: inc/class-streaming-connect.php:1162
+msgid "Connecting is free and optional. For live video, enter your own compatible server settings or connect to import settings from a VideoWhisper account."
 msgstr ""
 
-#: inc/class-streaming-connect.php:917
+#: inc/class-streaming-connect.php:1163
+msgid "What does a free connection include?"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1163
+msgid "Get help with your site and find earlier support requests. Connecting does not unlock plugin features or buy a plan."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1163
+msgid "Where available, you can separately choose a free streaming trial or free relay hosting for managing multiple sites. Check the service limits and duration before signing up. Premium tools for AI-assisted WordPress management, optimization and security are separate products."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1167
 msgid "Choose a different contact name with at least three characters. Use your own name and avoid reserved names such as Admin."
 msgstr ""
 
-#: inc/class-streaming-connect.php:918
-msgid "This email is already registered. Use the existing contact form below to request a login code."
+#: inc/class-streaming-connect.php:1168
+msgid "This email is already registered. Request a login code under Existing contact."
 msgstr ""
 
-#: inc/class-streaming-connect.php:919
+#: inc/class-streaming-connect.php:1169
 msgid "Too many registration attempts. Wait before trying again. If a code has arrived, use the existing contact form."
 msgstr ""
 
-#: inc/class-streaming-connect.php:920
+#: inc/class-streaming-connect.php:1170
 msgid "Registration could not be confirmed. Check your email address and the required fields. If a code has arrived, use the existing contact form."
 msgstr ""
 
-#: inc/class-streaming-connect.php:923
+#: inc/class-streaming-connect.php:1173
 msgid "This provider needs the safe callback provisioning update. No callback or manual setting was changed. Use manual setup or ask the provider to enable the atomic callback API."
 msgstr ""
 
-#: inc/class-streaming-connect.php:924
+#: inc/class-streaming-connect.php:1174
 msgid "The request failed. Check the email code, selected account and provider availability. If you were configuring a callback, start a new review to verify the current value. Existing streaming settings were retained."
 msgstr ""
 
-#: inc/class-streaming-connect.php:925
+#: inc/class-streaming-connect.php:1175
 msgid "The support draft could not be prepared. Check the connection and try again."
 msgstr ""
 
-#: inc/class-streaming-connect.php:926
+#: inc/class-streaming-connect.php:1176
 msgid "The callback review expired or the account changed. Select the account again to review its current callback."
 msgstr ""
 
-#: inc/class-streaming-connect.php:927
+#: inc/class-streaming-connect.php:1177
 msgid "The shared contact changed or expired. Refresh the Updater connection and choose the contact again."
 msgstr ""
 
-#: inc/class-streaming-connect.php:928
+#: inc/class-streaming-connect.php:1178
 msgid "This account has a login callback for another plugin or site. Choose a separate account for this plugin."
 msgstr ""
 
-#: inc/class-streaming-connect.php:929
+#: inc/class-streaming-connect.php:1179
 msgid "Another active streaming plugin already uses this account. Choose a different account."
 msgstr ""
 
-#: inc/class-streaming-connect.php:930
+#: inc/class-streaming-connect.php:1180
 msgid "Another streaming account change is in progress. Try again shortly."
 msgstr ""
 
-#: inc/class-streaming-connect.php:934
-#: inc/class-streaming-connect.php:936
-msgid "Shared VideoWhisper contact"
+#: inc/class-streaming-connect.php:1185
+msgid "The Updater contact changed or expired. Confirm the new contact or use email. Your imported streaming settings are retained."
 msgstr ""
 
-#: inc/class-streaming-connect.php:936
-msgid "Use the existing contact to load accounts from VideoWhisper. Choose the streaming account for this plugin separately."
+#: inc/class-streaming-connect.php:1190
+msgid "Connection method"
 msgstr ""
 
-#: inc/class-streaming-connect.php:938
-msgid "Use this contact"
+#: inc/class-streaming-connect.php:1191
+msgid "Updater"
 msgstr ""
 
-#: inc/class-streaming-connect.php:940
-msgid "Renew the shared contact in its source plugin, or connect a different contact here."
-msgstr ""
-
-#: inc/class-streaming-connect.php:943
+#: inc/class-streaming-connect.php:1201
 msgid "Confirm your email"
 msgstr ""
 
-#: inc/class-streaming-connect.php:945
-msgid "Check your email for the latest code. Confirmation may finish creating the account requested during registration."
+#: inc/class-streaming-connect.php:1203
+msgid "Allow a minute or two for delivery. Check your spam or junk folder and use the latest code. Confirmation may finish creating the account requested during registration."
 msgstr ""
 
-#: inc/class-streaming-connect.php:945
+#: inc/class-streaming-connect.php:1203
 msgid "Email confirmation or login code"
 msgstr ""
 
-#: inc/class-streaming-connect.php:945
+#: inc/class-streaming-connect.php:1203
 msgid "Confirm email and finish account setup"
 msgstr ""
 
-#: inc/class-streaming-connect.php:947
+#: inc/class-streaming-connect.php:1206
 msgid "This CRM login session expired. Disconnect it below, then request a new email code. Imported manual settings continue to work."
 msgstr ""
 
-#: inc/class-streaming-connect.php:963
+#: inc/class-streaming-connect.php:1208
+#: inc/webcamapp.php:677
+msgid "Account"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1210
+msgid "Support"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1211
+msgid "Bonus"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1216
+msgid "VideoWhisper connection"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1224
+msgid "Updater contact"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1224
+msgid "Email contact"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1224
+msgid "Connected before contact labels were available."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1232
 msgid "Back to connected account"
 msgstr ""
 
-#: inc/class-streaming-connect.php:964
+#: inc/class-streaming-connect.php:1233
+msgid "Choose one account for this plugin. Importing updates its streaming settings and checks the site callbacks. Use a separate account for each streaming plugin so that sign-in reaches the right room."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1234
 msgid "Your streaming accounts"
 msgstr ""
 
-#: inc/class-streaming-connect.php:964
+#: inc/class-streaming-connect.php:1234
 msgid "Streaming account"
 msgstr ""
 
-#: inc/class-streaming-connect.php:964
+#: inc/class-streaming-connect.php:1234
 msgid "Setup"
 msgstr ""
 
-#: inc/class-streaming-connect.php:969
+#: inc/class-streaming-connect.php:1239
 msgid "Related to this site"
 msgstr ""
 
-#: inc/class-streaming-connect.php:970
+#: inc/class-streaming-connect.php:1240
 msgid "Current account for this plugin"
 msgstr ""
 
-#: inc/class-streaming-connect.php:971
+#: inc/class-streaming-connect.php:1241
 msgid "Updater account"
 msgstr ""
 
-#: inc/class-streaming-connect.php:973
+#: inc/class-streaming-connect.php:1244
+msgid "Used by another active streaming plugin. Select a different account or create one below if available."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1248
 msgid "Use this account"
 msgstr ""
 
-#: inc/class-streaming-connect.php:974
+#: inc/class-streaming-connect.php:1249
 msgid "Use account and configure callback"
 msgstr ""
 
-#: inc/class-streaming-connect.php:977
+#: inc/class-streaming-connect.php:1252
 msgid "Refresh account list"
 msgstr ""
 
-#: inc/class-streaming-connect.php:980
+#: inc/class-streaming-connect.php:1255
 msgid "Suggested by the provider"
 msgstr ""
 
-#: inc/class-streaming-connect.php:982
+#: inc/class-streaming-connect.php:1257
 msgid "The provider checks availability when you create the account. It uses your site domain first, then adds the plugin name and a number if needed."
 msgstr ""
 
 #. translators: %s: account name returned after an account creation request.
-#: inc/class-streaming-connect.php:985
+#: inc/class-streaming-connect.php:1260
 #, php-format
 msgid "Account returned by the provider: %s"
 msgstr ""
 
-#: inc/class-streaming-connect.php:989
+#: inc/class-streaming-connect.php:1264
 msgid "Create a testing account for this website under the provider’s current account terms and quota. This may send an account email. Existing domain accounts are not replaced."
 msgstr ""
 
-#: inc/class-streaming-connect.php:989
+#: inc/class-streaming-connect.php:1264
 msgid "Create testing account"
 msgstr ""
 
-#: inc/class-streaming-connect.php:991
+#: inc/class-streaming-connect.php:1266
 msgid "The provider is not offering another testing account for this contact right now."
 msgstr ""
 
-#: inc/class-streaming-connect.php:999
-msgid "Existing VideoWhisper contact"
-msgstr ""
-
-#: inc/class-streaming-connect.php:1000
+#: inc/class-streaming-connect.php:1277
 msgid "Email a login code"
 msgstr ""
 
-#: inc/class-streaming-connect.php:1001
-msgid "Already have a code?"
-msgstr ""
-
-#: inc/class-streaming-connect.php:1003
+#: inc/class-streaming-connect.php:1277
 msgid "Connect with this code"
 msgstr ""
 
-#: inc/class-streaming-connect.php:1007
+#: inc/class-streaming-connect.php:1281
+msgid "Load the questions first. Registering and confirming your email can create a Free Trial streaming account, subject to availability. No purchase is required."
+msgstr ""
+
+#: inc/class-streaming-connect.php:1282
 msgid "Load registration form"
 msgstr ""
 
-#: inc/class-streaming-connect.php:1013
+#: inc/class-streaming-connect.php:1288
 msgid "Website"
 msgstr ""
 
-#: inc/class-streaming-connect.php:1019
+#: inc/class-streaming-connect.php:1294
 msgid "Select at least one option."
 msgstr ""
 
-#: inc/class-streaming-connect.php:1027
+#: inc/class-streaming-connect.php:1302
 msgid "Select an option"
 msgstr ""
 
-#: inc/class-streaming-connect.php:1036
+#: inc/class-streaming-connect.php:1311
 msgid "I accept the displayed registration terms and request a streaming account for this website where offered."
 msgstr ""
 
-#: inc/class-streaming-connect.php:1036
+#: inc/class-streaming-connect.php:1311
 #: inc/crm-client-adapter.php:46
 msgid "Register with VideoWhisper"
 msgstr ""
 
-#: inc/class-streaming-connect.php:1037
+#: inc/class-streaming-connect.php:1312
 msgid "Registration terms"
 msgstr ""
 
-#: inc/class-streaming-connect.php:1045
+#: inc/class-streaming-connect.php:1321
+msgid "Start again or change email"
+msgstr ""
+
+#: inc/class-streaming-connect.php:1324
 msgid "Disconnect CRM session"
 msgstr ""
 
-#: inc/class-streaming-connect.php:1045
+#: inc/class-streaming-connect.php:1324
 msgid "Disconnecting removes this administrator’s local CRM session only. Imported manual settings, meetings and provider accounts are retained; remote session retention and revocation follow provider policy."
 msgstr ""
 

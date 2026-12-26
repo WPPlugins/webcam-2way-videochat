@@ -10,7 +10,7 @@ License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.9
 Requires PHP: 8.2
 Tested up to: 7.2
-Stable tag: 7.0.0.15
+Stable tag: 7.0.0.16
 Add private 1-to-1 video call rooms and random video chat to WordPress with browser-based WebRTC and shareable room links.
 
 == Description ==
@@ -96,6 +96,9 @@ See the FAQ for the optional VideoWhisper Remote Connect service, including what
 
 == Installation ==
 
+Connect is optional. Use your own server settings or approve an email or Updater connection. Loading registration sends the site URL to VideoWhisper. Email verification stores a masked contact label. The original administrator can resend once per minute for 15 minutes using a temporary record of the email, request type and registration name when required. Pick a separate account for each streaming plugin. Check the plan, verify the site if required and sync after a plan change. Review callbacks before testing in two browsers.
+
+
 * This plugin requires a specific HTML5 WebRTC live streaming relay for the live streaming features. Before installing this make sure all hosting requirements are met: 
 https://videowhisper.com/?p=Requirements
 * Enable the plugin from Wordpress admin area and fill the "Settings", including live streaming configuration
@@ -170,6 +173,10 @@ Terms of Use: https://consult.videowhisper.com/terms-of-use/
 Privacy Policy: https://consult.videowhisper.com/privacy-policy/
 
 == Changelog ==
+
+= 7.0.0.16 =
+* Start with a new contact or a connected Updater. Request an email code or enter an existing code in separate tabs.
+* Review streaming accounts, refresh service status, sync settings and switch accounts without reconnecting. Check verification and callbacks before a first live test.
 
 = 7.0.0.15 =
 * Use the account name returned by the provider. Refresh the account list for the current suggestion before creating another account.

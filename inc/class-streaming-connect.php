@@ -1,5 +1,5 @@
 <?php
-/** Generated streaming account client v1; source wordpress/tools/connect, revision d9f123b1199b. */
+/** Generated streaming account client v1; source wordpress/tools/connect, revision 208d88add932. */
 namespace VideoWhisper\VideoCalls\StreamingConnect;
 defined( 'ABSPATH' ) || exit;
 
@@ -55,7 +55,7 @@ trait ConnectCore {
             $query = array();
             wp_parse_str( wp_parse_url( $page, PHP_URL_QUERY ) ?? '', $query );
             if ( current_user_can( 'manage_options' ) && self::connect_query( 'page' ) === ( $query['page'] ?? '' ) ) {
-                wp_enqueue_style( $slug . '-connect', plugins_url( $file, __FILE__ ), array(), 'd9f123b1199b' );
+                wp_enqueue_style( $slug . '-connect', plugins_url( $file, __FILE__ ), array(), '208d88add932' );
             }
         } );
     }
@@ -72,16 +72,37 @@ trait ConnectCore {
         echo '</nav>';
     }
 
-    private static function workflow_tabs( string $base, bool $support ): void {
-        self::navigation( $base, 'connect_view', $support ? 'support' : '', __( 'VideoWhisper connection', 'webcam-2way-videochat' ), array(
-            '' => __( 'Account', 'webcam-2way-videochat' ), 'support' => __( 'Support', 'webcam-2way-videochat' ),
-        ) );
+    /** Use a short label only. Email confirmation does not need a second copy of the contact address. */
+    private static function contact_hint( $email ): string {
+        if ( ! is_string( $email ) || ! is_email( $email ) ) {
+            return '';
+        }
+        list( $local, $domain ) = explode( '@', $email, 2 );
+        return substr( $local, 0, 1 ) . '•••@' . $domain;
     }
 
-    private static function contact_navigation( string $base, string $selected ): void {
-        self::navigation( $base, 'contact', $selected, __( 'Contact options', 'webcam-2way-videochat' ), array(
-            'existing' => __( 'Existing contact', 'webcam-2way-videochat' ), 'new' => __( 'New contact', 'webcam-2way-videochat' ),
+    private static function email_navigation( string $base ): string {
+        $choice = self::connect_query( 'contact' );
+        if ( ! in_array( $choice, array( 'new', 'existing' ), true ) ) {
+            $choice = 'email' === self::connect_query( 'connect_method' ) ? 'existing' : 'new';
+        }
+        self::navigation( add_query_arg( 'connect_method', 'email', $base ), 'contact', $choice, __( 'Contact options', 'webcam-2way-videochat' ), array(
+            'new' => __( 'New contact', 'webcam-2way-videochat' ), 'existing' => __( 'Existing contact', 'webcam-2way-videochat' ),
         ) );
+        return $choice;
+    }
+
+    private static function code_navigation( string $base ): string {
+        $choice = 'code' === self::connect_query( 'email_action' ) ? 'code' : 'request';
+        self::navigation( add_query_arg( array( 'connect_method' => 'email', 'contact' => 'existing' ), $base ), 'email_action', $choice, __( 'Email verification', 'webcam-2way-videochat' ), array(
+            'request' => __( 'Get Email Code', 'webcam-2way-videochat' ), 'code' => __( 'Already Have a Code', 'webcam-2way-videochat' ),
+        ) );
+        return 'code' === $choice ? 'code_login' : 'login';
+    }
+
+    private static function existing_link( string $base ): void {
+        echo '<p>' . esc_html__( 'Already contacted VideoWhisper about a project or created an account? Use the same email address to find your services.', 'webcam-2way-videochat' ) . '</p>';
+        echo '<a class="button" href="' . esc_url( add_query_arg( 'connect_method', 'email', $base ) ) . '">' . esc_html__( 'Use existing contact', 'webcam-2way-videochat' ) . '</a>';
     }
 
     private static function contact_inputs( string $slug, bool $name = false, bool $code = false ): void {
@@ -183,6 +204,12 @@ final class Connection {
             'action' => 'webcam_2way_videochat_streaming_connect',
             'page' => $page,
             'legacy_callbacks' => true,
+            'sync_callbacks' => static function () use ( $host ) {
+                return $host::streamingSecuritySync( true, false );
+            },
+            'callback_status' => static function () use ( $host ) {
+                return $host::streamingSecurityState()['status'] ?? 'unavailable';
+            },
             'uses_provider' => static function () use ( $option ): bool {
                 $settings = (array) get_option( $option, array() );
                 $origin = $settings['vwsRemoteURL'] ?? '';
@@ -231,7 +258,12 @@ final class Connection {
         if ( ! ( self::$adapter['uses_provider'] )() ) throw self::failure();
         $before = get_option( $option, array() );
         if ( ! is_array( $before ) ) throw self::failure();
-        $fields = array( 'vwsSocket', 'vwsToken', 'vwsAccount', 'webrtcServer', 'webrtcVideoBitrate', 'webrtcAudioBitrate',
+        $socket = is_string( $settings['vwsSocket'] ?? null ) ? wp_parse_url( $settings['vwsSocket'] ) : false;
+        if ( ! $socket || empty( $socket['host'] ) || ! in_array( $socket['scheme'] ?? '', array( 'https', 'wss' ), true ) || isset( $socket['user'] ) || isset( $socket['pass'] ) ) throw self::failure();
+        foreach ( array( 'maxWidth' => 'webrtcVideoWidth', 'maxHeight' => 'webrtcVideoHeight', 'maxFramerate' => 'webrtcVideoFramerate', 'totalConnections' => 'maxConnections' ) as $source => $alias ) {
+            if ( isset( $settings[ $source ] ) && ! isset( $settings[ $alias ] ) ) $settings[ $alias ] = $settings[ $source ];
+        }
+        $fields = array( 'vwsSocket', 'vwsToken', 'vwsAccount', 'webrtcServer', 'webrtcVideoBitrate', 'webrtcAudioBitrate', 'webrtcVideoWidth', 'webrtcVideoHeight', 'webrtcVideoFramerate', 'maxConnections',
             'maxVideoBitrate', 'maxAudioBitrate', 'maxWidth', 'maxHeight', 'maxFramerate', 'totalConnections', 'totalBitrate' );
         if ( 'VWvideoChatOptions' !== $option ) $fields = array_merge( $fields, array( 'rtmpServer', 'videowhisperRTMP', 'videowhisperHLS', 'broadcastPin', 'playbackPin' ) );
         if ( 'VWliveStreamingOptions' === $option ) $fields = array_merge( $fields, array( 'videowhisperDASH', 'vwsURL' ) );
@@ -346,6 +378,8 @@ final class Connection {
             'remote_token' => $source['remote_token'],
             'expires' => (int) $source['expires'],
             'account_token' => is_string( $source['account_token'] ?? null ) ? $source['account_token'] : '',
+            'contact_hint' => self::contact_hint( $source['email'] ?? '' ),
+            'account_name' => self::label( $source['account_name'] ?? '' ),
             'label' => self::label( $source['label'] ?? '' ),
         );
     }
@@ -423,6 +457,8 @@ final class Connection {
     private static function project_accounts( array $state, array $response, array $accounts ): array {
         $host = self::site_host( home_url( '/' ) );
         $state['accounts'] = array();
+        $state['plans'] = array();
+        $state['in_use'] = array();
         $state['site_accounts'] = array();
         unset( $state['suggested_account_name'] );
         $suggestion = $response['suggested_account_name'] ?? null;
@@ -432,6 +468,8 @@ final class Connection {
         $current = isset( self::$adapter['current_account'] ) ? ( self::$adapter['current_account'] )() : '';
         foreach ( $accounts as $id => $account ) {
             $state['accounts'][ $id ] = $account['name'];
+            $state['plans'][ $id ] = self::label( $account['plan_name'] ?? '' );
+            if ( self::account_in_use( $account['token'] ) ) $state['in_use'][ $id ] = true;
             if ( $current !== '' && $account['name'] === $current && empty( $state['selected_name'] ) ) {
                 $state['selected_id'] = $id;
                 $state['selected_name'] = $current;
@@ -447,6 +485,9 @@ final class Connection {
             }
         }
 
+        if ( ! empty( $state['selected_id'] ) && ( $state['accounts'][ $state['selected_id'] ] ?? null ) !== ( $state['selected_name'] ?? null ) ) {
+            unset( $state['selected_name'], $state['selected_id'], $state['account_details'], $state['callback_required'] );
+        }
         $quota = $response['accounts_quota'] ?? null;
         foreach ( array( 'organization_name', 'organization_plan_name' ) as $field ) {
             if ( array_key_exists( $field, $response ) ) $state[ $field ] = self::label( $response[ $field ] );
@@ -487,7 +528,9 @@ final class Connection {
             if ( is_numeric( $value ) && is_finite( (float) $value ) && (float) $value >= 0 && (float) $value <= 1000000000 ) $limits[ $key ] = (float) $value;
         }
         return array(
-            'plan_name' => self::label( $info['plan_name'] ?? $account['plan_name'] ?? '' ),
+            'plan_name' => self::label( $response['settings']['planName'] ?? $info['plan_name'] ?? $account['plan_name'] ?? '' ),
+            'service' => self::service_info( $response['settings']['lifecycle'] ?? $account['lifecycle'] ?? array() ),
+            'binding' => hash( 'sha256', $account['token'] ),
             'limits' => $limits,
             'missing' => $inspection['missing'],
             'different' => $inspection['different'],
@@ -601,6 +644,18 @@ final class Connection {
             } else {
                 call_user_func( self::$adapter['import'], $inspection['settings'] );
             }
+            if ( isset( self::$adapter['sync_callbacks'] ) ) {
+                // Use the product's guarded callback writer, then verify the provider's actual saved state.
+                $sync = ( self::$adapter['sync_callbacks'] )();
+                try {
+                    $readback = self::request( 'settings', $credentials + array( 'token' => $account['token'] ) );
+                    $inspection = self::inspect_account( $account, $readback );
+                    $details = $readback;
+                } catch ( \Throwable $error ) {
+                    $sync = array();
+                }
+                $state['callback_status'] = self::label( $sync['status'] ?? 'unavailable' );
+            }
             $state['callback_required'] = $inspection['missing'];
             $state['selected_id'] = (int) $account['id'];
             $state['selected_name'] = $account['name'];
@@ -641,13 +696,20 @@ final class Connection {
     public static function perform( string $operation, array $input ): void {
         if ( ! current_user_can( 'manage_options' ) ) throw self::failure();
         $state = self::state();
+        if ( 'resend' === $operation ) {
+            self::resend_code( $state, $input );
+            return;
+        }
         if ( 'disconnect' === $operation ) {
+            delete_transient( self::retry_key() );
+            delete_transient( self::key() . '_form' );
             if ( isset( self::$adapter['previous'] ) ) self::save( array( 'ignore_previous' => true ) );
             else delete_option( self::key() );
             delete_transient( self::review_key() );
             return;
         }
         if ( 'use_shared_contact' === $operation ) {
+            if ( '1' !== ( $input['consent'] ?? '' ) ) throw self::failure();
             $contact = self::shared_contact();
             $revision = self::text( $input, 'contact_revision', 64 );
             if ( ! $contact || ! hash_equals( self::contact_revision( $contact ), $revision ) ) throw new \RuntimeException( 'shared_contact_changed' );
@@ -655,6 +717,8 @@ final class Connection {
             $response = self::request( 'accounts', self::credentials( $next ) );
             if ( ! hash_equals( $revision, self::contact_revision( self::shared_contact() ) ) ) throw new \RuntimeException( 'shared_contact_changed' );
             self::save( self::project_accounts( $next, $response, self::accounts( $response ) ) );
+            delete_transient( self::retry_key() );
+            delete_transient( self::key() . '_form' );
             delete_transient( self::review_key() );
             return;
         }
@@ -693,7 +757,9 @@ final class Connection {
                 if ( ! hash_equals( hash( 'sha256', wp_json_encode( $form ) ), hash( 'sha256', wp_json_encode( $current_form ) ) ) ) throw self::failure();
             }
             self::request( $operation, $body );
-            self::save( array( 'pending_email' => $email, 'consent' => time() ) );
+            $pending = array( 'pending_email' => $email, 'consent' => time() );
+            self::remember_request( $operation, $body, $pending );
+            self::save( $pending );
             return;
         }
         if ( in_array( $operation, array( 'confirm', 'code_login' ), true ) ) {
@@ -704,7 +770,8 @@ final class Connection {
             if ( ! $consented || ! is_string( $email ) || ! is_email( $email ) || '' === $pin ) throw self::failure();
             $data = self::request( 'confirm', array( 'email' => $email, 'pin' => $pin ) );
             if ( true !== ( $data['confirmed'] ?? false ) ) throw self::failure();
-            $next = array( 'contact_id' => $data['contact_id'] ?? null, 'remote_token' => $data['remote_token'] ?? null, 'expires' => $data['remote_token_expires'] ?? null, 'consent' => time() );
+            delete_transient( self::retry_key() );
+            $next = array( 'contact_hint' => self::contact_hint( $email ), 'contact_id' => $data['contact_id'] ?? null, 'remote_token' => $data['remote_token'] ?? null, 'expires' => $data['remote_token_expires'] ?? null, 'consent' => time() );
             if ( ! is_int( $next['expires'] ) || $next['expires'] < 0 ) throw self::failure();
             $next['expires'] = min( $next['expires'] ?: time() + 30 * DAY_IN_SECONDS, time() + 30 * DAY_IN_SECONDS );
             self::credentials( $next );
@@ -748,6 +815,7 @@ final class Connection {
             $inspection = self::inspect_account( $account, $details );
             if ( ! empty( $state['shared_contact'] ) && ! hash_equals( $credentials['remote_token'], self::credentials( $state )['remote_token'] ) ) throw new \RuntimeException( 'shared_contact_changed' );
             if ( 'refresh_selected' === $operation ) {
+                if ( isset( self::$adapter['callback_status'] ) ) $state['callback_status'] = ( self::$adapter['callback_status'] )();
                 $state['selected_id'] = (int) $id;
                 $state['selected_name'] = $account['name'];
                 $state['account_details'] = self::account_details( $account, $details, $inspection );
@@ -795,6 +863,9 @@ final class Connection {
             }
         }
         $query = array( 'connection_result' => $message, 'contact' => in_array( $operation, array( 'load', 'register' ), true ) ? 'new' : 'existing' );
+        if ( 'disconnect' === $operation ) unset( $query['contact'] );
+        if ( 'code_login' === $operation ) $query['email_action'] = 'code';
+        if ( 'use_shared_contact' === $operation && 'success' !== $message ) $query['connect_method'] = 'updater';
         if ( 'registration_login' === $message ) $query['contact'] = 'existing';
         if ( 'support' === $operation ) $query = array( 'connect_view' => 'support', 'connection_result' => 'support_failed' );
         if ( in_array( $operation, array( 'accounts', 'create', 'use_shared_contact' ), true ) || ( 'success' !== $message && in_array( $operation, array( 'import', 'provision' ), true ) ) ) $query['accounts'] = '1';
@@ -855,6 +926,7 @@ final class Connection {
     }
     private static function render_selected_account( array $state ): void {
         $details = is_array( $state['account_details'] ?? null ) ? $state['account_details'] : array();
+        self::service_panel( $state );
         $limits = array(
             'bitrate' => __( 'Video bitrate limit (kbps)', 'webcam-2way-videochat' ),
             'audioBitrate' => __( 'Audio bitrate limit (kbps)', 'webcam-2way-videochat' ),
@@ -900,6 +972,102 @@ final class Connection {
         }
         echo '</div><p><a href="' . esc_url( add_query_arg( 'accounts', '1', admin_url( self::$adapter['page'] ) ) ) . '">' . esc_html__( 'Switch or create an account', 'webcam-2way-videochat' ) . '</a></p></div>';
     }
+    private static function updater_panel( array $contact ): void {
+        echo '<div class="vws-connect-card">';
+        if ( $contact ) {
+            echo '<h3>' . esc_html__( 'Use the connected Updater contact', 'webcam-2way-videochat' ) . '</h3>';
+            echo '<p>' . esc_html( $contact['contact_hint'] ?: __( 'Verified contact', 'webcam-2way-videochat' ) ) . ' ' . esc_html( $contact['account_name'] ) . '</p>';
+            echo '<p>' . esc_html__( 'Choose the streaming account separately. You can switch accounts later without signing in again while your contact session is valid.', 'webcam-2way-videochat' ) . '</p>';
+            self::form( 'use_shared_contact' );
+            echo '<input type="hidden" name="contact_revision" value="' . esc_attr( self::contact_revision( $contact ) ) . '">';
+            echo '<p><label><input type="checkbox" name="consent" value="1" required> ' . esc_html__( 'Use this contact to send the site URL and plugin identity to VideoWhisper and load my accounts.', 'webcam-2way-videochat' ) . '</label></p>';
+            echo '<button class="button button-primary">' . esc_html__( 'Use this contact', 'webcam-2way-videochat' ) . '</button></form>';
+        } else {
+            echo '<h3>' . esc_html__( 'Set up VideoWhisper Updater', 'webcam-2way-videochat' ) . '</h3>';
+            echo '<p>' . esc_html__( 'You can use Email without installing anything else. To reuse a verified contact across plugins, install and activate VideoWhisper Updater, open its Connect tab and verify your email. Then return here.', 'webcam-2way-videochat' ) . '</p>';
+            self::updater_link();
+        }
+        echo '</div>';
+    }
+
+    private static function updater_link(): void {
+        if ( class_exists( 'VW_Updater_Settings' ) ) {
+            echo '<a class="button" href="' . esc_url( admin_url( 'index.php?page=vw-updater&tab=connect' ) ) . '">' . esc_html__( 'Open Updater settings', 'webcam-2way-videochat' ) . '</a>';
+        } else {
+            echo '<a class="button" href="https://consult.videowhisper.com/downloads/">' . esc_html__( 'Get VideoWhisper Updater', 'webcam-2way-videochat' ) . '</a>';
+        }
+    }
+
+    private static function service_info( $raw ): array {
+        if ( ! is_array( $raw ) ) return array();
+        $due = $raw['due_at'] ?? $raw['expires_at'] ?? 0;
+        return array(
+            'state' => self::label( $raw['state'] ?? '' ),
+            'due' => is_int( $due ) && $due > 0 && $due < 253402300800 ? $due : 0,
+        );
+    }
+
+    private static function service_panel( array $state ): void {
+        $details = $state['account_details'] ?? array();
+        $service = $details['service'] ?? array();
+        $saved = get_option( 'vws_crm_client_webcam_2way_videochat', array() );
+        if ( ! empty( $details['binding'] ) && ( $saved['fingerprint'] ?? null ) === $details['binding'] &&
+            ( $saved['checked'] ?? 0 ) > ( $details['refreshed'] ?? 0 ) && ! empty( $saved['status'] ) ) {
+            $service = self::service_info( $saved['status'] );
+        }
+        $labels = array(
+            'active' => __( 'Service active', 'webcam-2way-videochat' ),
+            'warning' => __( 'Service deadline approaching. Check renewal options before the deadline.', 'webcam-2way-videochat' ),
+            'paused' => __( 'Service paused. Check the account before trying to publish.', 'webcam-2way-videochat' ),
+            'trial_ended' => __( 'Trial ended. Refresh the account and sync the current plan.', 'webcam-2way-videochat' ),
+            'verification_required' => __( 'Verify your website before publishing.', 'webcam-2way-videochat' ),
+            'legacy' => __( 'Existing account without a trial deadline', 'webcam-2way-videochat' ),
+            'plan_changed' => __( 'Plan changed. Sync streaming settings to apply the new limits.', 'webcam-2way-videochat' ),
+        );
+        $phase = $service['state'] ?? '';
+        $due = $service['due'] ?? 0;
+        $over = $due && $due <= time() && in_array( $phase, array( 'active', 'warning', 'verification_required' ), true );
+        $message = $over ? __( 'The last reported deadline has passed. Refresh the account before going live.', 'webcam-2way-videochat' ) : ( $labels[ $phase ] ?? __( 'Refresh account details to check service availability.', 'webcam-2way-videochat' ) );
+        echo '<div class="vws-connect-steps"><strong class="' . esc_attr( $over || ! in_array( $phase, array( 'active', 'legacy' ), true ) ? 'vws-connect-expired' : '' ) . '">' . esc_html( $message ) . '</strong>';
+        if ( $due ) echo '<p>' . esc_html__( 'Service deadline', 'webcam-2way-videochat' ) . ' · ' . esc_html( wp_date( 'M j, Y H:i T', (int) $due ) ) . '</p>';
+        if ( ! empty( $state['callback_status'] ) && 'confirmed' !== $state['callback_status'] ) {
+            echo '<p>' . esc_html__( 'Some streaming callbacks still need review. Check the callback panel and sync again.', 'webcam-2way-videochat' ) . '</p>';
+        }
+        echo '<p>' . esc_html__( 'Refresh checks the provider without replacing your local settings. Sync imports the latest settings for this account.', 'webcam-2way-videochat' ) . '</p>';
+        self::status_link();
+        echo ' <a class="button" href="' . esc_url( add_query_arg( 'connect_view', 'setup', admin_url( self::$adapter['page'] ) ) ) . '">' . esc_html__( 'First live test', 'webcam-2way-videochat' ) . '</a></div>';
+    }
+
+    private static function status_link(): void {
+        $path = empty( self::$adapter['legacy_callbacks'] ) ? 'edit.php?post_type=vwconf_meeting&page=' : 'admin.php?page=';
+        echo '<a class="button" href="' . esc_url( admin_url( $path . 'vws-crm-' . self::$adapter['slug'] ) ) . '">' . esc_html__( 'Service status and domain verification', 'webcam-2way-videochat' ) . '</a>';
+    }
+
+    private static function secondary_panel( string $view, array $state, string $base ): void {
+        if ( 'support' === $view ) {
+            self::render_support();
+            return;
+        }
+        echo '<div class="vws-connect-card">';
+        if ( 'downloads' === $view ) {
+            echo '<h3>' . esc_html__( 'Downloads', 'webcam-2way-videochat' ) . '</h3><p>' . esc_html__( 'Use Updater to check the plugins included with your plan. Streaming settings are managed under Account.', 'webcam-2way-videochat' ) . '</p>';
+            self::updater_link();
+        } elseif ( 'bonus' === $view ) {
+            echo '<h3>' . esc_html__( 'Check for an optional plan bonus', 'webcam-2way-videochat' ) . '</h3><p>' . esc_html__( 'If you also use a participating plugin such as Picture Gallery, connect it with the same contact on this site. Check its Bonus tab and review the target account, duration and return plan before approving an offer. If several accounts use this domain, contact support to identify the right account. A bonus is never applied automatically.', 'webcam-2way-videochat' ) . '</p>';
+            echo '<p>' . esc_html__( 'After activation or expiry, return to Account and sync streaming settings to pick up the current plan limits.', 'webcam-2way-videochat' ) . '</p>';
+        } else {
+            echo '<h3><span class="dashicons dashicons-video-alt2" aria-hidden="true"></span> ' . esc_html__( 'First live test', 'webcam-2way-videochat' ) . '</h3><ol>';
+            echo '<li><a href="' . esc_url( $base ) . '">' . esc_html__( 'Select your account and check the streaming callbacks.', 'webcam-2way-videochat' ) . '</a></li>';
+            if ( self::selected_id( $state ) ) {
+                echo '<li>'; self::status_link(); echo '</li>';
+            }
+            echo '<li>' . esc_html( is_ssl() ? __( 'HTTPS detected. Allow camera and microphone access when prompted.', 'webcam-2way-videochat' ) : __( 'Use an HTTPS site for camera and microphone access. Localhost is suitable for development.', 'webcam-2way-videochat' ) ) . '</li>';
+            echo '<li>' . esc_html__( 'Create a two-way room. Start the call and join with a second authorized user in another browser. Check both cameras.', 'webcam-2way-videochat' ) . '</li></ol>';
+            echo '<a class="button button-primary" href="' . esc_url( add_query_arg( 'tab', 'setup', $base ) ) . '">' . esc_html__( 'Open the setup checklist', 'webcam-2way-videochat' ) . '</a>';
+            echo '<p>' . esc_html__( 'Check that the second browser receives moving video and audio. If it fails, check site verification, permissions and the selected server before retrying.', 'webcam-2way-videochat' ) . '</p>';
+        }
+        echo '</div>';
+    }
     private static function render_support(): void {
         echo '<div class="vws-connect-card"><h3>' . esc_html__( 'Request setup or account support', 'webcam-2way-videochat' ) . '</h3>';
         self::form( 'support' );
@@ -907,15 +1075,97 @@ final class Connection {
         echo '</div>';
     }
 
+    /** Scope the short-lived retry to the consenting admin, site, product and pending request. */
+    private static function retry_key(): string {
+        return 'vw_code_webcam-2way-videochat_' . get_current_blog_id() . '_' . get_current_user_id();
+    }
+
+    private static function remember_request( string $operation, array $body, array &$pending ): void {
+        $pending['request_id'] = wp_generate_uuid4();
+        set_transient(
+            self::retry_key(),
+            array(
+                'id'     => $pending['request_id'],
+                'email'  => $body['email'],
+                'route'  => $operation,
+                'name'   => 'register' === $operation ? $body['name'] : '',
+                'last'   => time(),
+                'until'  => time() + 15 * MINUTE_IN_SECONDS,
+            ),
+            15 * MINUTE_IN_SECONDS
+        );
+    }
+
+    private static function pending_request( array $pending ): array {
+        $retry = get_transient( self::retry_key() );
+        if ( empty( $pending['consent'] ) || empty( $pending['request_id'] ) || ! is_array( $retry ) ||
+            $pending['request_id'] !== ( $retry['id'] ?? '' ) || empty( $retry['email'] ) ||
+            $retry['email'] !== ( $pending['pending_email'] ?? '' ) || ! is_email( $retry['email'] ) ||
+            ! in_array( $retry['route'] ?? '', array( 'register', 'login' ), true ) || ( $retry['until'] ?? 0 ) <= time() ) {
+            return array();
+        }
+        return $retry;
+    }
+
+    private static function resend_code( array $pending, array $input ): void {
+        $retry = self::pending_request( $pending );
+        if ( ! $retry || $retry['id'] !== ( $input['request_id'] ?? '' ) ) {
+            return;
+        }
+        if ( $retry['last'] + MINUTE_IN_SECONDS > time() ) {
+            $retry['result'] = 'wait';
+        } else {
+            $retry['last'] = time();
+            $retry['result'] = 'failed';
+            if ( ! set_transient( self::retry_key(), $retry, $retry['until'] - time() ) ) {
+                return;
+            }
+            $body = array( 'email' => $retry['email'] );
+            if ( 'register' === $retry['route'] ) {
+                $body['name'] = $retry['name'];
+            }
+            try {
+                self::request( $retry['route'], $body );
+                $retry['result'] = 'sent';
+            } catch ( \Throwable $error ) {
+                // Leave the code form usable and never display provider errors containing contact details.
+                return;
+            }
+        }
+        set_transient( self::retry_key(), $retry, max( 1, $retry['until'] - time() ) );
+    }
+
+    private static function resend_form( array $pending, array $adapter = array() ): void {
+        $retry = self::pending_request( $pending );
+        if ( ! $retry ) {
+            echo '<p>' . esc_html__( 'To request a new email, start again with your address.', 'webcam-2way-videochat' ) . '</p>';
+            return;
+        }
+        $messages = array(
+            'wait'   => __( 'Please wait a full minute between requests, then try again.', 'webcam-2way-videochat' ),
+            'failed' => __( 'We could not confirm delivery. Check your inbox or try again in a minute.', 'webcam-2way-videochat' ),
+            'sent'   => __( 'Another email was requested. Use the code from the latest message.', 'webcam-2way-videochat' ),
+        );
+        if ( isset( $retry['result'] ) ) {
+            echo '<p role="status">' . esc_html( $messages[ $retry['result'] ] ) . '</p>';
+            unset( $retry['result'] );
+            set_transient( self::retry_key(), $retry, max( 1, $retry['until'] - time() ) );
+        }
+        self::form( 'resend' );
+        echo '<input type="hidden" name="request_id" value="' . esc_attr( $retry['id'] ) . '">';
+        echo '<p><button class="button button-secondary" type="submit">' . esc_html__( 'Resend code', 'webcam-2way-videochat' ) . '</button> ' . esc_html__( 'Available once a minute for 15 minutes.', 'webcam-2way-videochat' ) . '</p></form>';
+    }
+
     public static function render(): void {
         if ( ! current_user_can( 'manage_options' ) ) return;
         $state = self::state();
-        echo '<section class="vws-streaming-connect vws-connect-shell"><h2>' . esc_html__( 'Connect to VideoWhisper', 'webcam-2way-videochat' ) . '</h2><p>' . esc_html__( 'Optional turnkey streaming setup: request an account where offered, or connect an existing streaming account and configure compatible settings automatically. Manual server settings remain available without connecting. Service availability, capacity and plan terms are determined by the provider.', 'webcam-2way-videochat' ) . '</p>';
+        echo '<section class="vws-streaming-connect vws-connect-shell"><h2>' . esc_html__( 'Connect to VideoWhisper', 'webcam-2way-videochat' ) . '</h2><p>' . esc_html__( 'Connecting is free and optional. For live video, enter your own compatible server settings or connect to import settings from a VideoWhisper account.', 'webcam-2way-videochat' ) . '</p>';
+        echo '<details><summary>' . esc_html__( 'What does a free connection include?', 'webcam-2way-videochat' ) . '</summary><p>' . esc_html__( 'Get help with your site and find earlier support requests. Connecting does not unlock plugin features or buy a plan.', 'webcam-2way-videochat' ) . '</p><p>' . esc_html__( 'Where available, you can separately choose a free streaming trial or free relay hosting for managing multiple sites. Check the service limits and duration before signing up. Premium tools for AI-assisted WordPress management, optimization and security are separate products.', 'webcam-2way-videochat' ) . '</p></details>';
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only allowlisted status message, no state change.
         $result = isset( $_GET['connection_result'] ) && is_string( $_GET['connection_result'] ) ? sanitize_key( wp_unslash( $_GET['connection_result'] ) ) : '';
         $registration_errors = array(
             'registration_name'   => __( 'Choose a different contact name with at least three characters. Use your own name and avoid reserved names such as Admin.', 'webcam-2way-videochat' ),
-            'registration_login'  => __( 'This email is already registered. Use the existing contact form below to request a login code.', 'webcam-2way-videochat' ),
+            'registration_login'  => __( 'This email is already registered. Request a login code under Existing contact.', 'webcam-2way-videochat' ),
             'registration_wait'   => __( 'Too many registration attempts. Wait before trying again. If a code has arrived, use the existing contact form.', 'webcam-2way-videochat' ),
             'registration_failed' => __( 'Registration could not be confirmed. Check your email address and the required fields. If a code has arrived, use the existing contact form.', 'webcam-2way-videochat' ),
         );
@@ -930,29 +1180,48 @@ final class Connection {
         if ( 'account_busy' === $result ) echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Another streaming account change is in progress. Try again shortly.', 'webcam-2way-videochat' ) . '</p></div>';
         $shared = self::shared_contact();
         $shared_active = ! empty( $state['shared_contact'] ) && $shared && $shared['contact_id'] === ( $state['contact_id'] ?? null );
-        if ( $shared_active ) {
-            echo '<p><strong>' . esc_html( $shared['label'] ?: __( 'Shared VideoWhisper contact', 'webcam-2way-videochat' ) ) . '</strong></p>';
-        } elseif ( $shared ) {
-            echo '<div class="vws-connect-card"><h3>' . esc_html( $shared['label'] ?: __( 'Shared VideoWhisper contact', 'webcam-2way-videochat' ) ) . '</h3><p>' . esc_html__( 'Use the existing contact to load accounts from VideoWhisper. Choose the streaming account for this plugin separately.', 'webcam-2way-videochat' ) . '</p>';
-            self::form( 'use_shared_contact' );
-            echo '<input type="hidden" name="contact_revision" value="' . esc_attr( self::contact_revision( $shared ) ) . '"><button class="button button-primary">' . esc_html__( 'Use this contact', 'webcam-2way-videochat' ) . '</button></form></div>';
-        } elseif ( ! empty( $state['shared_contact'] ) ) {
-            echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'Renew the shared contact in its source plugin, or connect a different contact here.', 'webcam-2way-videochat' ) . '</p></div>';
-        }
-        if ( isset( $state['pending_email'] ) ) {
-            echo '<div class="vws-connect-card"><h3>' . esc_html__( 'Confirm your email', 'webcam-2way-videochat' ) . '</h3>';
-            self::form( 'confirm' );
-            echo '<p>' . esc_html__( 'Check your email for the latest code. Confirmation may finish creating the account requested during registration.', 'webcam-2way-videochat' ) . '</p><table class="form-table" role="presentation"><tbody><tr><th scope="row"><label for="vws-connect-pin">' . esc_html__( 'Email confirmation or login code', 'webcam-2way-videochat' ) . '</label></th><td><input id="vws-connect-pin" name="pin" type="password" autocomplete="one-time-code" maxlength="128" required></td></tr></tbody></table><button class="button button-primary">' . esc_html__( 'Confirm email and finish account setup', 'webcam-2way-videochat' ) . '</button></form></div>';
-        } elseif ( isset( $state['remote_token'] ) || $shared_active ) {
-            if ( ! $shared_active && ( ! is_int( $state['expires'] ?? null ) || ( 0 !== $state['expires'] && $state['expires'] <= time() ) ) ) echo '<div class="notice notice-warning inline"><p><strong>' . esc_html( self::$adapter['name'] ?? self::$adapter['slug'] ) . ': </strong>' . esc_html__( 'This CRM login session expired. Disconnect it below, then request a new email code. Imported manual settings continue to work.', 'webcam-2way-videochat' ) . '</p></div>';
-            $support = 'support' === self::connect_query( 'connect_view' );
-            self::workflow_tabs( admin_url( self::$adapter['page'] ), $support );
-            if ( $support ) {
-                self::render_support();
+        $base = admin_url( self::$adapter['page'] );
+        if ( ! isset( $state['pending_email'] ) && ! isset( $state['remote_token'] ) && ! $shared_active ) {
+            if ( ! empty( $state['shared_contact'] ) ) echo '<p role="alert">' . esc_html__( 'The Updater contact changed or expired. Confirm the new contact or use email. Your imported streaming settings are retained.', 'webcam-2way-videochat' ) . '</p>';
+            $method = self::connect_query( 'connect_method' );
+            if ( ! in_array( $method, array( 'email', 'updater' ), true ) ) {
+                $method = $shared && ! self::connect_query( 'contact' ) && ! self::saved_form() ? 'updater' : 'email';
+            }
+            self::navigation( $base, 'connect_method', $method, __( 'Connection method', 'webcam-2way-videochat' ), array(
+                'email' => __( 'Email', 'webcam-2way-videochat' ), 'updater' => __( 'Updater', 'webcam-2way-videochat' ),
+            ) );
+            if ( 'updater' === $method ) {
+                self::updater_panel( $shared );
                 self::policy_links( self::$adapter['slug'] );
                 echo '</section>';
                 return;
             }
+        }
+        if ( isset( $state['pending_email'] ) ) {
+            echo '<div class="vws-connect-card"><h3>' . esc_html__( 'Confirm your email', 'webcam-2way-videochat' ) . '</h3>';
+            self::form( 'confirm' );
+            echo '<p>' . esc_html__( 'Allow a minute or two for delivery. Check your spam or junk folder and use the latest code. Confirmation may finish creating the account requested during registration.', 'webcam-2way-videochat' ) . '</p><table class="form-table" role="presentation"><tbody><tr><th scope="row"><label for="vws-connect-pin">' . esc_html__( 'Email confirmation or login code', 'webcam-2way-videochat' ) . '</label></th><td><input id="vws-connect-pin" name="pin" type="password" autocomplete="one-time-code" maxlength="128" required></td></tr></tbody></table><button class="button button-primary">' . esc_html__( 'Confirm email and finish account setup', 'webcam-2way-videochat' ) . '</button></form></div>';
+            self::resend_form( $state );
+        } elseif ( isset( $state['remote_token'] ) || $shared_active ) {
+            if ( ! $shared_active && ( ! is_int( $state['expires'] ?? null ) || ( 0 !== $state['expires'] && $state['expires'] <= time() ) ) ) echo '<div class="notice notice-warning inline"><p><strong>' . esc_html( self::$adapter['name'] ?? self::$adapter['slug'] ) . ': </strong>' . esc_html__( 'This CRM login session expired. Disconnect it below, then request a new email code. Imported manual settings continue to work.', 'webcam-2way-videochat' ) . '</p></div>';
+            $tabs = array(
+                'account' => __( 'Account', 'webcam-2way-videochat' ),
+                'setup' => __( 'First live test', 'webcam-2way-videochat' ),
+                'support' => __( 'Support', 'webcam-2way-videochat' ),
+                'bonus' => __( 'Bonus', 'webcam-2way-videochat' ),
+                'downloads' => __( 'Downloads', 'webcam-2way-videochat' ),
+            );
+            $view = self::connect_query( 'connect_view' );
+            if ( ! isset( $tabs[ $view ] ) ) $view = 'account';
+            self::navigation( $base, 'connect_view', $view, __( 'VideoWhisper connection', 'webcam-2way-videochat' ), $tabs );
+            if ( 'account' !== $view ) {
+                self::secondary_panel( $view, $state, $base );
+                self::policy_links( self::$adapter['slug'] );
+                echo '</section>';
+                return;
+            }
+            $hint = $shared_active ? $shared['contact_hint'] : ( $state['contact_hint'] ?? '' );
+            echo '<p><strong>' . esc_html( $shared_active ? __( 'Updater contact', 'webcam-2way-videochat' ) : __( 'Email contact', 'webcam-2way-videochat' ) ) . '</strong> ' . esc_html( $hint ?: __( 'Connected before contact labels were available.', 'webcam-2way-videochat' ) ) . '</p>';
             self::render_callback_review( $state );
             // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- This flag only changes the rendered panel.
             $picker = isset( $_GET['accounts'] ) && '1' === $_GET['accounts'];
@@ -961,6 +1230,7 @@ final class Connection {
                 self::render_selected_account( $state );
             } else {
             if ( $has_selection ) echo '<p><a href="' . esc_url( admin_url( self::$adapter['page'] ) ) . '">' . esc_html__( 'Back to connected account', 'webcam-2way-videochat' ) . '</a></p>';
+            echo '<p>' . esc_html__( 'Choose one account for this plugin. Importing updates its streaming settings and checks the site callbacks. Use a separate account for each streaming plugin so that sign-in reaches the right room.', 'webcam-2way-videochat' ) . '</p>';
             echo '<div class="vws-connect-card"><h3>' . esc_html__( 'Your streaming accounts', 'webcam-2way-videochat' ) . '</h3><table class="widefat striped vws-connect-accounts"><thead><tr><th scope="col">' . esc_html__( 'Streaming account', 'webcam-2way-videochat' ) . '</th><th scope="col">' . esc_html__( 'Setup', 'webcam-2way-videochat' ) . '</th></tr></thead><tbody>';
             $host = self::site_host( home_url( '/' ) );
             foreach ( self::sorted_accounts( $state ) as $id => $name ) {
@@ -969,6 +1239,11 @@ final class Connection {
                 if ( $match ) echo ' <span class="vws-connect-site-label">' . esc_html__( 'Related to this site', 'webcam-2way-videochat' ) . '</span>';
                 if ( self::selected_id( $state ) === (int) $id ) echo ' <span class="vws-connect-site-label">' . esc_html__( 'Current account for this plugin', 'webcam-2way-videochat' ) . '</span>';
                 elseif ( ( $state['updater_account_id'] ?? null ) === (int) $id ) echo ' <span class="vws-connect-site-label">' . esc_html__( 'Updater account', 'webcam-2way-videochat' ) . '</span>';
+                if ( ! empty( $state['plans'][ $id ] ) ) echo '<br>' . esc_html( $state['plans'][ $id ] );
+                if ( ! empty( $state['in_use'][ $id ] ) ) {
+                    echo '</td><td>' . esc_html__( 'Used by another active streaming plugin. Select a different account or create one below if available.', 'webcam-2way-videochat' ) . '</td></tr>';
+                    continue;
+                }
                 echo '</td><td>'; self::form( 'import' );
                 echo '<input type="hidden" name="account_id" value="' . absint( $id ) . '"><p class="vws-connect-actions"><button class="button">' . esc_html__( 'Use this account', 'webcam-2way-videochat' ) . '</button>';
                 if ( empty( self::$adapter['legacy_callbacks'] ) ) echo '<button class="button button-primary" name="configure_callback" value="1">' . esc_html__( 'Use account and configure callback', 'webcam-2way-videochat' ) . '</button>';
@@ -993,17 +1268,17 @@ final class Connection {
             echo '</div>';
             }
         } else {
-            $selected = 'new' === self::connect_query( 'contact' ) ? 'new' : 'existing';
-            self::contact_navigation( admin_url( self::$adapter['page'] ), $selected ); echo '<div class="vws-connect-card">';
+            $selected = self::email_navigation( $base ); echo '<div class="vws-connect-card">';
             if ( 'existing' === $selected ) {
-                echo '<h3>' . esc_html__( 'Existing VideoWhisper contact', 'webcam-2way-videochat' ) . '</h3>'; self::form( 'login' ); self::contact_inputs( self::$adapter['slug'] ); self::consent();
-                echo '<button class="button button-primary">' . esc_html__( 'Email a login code', 'webcam-2way-videochat' ) . '</button></form>';
-                echo '<h3>' . esc_html__( 'Already have a code?', 'webcam-2way-videochat' ) . '</h3>';
-                self::form( 'code_login' ); self::contact_inputs( self::$adapter['slug'],  false, true ); self::consent();
-                echo '<button class="button">' . esc_html__( 'Connect with this code', 'webcam-2way-videochat' ) . '</button></form>';
+                $operation = self::code_navigation( $base );
+                self::form( $operation );
+                self::contact_inputs( self::$adapter['slug'], false, 'code_login' === $operation );
+                self::consent();
+                echo '<button class="button button-primary">' . esc_html( 'login' === $operation ? __( 'Email a login code', 'webcam-2way-videochat' ) : __( 'Connect with this code', 'webcam-2way-videochat' ) ) . '</button></form>';
             } else {
                 echo '<h3>' . esc_html__( 'New contact', 'webcam-2way-videochat' ) . '</h3>'; $form = self::saved_form();
                 if ( ! $form ) {
+                    echo '<p>' . esc_html__( 'Load the questions first. Registering and confirming your email can create a Free Trial streaming account, subject to availability. No purchase is required.', 'webcam-2way-videochat' ) . '</p>';
                     self::form( 'load' ); self::consent(); echo '<button class="button button-primary">' . esc_html__( 'Load registration form', 'webcam-2way-videochat' ) . '</button></form>';
                 } else {
                     echo '<h4>' . esc_html( $form['name'] ) . '</h4><p>' . esc_html( $form['instructions'] ) . '</p>'; self::form( 'register' ); self::contact_inputs( self::$adapter['slug'],  true );
@@ -1037,10 +1312,14 @@ final class Connection {
                     if ( ! empty( $form['termsUrl'] ) ) echo '<p><a href="' . esc_url( $form['termsUrl'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Registration terms', 'webcam-2way-videochat' ) . '</a></p>';
                     echo '</form>';
                 }
+                self::existing_link( $base );
             }
             echo '</div>';
         }
-        if ( $state ) {
+        if ( isset( $state['pending_email'] ) ) {
+            self::form( 'disconnect' );
+            echo '<p><button class="button-link">' . esc_html__( 'Start again or change email', 'webcam-2way-videochat' ) . '</button></p></form>';
+        } elseif ( $state && ( empty( $state['shared_contact'] ) || $shared_active ) ) {
             self::form( 'disconnect' );
             echo '<p><button class="button">' . esc_html__( 'Disconnect CRM session', 'webcam-2way-videochat' ) . '</button></p><p>' . esc_html__( 'Disconnecting removes this administrator’s local CRM session only. Imported manual settings, meetings and provider accounts are retained; remote session retention and revocation follow provider policy.', 'webcam-2way-videochat' ) . '</p></form>';
         }
